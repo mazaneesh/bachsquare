@@ -24,17 +24,14 @@ export default function Nav() {
   };
 
   return (
-    <header className="nav-material fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
-      <nav
-        aria-label={nav.ariaLabel}
-        className="page-container flex h-(--nav-height) items-center justify-between"
-      >
+    <header className="nav-shell">
+      <nav aria-label={nav.ariaLabel} className="nav-capsule">
         <NavLink to="/" className="wordmark">
           <img src={`${base}bach/mark.svg`} alt="" width={28} height={28} className="size-7" />
           <Wordmark />
         </NavLink>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-0.5 md:flex">
           {nav.items.map((item) => (
             <NavLink
               key={item.to}
@@ -45,13 +42,13 @@ export default function Nav() {
               {item.label}
             </NavLink>
           ))}
-          <Button action={nav.apply} size="nav" className="ml-3" />
+          <Button action={nav.apply} size="nav" className="nav-apply ml-2" />
         </div>
 
         <button
           ref={menuRef}
           type="button"
-          className="nav-item -mr-3 md:hidden"
+          className="nav-item nav-menu md:hidden"
           aria-expanded={open}
           aria-controls={open ? sheetId : undefined}
           aria-haspopup="dialog"

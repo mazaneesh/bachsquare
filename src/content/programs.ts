@@ -7,9 +7,9 @@ export const programs: ProgramsContent = {
   programs: [
     {
       id: "pbz",
-      greek: "ΦΒΖ",
-      name: "Phi Beta Zeta",
-      body: "Phi Beta Zeta is the Bach Square fellowship for founding teams. Fellows receive a peanut butter and jelly sandwich and a seed check. The fellowship admits teams, never individuals.",
+      greek: "φβζ",
+      name: "Phi Beta Jeta",
+      body: "Phi Beta Jeta is the Bach Square fellowship for founding teams. Fellows receive a peanut butter and jelly sandwich and a seed check. The fellowship admits teams, never individuals.",
       benefitsHeading,
       benefits: [
         {
@@ -29,13 +29,13 @@ export const programs: ProgramsContent = {
         "The figures are Bach's birth year and the number of entries in the Bach-Werke-Verzeichnis. They are not negotiated.",
       eligibilityLabel: "Eligibility",
       eligibility: "Two or more founders. Pre-seed or seed. Any geography.",
-      cta: { label: "Apply to Phi Beta Zeta", to: "/apply" },
+      cta: { label: "Apply to φβζ", to: "/apply" },
     },
     {
       id: "blt",
-      greek: "ΒΛΤ",
+      greek: "βλτ",
       name: "Beta Lambda Tau",
-      body: "Beta Lambda Tau is the Bach Square scout program. Scouts introduce founding teams we have not met. Each introduction that reaches a partner meeting earns a sandwich. Each introduction that joins Phi Beta Zeta earns a finder's note.",
+      body: "Beta Lambda Tau is the Bach Square scout program. Scouts introduce founding teams we have not met. Each introduction that reaches a partner meeting earns a sandwich. Each introduction that joins Phi Beta Jeta earns a finder's note.",
       benefitsHeading,
       benefits: [
         {
@@ -52,7 +52,7 @@ export const programs: ProgramsContent = {
       ],
       eligibilityLabel: "Eligibility",
       eligibility: "Anyone who knows a founding team we have not met.",
-      cta: { label: "Join Beta Lambda Tau", to: "/scouts" },
+      cta: { label: "Join βλτ", to: "/scouts" },
     },
   ],
 };

@@ -56,8 +56,18 @@ Choices made without the operator, with the reason for each.
 
 ## After launch (2026-12-10)
 
-34. The operator sent three photos: a group photo and two portraits. The portraits were matched to the partners in the order they were sent, which is the order of team.ts: the first (grey backdrop) is Aneesh Mazumder, the second (green door) is Krishna Rajagopal. The group photo was used as sent. To swap, rename the two files in public/team/ and rerun npm run team.
+34. The operator sent three photos: a group photo and two portraits. At first the portraits were matched to names by the order they were sent, and that was wrong. The operator corrected it: Aneesh Mazumder is the green-door portrait and Krishna Rajagopal is the grey-backdrop portrait.
 35. sharp is now a dev dependency, so npm run team works without a manual install.
-36. prepare-team.mjs also keeps the group photo's native width (1536 px) when it falls between the 800 and 1600 px targets. Before this, the group photo was capped at 800 px on wide screens. Portraits are not upscaled: the 800 px square sources give one 480 by 640 crop, which covers 160 px at 3x.
+36. prepare-team.mjs also keeps the group photo's native width (1536 px) when it falls between the 800 and 1600 px targets. Before this, the group photo was capped at 800 px on wide screens. Portraits are 4:5 crops at 480 and 640 px wide, the largest a 4:5 crop of the 800 px square sources allows without upscaling. The v2 cards show them at up to 540 px.
 37. The originals in public/team/ are inputs only. scripts/build-404.mjs removes them from dist, the same way as the Bach source image, so only public/team/web/ is deployed.
 38. bachsquare.xyz is unregistered, but registering it costs money every year. The operator asked for the domain only if it is free of cost, so customDomain stays empty and the site stays on mazaneesh.github.io/bachsquare.
+
+## Redesign v2 (operator direction, 2026-12-10)
+
+39. The operator found v1 bland. They asked for a hook at the top, an interactive background and more of the Apple feel, with YC, Sequoia, a16z, Lux and Founders Fund as references. The spec is in DESIGN.md under "Redesign v2". It overrides the brief's rule that the aurora is the only ambient motion, and its hero headline.
+40. The hook is a one-sentence promise in the YC and Sequoia pattern. The 1750 and 1829 story moves into a YC-style footnote, so the dates the brand rests on are still on the first screen.
+41. The interactive background is a field of plucked strings (three staves of five lines). Strings fit the brand, work with touch, and cost a few KB of canvas code. A WebGL scene would cost the performance gate.
+42. The page stays cream paper. The thesis statement is the one dark act. A dark hero would put the cream-backed Bach portrait on black.
+43. The thesis is one overarching statement and exactly four pillars, as the operator asked. The Longevity coda is removed.
+44. Team members are cards of equal weight. The bios were rewritten to the same length (within 5 percent) and the same four-sentence shape, using only facts already on the site. The visible LinkedIn URL is replaced by an icon button with an accessible name.
+45. The fellowship's written name is Phi Beta Jeta. The Greek letters are set in lowercase everywhere (φβζ and βλτ), so the zeta does not read as a Z and the beta does not read as a Latin B. Every apply and join button uses the Greek letters only ("Apply to φβζ", "Join βλτ"). Body copy, card names, form headings and page titles keep the written names. The font subset gained the five lowercase Greek letters.

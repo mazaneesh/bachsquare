@@ -2,7 +2,7 @@
 export const heroWidths = [480, 720, 960] as const;
 /** Rendered width of the hero portrait at each breakpoint, mirrored from .hero-figure in site.css. */
 export const heroSizes =
-  "(min-width: 1200px) 432px, (min-width: 960px) calc(41.667vw - 68px), (min-width: 768px) calc(37.5vw - 28px), (max-height: 800px) 144px, (min-width: 400px) 240px, 208px";
+  "(min-width: 1200px) 336px, (min-width: 960px) calc(33.333vw - 64px), (min-width: 768px) calc(30vw - 32px), (max-height: 800px) 120px, (min-width: 400px) 192px, 176px";
 export type HeroFormat = "avif" | "webp" | "jpg";
 export const heroFormats: readonly HeroFormat[] = ["avif", "webp", "jpg"];
 

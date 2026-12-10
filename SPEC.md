@@ -15,7 +15,7 @@ Vite 6, React 19, TypeScript strict, Tailwind CSS 4 (via @tailwindcss/vite, toke
 | Path | Page | Loading |
 |---|---|---|
 | / | Home | eager |
-| /apply | Phi Beta Zeta application | React.lazy |
+| /apply | Phi Beta Jeta application | React.lazy |
 | /scouts | Beta Lambda Tau application | React.lazy |
 | /portfolio | Coming soon | React.lazy |
 | anything else | redirect to / | |
@@ -56,8 +56,8 @@ export type BenefitRow = { benefit: string; terms: string };
 export type Pillar = { title: string; body: string };
 export type Program = {
   id: "pbz" | "blt";
-  greek: string;            // "ΦΒΖ"
-  name: string;             // "Phi Beta Zeta"
+  greek: string;            // "φβζ"
+  name: string;             // "Phi Beta Jeta"
   body: string;
   benefitsHeading: { benefit: string; terms: string };   // "Benefit", "Terms"
   benefits: BenefitRow[];
@@ -88,8 +88,8 @@ export type FormContent = {
 ```
 
 Files and exports
-- site.ts: nav (ariaLabel, homeLabel, items, apply, menu, close), hero (headline, subhead, primary, secondary, note, markAlt), about (heading, body), footer (noInbox, withEmail template "Correspondence to {email}.", legal, copyright, profilesHeading if needed), ui (skipToContent, required, selectPlaceholder, counter template "{n} of {max}", quizIncorrect "Incorrect. Noted.", errors: required, email, url, number, tooLong template, teamNames "Phi Beta Zeta admits teams of two or more.").
-- thesis.ts: heading, pillars (4), coda (Longevity).
+- site.ts: nav (ariaLabel, homeLabel, items, apply, menu, close), hero (headline, circled, footnoteMarker, footnote, subhead, primary, secondary, note, markAlt), about (heading, body), footer (noInbox, withEmail template "Correspondence to {email}.", legal, copyright, profilesHeading if needed), ui (skipToContent, required, selectPlaceholder, counter template "{n} of {max}", quizIncorrect "Incorrect. Noted.", errors: required, email, url, number, tooLong template, teamNames "Phi Beta Jeta admits teams of two or more.").
+- thesis.ts: eyebrow, statement, pillarsIntro, pillars (exactly 4). The Longevity coda was removed in v2.
 - programs.ts: heading, programs (2).
 - process.ts: heading, steps (4).
 - team.ts: heading, members (2), funFactLabel, extraDefaults (role "Partner", bachTitle "Organist"), groupPhotoAlt, portraitAlt template "Portrait of {name}".

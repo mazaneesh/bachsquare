@@ -1,16 +1,20 @@
-JavaScript on first load of / (gzip): 90.1 KB, gate 150 KB, PASS
-  /bachsquare/assets/index-BGOmeVDg.js  90.1 KB gzip, 282.4 KB raw
+JavaScript on first load of / (gzip): 93.8 KB, gate 150 KB, PASS
+  /bachsquare/assets/index-CCxGs2PI.js  91.1 KB gzip, 285.3 KB raw
+  /bachsquare/assets/strings-CUN5kLPR.js  2.7 KB gzip, 6.0 KB raw
 
 Fonts requested on first load (5):
-  /bachsquare/assets/source-serif-4-latin-normal-fe01DBAQ.woff2  43.4 KB
-  /bachsquare/assets/inter-latin-normal-DPRVOFU9.woff2  16.1 KB
-  /bachsquare/assets/inter-greek-normal-BNzxPME5.woff2  1.5 KB
-  /bachsquare/assets/source-serif-4-greek-normal-BsXPYNq8.woff2  3.3 KB
-  /bachsquare/assets/source-serif-4-latin-italic-oYiR50sr.woff2  30.5 KB
+  /bachsquare/assets/inter-latin-normal-DBGhE38E.woff2  16.1 KB
+  /bachsquare/assets/source-serif-4-latin-normal-BbplqoGx.woff2  43.3 KB
+  /bachsquare/assets/inter-greek-normal-BwqCLKfB.woff2  2.5 KB
+  /bachsquare/assets/source-serif-4-latin-italic-C_aRtn5H.woff2  11.4 KB
+  /bachsquare/assets/source-serif-4-greek-normal-Dwf9Q4-c.woff2  5.7 KB
 
 Preloaded:
-  font /bachsquare/assets/source-serif-4-latin-normal-fe01DBAQ.woff2
-  font /bachsquare/assets/inter-latin-normal-DPRVOFU9.woff2
+  font /bachsquare/assets/source-serif-4-latin-normal-BbplqoGx.woff2
+  font /bachsquare/assets/inter-latin-normal-DBGhE38E.woff2
+  font /bachsquare/assets/source-serif-4-latin-italic-C_aRtn5H.woff2
+  font /bachsquare/assets/inter-greek-normal-BwqCLKfB.woff2
+  font /bachsquare/assets/source-serif-4-greek-normal-Dwf9Q4-c.woff2
   image /bachsquare/bach/bach-hero-480.avif 480w, /bachsqu
 
-Other transfer: /bachsquare/ 2.2 KB, /bachsquare/assets/index-DcB5P4VL.css 22.4 KB, /bachsquare/bach/bach-hero-480.avif 31.0 KB, /bachsquare/bach/mark.svg 1.6 KB
+Other transfer: /bachsquare/ 2.6 KB, /bachsquare/assets/index-9fpsfy1D.css 32.6 KB, /bachsquare/bach/bach-hero-480.avif 31.0 KB, /bachsquare/bach/mark.svg 1.6 KB

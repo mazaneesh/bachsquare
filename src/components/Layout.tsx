@@ -4,7 +4,7 @@ import Nav from "./Nav.tsx";
 import Footer from "./Footer.tsx";
 import { ui } from "../content/site.ts";
 import { animateScrollTo, prefersReducedMotion } from "../lib/motion.ts";
-
+import { installGlow } from "../lib/glow.ts";
 
 /** After navigation, scroll to the hash target (instant under reduced motion) or to the top. */
 export function ScrollToHash() {
@@ -40,6 +40,7 @@ export function ScrollToHash() {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
+  useEffect(() => installGlow(), []);
   return (
     <>
       <a className="skip-to-content" href="#main">

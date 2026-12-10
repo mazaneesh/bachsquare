@@ -8,8 +8,9 @@ Summary. No string contradicts appendix B. Three items rest on approximation or 
 
 | Copy | Source file | Appendix B | Verdict |
 |---|---|---|---|
-| "Bach died in 1750." | site.ts hero | Died 28 July 1750, Leipzig | Consistent |
-| "The revival came in 1829." | site.ts hero | Mendelssohn, St Matthew Passion, Berlin, 11 March 1829 | Consistent |
+| "1. Bach died in 1750." | site.ts hero footnote (v2) | Died 28 July 1750, Leipzig | Consistent |
+| "For most of the next eighty years his large works went unperformed." | site.ts hero footnote (v2) | 1750 to 1829 | Consistent. 79 years, the same rounding as the first pillar. |
+| "Mendelssohn revived the St Matthew Passion in 1829." | site.ts hero footnote (v2) | Mendelssohn, St Matthew Passion, Berlin, 11 March 1829 | Consistent |
 | "Rediscovered in 1829" | thesis.ts | as above | Consistent |
 | "For most of eighty years after Bach's death his large works went unperformed." | thesis.ts | 1750 to 1829 | Consistent. 1750 to 1829 is 79 years, so "eighty" is a round figure and "most of" covers the gap. Some smaller works stayed in use in Leipzig, which "large works" allows for. |
 | "Mendelssohn conducted the St Matthew Passion in Berlin" | thesis.ts | Mendelssohn, St Matthew Passion, Berlin, 1829 | Consistent |
@@ -18,8 +19,6 @@ Summary. No string contradicts appendix B. Three items rest on approximation or 
 | "The Art of Fugue was unfinished when he died." | thesis.ts | The Art of Fugue unfinished at his death | Consistent |
 | "250 miles to Lübeck" and "In 1705 Bach walked from Arnstadt to Lübeck, about 250 miles, to hear Buxtehude play." | thesis.ts | Autumn 1705, from Arnstadt, roughly 250 miles, Dieterich Buxtehude | Consistent |
 | "He had four weeks of leave and stayed about three months." | thesis.ts | Four weeks of leave, stayed about three months | Consistent |
-| "Bach died at 65" | thesis.ts coda | Born 21 March 1685, died 28 July 1750, aged 65 | Consistent |
-| "three months after two operations by a travelling eye surgeon" | thesis.ts coda | Two operations, late March and early April 1750, John Taylor, travelling English oculist, death about three months after the second | Consistent. The death came about three months after the second operation and about four months after the first. The copy groups both operations under "three months after", which is a fair compression of appendix B. |
 
 ## Programs
 

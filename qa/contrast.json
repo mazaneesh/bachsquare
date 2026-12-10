@@ -1,11 +1,12 @@
 {
   "pass": true,
-  "minimum": 5.78,
+  "minimum": 3.28,
   "results": [
     {
       "fg": "ink",
       "bg": "paper",
       "use": "body, headings",
+      "minimum": 4.5,
       "ratio": 16.16,
       "pass": true
     },
@@ -13,6 +14,7 @@
       "fg": "ink",
       "bg": "paper-deep",
       "use": "card body",
+      "minimum": 4.5,
       "ratio": 14.5,
       "pass": true
     },
@@ -20,6 +22,7 @@
       "fg": "ink-soft",
       "bg": "paper",
       "use": "subhead, secondary text, nav items",
+      "minimum": 4.5,
       "ratio": 6.44,
       "pass": true
     },
@@ -27,6 +30,7 @@
       "fg": "ink-soft",
       "bg": "paper-deep",
       "use": "card labels, fine print, Bach titles",
+      "minimum": 4.5,
       "ratio": 5.78,
       "pass": true
     },
@@ -34,6 +38,7 @@
       "fg": "accent",
       "bg": "paper",
       "use": "inline URLs, error text, wordmark 2",
+      "minimum": 4.5,
       "ratio": 8.14,
       "pass": true
     },
@@ -41,6 +46,7 @@
       "fg": "accent",
       "bg": "paper-deep",
       "use": "links inside cards",
+      "minimum": 4.5,
       "ratio": 7.3,
       "pass": true
     },
@@ -48,42 +54,80 @@
       "fg": "accent-ink",
       "bg": "accent",
       "use": "primary button, skip link",
+      "minimum": 4.5,
       "ratio": 8.14,
       "pass": true
     },
     {
       "fg": "ink",
-      "bg": "rose-aurora",
-      "use": "hero text over aurora rose (35% over paper)",
-      "ratio": 15.04,
-      "pass": true
-    },
-    {
-      "fg": "ink",
-      "bg": "brass-aurora",
-      "use": "hero text over aurora brass (30% over paper)",
-      "ratio": 14.53,
+      "bg": "string-line",
+      "use": "hero text where it crosses a string at rest",
+      "minimum": 4.5,
+      "ratio": 12.06,
       "pass": true
     },
     {
       "fg": "ink-soft",
-      "bg": "rose-aurora",
-      "use": "hero subhead over aurora rose",
-      "ratio": 5.99,
-      "pass": true
-    },
-    {
-      "fg": "ink-soft",
-      "bg": "brass-aurora",
-      "use": "hero subhead over aurora brass",
-      "ratio": 5.79,
+      "bg": "string-line",
+      "use": "hero subhead and footnote where they cross a string at rest",
+      "minimum": 4.5,
+      "ratio": 4.8,
       "pass": true
     },
     {
       "fg": "accent",
-      "bg": "rose-aurora",
-      "use": "accent over aurora rose",
-      "ratio": 7.57,
+      "bg": "string-line",
+      "use": "hero ring and marker where they cross a string at rest",
+      "minimum": 4.5,
+      "ratio": 6.07,
+      "pass": true
+    },
+    {
+      "fg": "ink",
+      "bg": "surface",
+      "use": "surface card text",
+      "minimum": 4.5,
+      "ratio": 17.45,
+      "pass": true
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "surface",
+      "use": "surface card secondary text",
+      "minimum": 4.5,
+      "ratio": 6.95,
+      "pass": true
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "use": "pillar numerals on surface cards",
+      "minimum": 4.5,
+      "ratio": 8.79,
+      "pass": true
+    },
+    {
+      "fg": "paper",
+      "bg": "ink",
+      "use": "thesis statement, fully revealed",
+      "minimum": 4.5,
+      "ratio": 16.16,
+      "pass": true
+    },
+    {
+      "fg": "paper-72",
+      "bg": "ink",
+      "use": "thesis eyebrow",
+      "minimum": 4.5,
+      "ratio": 8.69,
+      "pass": true
+    },
+    {
+      "fg": "paper-38",
+      "bg": "ink",
+      "use": "thesis statement words before they brighten (large text)",
+      "minimum": 3,
+      "ratio": 3.28,
       "pass": true
     }
   ],

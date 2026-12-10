@@ -57,7 +57,7 @@ function inPage() {
   out.scrollW = document.documentElement.scrollWidth;
   out.vw = vw;
   for (const el of document.querySelectorAll("body *")) {
-    if (!vis(el) || el.closest(".aurora")) continue;
+    if (!vis(el) || el.closest(".strings")) continue;
     const b = r(el);
     if (b.right > vw + 0.5 || b.left < -0.5) out.wide.push(el.tagName + "." + String(el.className).slice(0, 40));
   }

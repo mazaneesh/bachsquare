@@ -99,7 +99,7 @@ for (const file of files) {
 
   const meta = await sharp(readable.path).rotate().metadata();
   const srcWidth = meta.width ?? 0;
-  const targets = isGroup ? [800, 1600, 2400] : [480, 960];
+  const targets = isGroup ? [800, 1600, 2400] : [480, 640];
   const widths = targets.filter((w) => w <= srcWidth);
   if (widths.length === 0) widths.push(Math.min(...targets));
   // Keep the full source width when it falls between two targets, so a 1536 px
@@ -109,7 +109,7 @@ for (const file of files) {
 
   const entry = { widths: [], srcset: { webp: [], jpg: [] }, width: 0, height: 0 };
   for (const w of widths) {
-    const h = isGroup ? undefined : Math.round((w * 4) / 3);
+    const h = isGroup ? undefined : Math.round((w * 5) / 4);
     const { final, width, height } = await variant(readable.path, w, h);
     const buffer = await final.toBuffer();
     await sharp(buffer).webp({ quality: 80 }).toFile(join(outDir, `${slug}-${w}.webp`));

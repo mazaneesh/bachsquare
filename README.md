@@ -28,7 +28,7 @@ Set `contactEmail` in `site.config.ts`. While it is empty, the footer shows the 
 ## Add a team member
 
 1. Drop the photo in `public/team/`. Name it after the person, for example `jane-doe.jpg`.
-2. Run `npm i -D sharp`, then `npm run team`. This writes the prepared images to `public/team/web/` and updates `src/content/team-photos.json`.
+2. Run `npm run team` (sharp is a dev dependency). This writes the prepared images to `public/team/web/` and updates `src/content/team-photos.json`.
 3. Add an entry in `src/content/team.ts`. Its `slug` must match the file name without the extension.
 
 The group photo is `public/team/group.jpg` (or any image format the script accepts).

@@ -1,7 +1,10 @@
 import type { ThesisContent } from "./types";
 
 export const thesis: ThesisContent = {
-  heading: "What we underwrite",
+  eyebrow: "Our investment thesis",
+  statement:
+    "Great work is often heard late. Bach Square invests early in founding teams and holds until the market catches up.",
+  pillarsIntro: "The thesis rests on four pillars.",
   pillars: [
     {
       title: "Rediscovered in 1829",
@@ -20,8 +23,4 @@ export const thesis: ThesisContent = {
       body: "In 1705 Bach walked from Arnstadt to Lübeck, about 250 miles, to hear Buxtehude play. He had four weeks of leave and stayed about three months. Diligence at Bach Square is done in person. If the work is worth hearing, a partner will come to where you are.",
     },
   ],
-  coda: {
-    title: "Longevity",
-    body: "Bach died at 65, three months after two operations by a travelling eye surgeon. Bach Square also invests in longevity companies. We would prefer our founders to be rediscovered while they are alive.",
-  },
 };

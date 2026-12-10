@@ -13,9 +13,7 @@
       "label": "menu open 390",
       "violations": [],
       "passes": 33,
-      "incomplete": [
-        "color-contrast"
-      ]
+      "incomplete": []
     },
     {
       "label": "apply 390",
@@ -71,7 +69,9 @@
       "label": "apply sheet open 1280",
       "violations": [],
       "passes": 29,
-      "incomplete": []
+      "incomplete": [
+        "color-contrast"
+      ]
     },
     {
       "label": "scouts 1280",

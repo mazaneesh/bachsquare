@@ -176,7 +176,7 @@
     {
       "name": "menu 390: choosing Programs moves focus to #programs",
       "pass": true,
-      "detail": "{\"id\":\"programs\",\"y\":2328}"
+      "detail": "{\"id\":\"programs\",\"y\":4846}"
     },
     {
       "name": "menu 390: aria-current location only on matching item",
@@ -191,12 +191,12 @@
     {
       "name": "home 1280: nav items and Apply reachable by Tab",
       "pass": true,
-      "detail": "Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, Apply to Phi Beta Zeta, Join Beta Lambda Tau"
+      "detail": "Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, Apply to φβζ, Join βλτ"
     },
     {
       "name": "portfolio 1280: CTA reachable by Tab",
       "pass": true,
-      "detail": "Skip to content, Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, Apply to Phi Beta Zeta, Bach2Bach Square Ventures home, Thesis"
+      "detail": "Skip to content, Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, Apply to φβζ, Bach2Bach Square Ventures home, Thesis"
     }
   ]
 }

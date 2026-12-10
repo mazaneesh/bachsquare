@@ -17,6 +17,15 @@
   --font-display: "Source Serif 4 Variable", "Source Serif Fallback", Georgia, serif;
   --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
 
+  --text-hook: clamp(3rem, 1.6rem + 6vw, 7rem);
+  --text-hook--line-height: 0.98;
+  --text-hook--letter-spacing: -0.025em;
+  --text-statement: clamp(2.125rem, 1.2rem + 4vw, 5rem);
+  --text-statement--line-height: 1.08;
+  --text-statement--letter-spacing: -0.022em;
+  --text-section: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+  --text-section--line-height: 1.02;
+  --text-section--letter-spacing: -0.022em;
   --text-display: clamp(2.5rem, 1.7rem + 3.6vw, 4.5rem);
   --text-display--line-height: 1.04;
   --text-display--letter-spacing: -0.02em;
@@ -49,6 +58,7 @@
   --radius-card: 12px;
   --radius-sheet: 20px;
   --radius-dialog: 16px;
+  --radius-surface: 24px;
 
   --container-page: 1200px;
 
@@ -56,18 +66,35 @@
   --shadow-small: 0 1px 2px rgba(22, 19, 16, 0.05);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Critically damped spring, response 0.38 s, sampled for CSS linear(). No overshoot. */
+  --ease-spring: linear(0, 0.047, 0.152, 0.277, 0.401, 0.514, 0.612, 0.694, 0.761, 0.815, 0.858, 0.892, 0.918, 0.938, 0.953, 0.965, 0.974, 0.98, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 1);
 }
 
 :root {
-  --nav-height: 64px;
+  /* Floating nav: gap above the capsule, the capsule, and the same gap below it. Keep px literals, Layout.tsx parses --nav-height. */
+  --nav-gap: 8px;
+  --nav-capsule: 52px;
+  --nav-height: 68px;
+  --capsule-pad: 12px;
+  --surface: #FAF8F4; /* white at 55 percent over paper, opaque so stacked cards hide what is under them */
   --gutter: clamp(20px, 5vw, 48px);
-  --section-pad: clamp(64px, 8vw + 32px, 128px);
+  --section-pad: clamp(80px, 8vw + 48px, 160px);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nav-gap: 12px;
+    --nav-capsule: 56px;
+    --nav-height: 80px;
+    --capsule-pad: 20px;
+  }
 }
 
 @layer base {
   html {
     background: var(--color-paper);
     scroll-padding-top: calc(var(--nav-height) + env(safe-area-inset-top));
+    overscroll-behavior-x: none;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }

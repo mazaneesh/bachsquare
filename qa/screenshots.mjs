@@ -24,9 +24,13 @@ async function save(page, name, opts = {}) {
   }
 }
 
+// Full-page captures use reduced motion. Scroll-driven reveals and the sticky thesis act are tied to the
+// scroll position, and a full-page capture renders everything below the fold in its pre-scroll state, so
+// without this the lower sections would show as blank. Reduced motion shows the plain static layout.
+// The v2 scroll states are captured at real scroll positions by v2-shots.mjs.
 for (const width of widths) {
   for (const route of routes) {
-    const page = await newPage(browser, width);
+    const page = await newPage(browser, width, { reducedMotion: "reduce" });
     await gotoRoute(page, route);
     await save(page, `${routeName(route)}-${width}`);
     await page.context().close();

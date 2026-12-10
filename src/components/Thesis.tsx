@@ -1,32 +1,60 @@
+import { Fragment } from "react";
 import { thesis } from "../content/thesis.ts";
+import { roman } from "../lib/roman.ts";
 
+/**
+ * The one dark act. The statement sits in a sticky stage inside a tall track, and each word
+ * brightens as the track scrolls (CSS scroll timeline, no listeners). Then four sticky pillar cards
+ * stack over each other. Without scroll timelines, or under reduced motion, both are plain flow.
+ */
 export default function Thesis() {
-  const [first, ...rest] = thesis.pillars;
+  const words = thesis.statement.split(" ");
+  const n = thesis.pillars.length;
   return (
-    <section id="thesis" aria-labelledby="thesis-heading" tabIndex={-1} className="section">
-      <div className="page-container">
-        <h2 id="thesis-heading" className="text-h2">
-          {thesis.heading}
-        </h2>
-        <div className="mt-12 grid gap-x-16 gap-y-12 md:mt-16 md:grid-cols-2 md:gap-y-16">
-          {first && (
-            <article>
-              <h3 className="text-h3-lead">{first.title}</h3>
-              <p className="mt-3">{first.body}</p>
-            </article>
-          )}
-          {rest.map((p) => (
-            <article key={p.title}>
-              <h3 className="text-h3">{p.title}</h3>
-              <p className="mt-3">{p.body}</p>
-            </article>
-          ))}
+    <section id="thesis" aria-labelledby="thesis-heading" tabIndex={-1} className="thesis">
+      <div className="thesis-act">
+        <div className="thesis-track">
+          <div className="thesis-stage page-container">
+            <h2 id="thesis-heading" className="thesis-eyebrow">
+              {thesis.eyebrow}
+            </h2>
+            {/* One string for screen readers. The per-word spans are visual only, so VoiceOver does
+                not step through the statement word by word. */}
+            <p className="thesis-statement" style={{ "--words": words.length } as React.CSSProperties}>
+              <span className="sr-only">{thesis.statement}</span>
+              <span aria-hidden="true">
+                {words.map((word, i) => (
+                  <Fragment key={i}>
+                    <span className="word" style={{ "--w": i } as React.CSSProperties}>
+                      {word}
+                    </span>{" "}
+                  </Fragment>
+                ))}
+              </span>
+            </p>
+          </div>
         </div>
-        <hr className="my-12 border-0 border-t border-rule md:my-16" />
-        <article>
-          <h3 className="text-h3">{thesis.coda.title}</h3>
-          <p className="mt-3">{thesis.coda.body}</p>
-        </article>
+      </div>
+
+      <div className="page-container pillars-wrap">
+        <p className="reveal pillars-intro">{thesis.pillarsIntro}</p>
+        <ol role="list" className="pillars" style={{ "--n": n } as React.CSSProperties}>
+          {thesis.pillars.map((p, i) => (
+            <li key={p.title} className="pillar" style={{ "--i": i } as React.CSSProperties}>
+              <article className="surface-card pillar-card" data-glow="" aria-labelledby={`pillar-${i}`}>
+                <span className="pillar-numeral" aria-hidden="true">
+                  {roman(i + 1)}
+                </span>
+                <div className="pillar-text">
+                  <h3 id={`pillar-${i}`} className="pillar-title">
+                    {p.title}
+                  </h3>
+                  <p className="pillar-body">{p.body}</p>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

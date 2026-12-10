@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "total": 93,
+  "total": 95,
   "failed": 0,
   "checks": [
     {
@@ -8,7 +8,7 @@
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "24px 24px 24px 24px"
+      "detail": "28px 24px 28px 24px"
     },
     {
       "name": "cards #team article padding equal",
@@ -22,17 +22,24 @@
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "0px 0px 0px 0px"
+      "detail": "28px 24px 28px 24px"
     },
     {
       "name": "cards #process li padding equal",
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "24px 0px 0px 0px"
+      "detail": "28px 24px 28px 24px"
     },
     {
       "name": "gutter top equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter thesis equal",
       "route": "home",
       "width": 390,
       "pass": true,
@@ -92,7 +99,7 @@
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0"
+      "detail": "20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0"
     },
     {
       "name": "no element wider than viewport",
@@ -309,14 +316,14 @@
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "32px 32px 32px 32px"
+      "detail": "40px 40px 40px 40px"
     },
     {
       "name": "cards #programs article height equal",
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "1064.3, 1064.3"
+      "detail": "1147.3, 1147.3"
     },
     {
       "name": "cards #team article padding equal",
@@ -330,31 +337,38 @@
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "720.3, 720.3"
+      "detail": "1264.2, 1264.2"
     },
     {
       "name": "cards #thesis article padding equal",
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "0px 0px 0px 0px"
+      "detail": "48px 48px 48px 48px"
     },
     {
       "name": "cards #process li padding equal",
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "24px 0px 0px 0px"
+      "detail": "32px 32px 32px 32px"
     },
     {
       "name": "cards #process li height equal",
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "192.9, 192.9, 192.9, 192.9"
+      "detail": "349.7, 349.7, 349.7, 349.7"
     },
     {
       "name": "gutter top equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter thesis equal",
       "route": "home",
       "width": 1280,
       "pass": true,
@@ -414,7 +428,7 @@
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0"
+      "detail": "88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0"
     },
     {
       "name": "no element wider than viewport",
@@ -603,56 +617,56 @@
       "route": "home",
       "width": 360,
       "pass": true,
-      "detail": "sizes 144.0 rendered 144.0"
+      "detail": "sizes 120.0 rendered 120.0"
     },
     {
       "name": "hero secondary button above fold at 360x740",
       "route": "home",
       "width": 360,
       "pass": true,
-      "detail": "bottom 696 of 740"
+      "detail": "bottom 587 of 740"
     },
     {
       "name": "hero sizes matches rendered width",
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "sizes 144.0 rendered 144.0"
+      "detail": "sizes 120.0 rendered 120.0"
     },
     {
       "name": "hero sizes matches rendered width",
       "route": "home",
       "width": 430,
       "pass": true,
-      "detail": "sizes 144.0 rendered 144.0"
+      "detail": "sizes 120.0 rendered 120.0"
     },
     {
       "name": "hero sizes matches rendered width",
       "route": "home",
       "width": 768,
       "pass": true,
-      "detail": "sizes 260.0 rendered 260.0"
+      "detail": "sizes 198.4 rendered 198.4"
     },
     {
       "name": "hero sizes matches rendered width",
       "route": "home",
       "width": 1024,
       "pass": true,
-      "detail": "sizes 358.7 rendered 358.7"
+      "detail": "sizes 277.3 rendered 277.3"
     },
     {
       "name": "hero sizes matches rendered width",
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "sizes 432.0 rendered 432.0"
+      "detail": "sizes 336.0 rendered 336.0"
     },
     {
       "name": "hero sizes matches rendered width",
       "route": "home",
       "width": 1536,
       "pass": true,
-      "detail": "sizes 432.0 rendered 432.0"
+      "detail": "sizes 336.0 rendered 336.0"
     }
   ]
 }

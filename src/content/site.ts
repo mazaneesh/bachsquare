@@ -17,12 +17,15 @@ export const nav: NavContent = {
 };
 
 export const hero: HeroContent = {
-  headline: "Bach died in 1750. The revival came in 1829.",
-  subhead:
-    "Bach Square Ventures backs founding teams whose work the market has not learned to hear. One seed check, one sandwich, and no fund clock.",
-  primary: { label: "Apply to Phi Beta Zeta", to: "/apply" },
-  secondary: { label: "Join Beta Lambda Tau", to: "/scouts" },
-  note: "ΦΒΖ for founding teams. ΒΛΤ for scouts.",
+  headline: "We back the founders the market has not learned to hear.",
+  circled: "hear",
+  footnoteMarker: "1",
+  footnote:
+    "1. Bach died in 1750. For most of the next eighty years his large works went unperformed. Mendelssohn revived the St Matthew Passion in 1829.",
+  subhead: "One seed check, one sandwich, and no fund clock.",
+  primary: { label: "Apply to φβζ", to: "/apply" },
+  secondary: { label: "Join βλτ", to: "/scouts" },
+  note: "φβζ for founding teams. βλτ for scouts.",
   markAlt: "Portrait of Johann Sebastian Bach wearing black glasses",
 };
 
@@ -54,6 +57,6 @@ export const ui: UiContent = {
     url: "Enter a full web address.",
     number: "Enter a whole number.",
     tooLong: "This field takes {max} characters at most.",
-    teamNames: "Phi Beta Zeta admits teams of two or more.",
+    teamNames: "Phi Beta Jeta admits teams of two or more.",
   },
 };

@@ -75,6 +75,9 @@ export type NavContent = {
 
 export type HeroContent = {
   headline: string;
+  circled: string; // added v2, the word in the headline the drawn ellipse goes around
+  footnoteMarker: string; // added v2, the superscript after the headline
+  footnote: string; // added v2, YC-style footnote under the buttons
   subhead: string;
   primary: Action;
   secondary: Action;
@@ -109,7 +112,12 @@ export type UiContent = {
   };
 };
 
-export type ThesisContent = { heading: string; pillars: Pillar[]; coda: Pillar };
+export type ThesisContent = {
+  eyebrow: string; // v2, the section heading
+  statement: string; // v2, the dark act
+  pillarsIntro: string; // v2, lead-in to the pillars
+  pillars: [Pillar, Pillar, Pillar, Pillar];
+};
 
 export type ProgramsContent = { heading: string; programs: Program[] };
 

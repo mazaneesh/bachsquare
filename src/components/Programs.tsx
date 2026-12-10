@@ -8,12 +8,13 @@ function Card({ program, primary }: { program: Program; primary: boolean }) {
   return (
     <article
       aria-labelledby={headingId}
-      className="grid grid-cols-1 content-start rounded-card border border-rule bg-paper-deep p-6 md:p-8 lg:row-span-7 lg:grid-rows-subgrid"
+      data-glow=""
+      className="reveal surface-card program-card grid grid-cols-1 content-start lg:row-span-7 lg:grid-rows-subgrid"
     >
-      <p aria-hidden="true" className="font-display text-greek text-ink">
+      <p aria-hidden="true" className="program-greek">
         {program.greek}
       </p>
-      <h3 id={headingId} className="mt-4 text-h3">
+      <h3 id={headingId} className="mt-5 text-h3">
         {program.name}
       </h3>
       <p className="mt-3">{program.body}</p>
@@ -70,10 +71,10 @@ export default function Programs() {
   return (
     <section id="programs" aria-labelledby="programs-heading" tabIndex={-1} className="section">
       <div className="page-container">
-        <h2 id="programs-heading" className="text-h2">
+        <h2 id="programs-heading" className="reveal text-section">
           {programs.heading}
         </h2>
-        <div className="mt-12 grid gap-6 md:mt-16 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-0">
+        <div className="mt-10 grid gap-5 md:mt-16 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-0">
           {programs.programs.map((p, i) => (
             <Card key={p.id} program={p} primary={i === 0} />
           ))}

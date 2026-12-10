@@ -149,7 +149,7 @@ for (const width of [390, 1280]) {
     await page.keyboard.press("Tab");
     seen.push((await active(page))?.text);
   }
-  rec("portfolio 1280: CTA reachable by Tab", seen.includes("Apply to Phi Beta Zeta"), seen.join(", "));
+  rec("portfolio 1280: CTA reachable by Tab", seen.includes("Apply to φβζ"), seen.join(", "));
   await page.context().close();
 }
 

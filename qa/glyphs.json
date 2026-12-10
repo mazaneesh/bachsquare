@@ -3,12 +3,11 @@
   "check16": true,
   "check96": true,
   "greek": true,
+  "greekGlyphs": true,
   "loaded": [
     "normal U+20-7E, U+A0, U+A9, U+C4, U+D",
     "normal U+392, U+396, U+39B, U+3A4, U+",
-    "italic U+20-7E, U+A0, U+A9, U+C4, U+D",
-    "normal U+0-10FFFF",
-    "italic U+0-10FFFF"
+    "italic U+20-7E, U+A0, U+A9, U+C4, U+D"
   ],
   "greekLoaded": true
 }

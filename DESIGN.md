@@ -101,3 +101,46 @@ Hero entrance (the one entrance moment): headline, subhead and buttons fade and 
 - Grain on top as an inline SVG feTurbulence data URI background at opacity 0.07, no animation.
 - An IntersectionObserver sets animation-play-state paused when the hero leaves the viewport.
 - Under reduced motion or saveData the keyframes are not applied.
+
+## Redesign v2 (2026-12-10, operator direction)
+
+The operator found v1 bland: no hook, no interactive background, not enough of the Apple feel. They asked us to look at YC, Sequoia, a16z, Lux and Founders Fund. Where v2 conflicts with the brief or with v1 sections above, v2 wins.
+
+What the references do, and what we take from each:
+- YC: one centred serif sentence as the whole first screen, with a superscript footnote marker and a small italic footnote under it. We take the footnote.
+- Sequoia: one sentence hook, with a hand-drawn ellipse that draws itself around one word. We take the drawn annotation.
+- a16z and Lux: a cinematic dark act, very large type, motion. We take one dark section (the thesis statement) and a larger type scale.
+- Founders Fund: full-bleed imagery under bold type. We take scale and confidence, not their imagery.
+
+### Hook (hero)
+- The h1 is a one-sentence hook: "We back the founders the market has not learned to hear." A brass/accent hand-drawn ellipse draws around "hear" after load (SVG stroke-dashoffset, about 900 ms, spring-like ease). A superscript footnote marker "1" sits after the sentence.
+- The footnote (small, italic serif, YC style, under the buttons): "1. Bach died in 1750. For most of the next eighty years his large works went unperformed. Mendelssohn revived the St Matthew Passion in 1829."
+- Subhead: "One seed check, one sandwich, and no fund clock."
+- Display size goes up to clamp(3rem, 1.6rem + 6vw, 7rem) for the h1.
+- Bach portrait stays (LCP element, preloaded). The layout stays split on desktop. On mobile the portrait sits above the h1 at reduced size.
+
+### Interactive background: the strings
+- Replaces the aurora. A full-bleed canvas behind the hero draws three staves of five horizontal lines each (fifteen strings), ink at about 14 percent opacity.
+- Each string is a damped 1D wave (about 64 points). A pointer or touch that crosses a string plucks it at that x, with an amplitude based on the crossing speed. Near the pluck, the line tints toward the accent and fades back as the energy decays. When idle, a very small ambient travelling wave keeps it alive on phones.
+- Performance: a separate lazy chunk, started in requestIdleCallback after load so it never competes with LCP. DPR capped at 2. rAF runs only while the hero is on screen, the tab is visible, and the strings carry energy or the ambient wave is on. Under prefers-reduced-motion or saveData, draw one static frame and attach no listeners. Pointer events pass through to the content: listen on window, map to canvas coordinates.
+- aria-hidden. No sound.
+
+### Apple feel
+- Nav: a floating liquid-glass capsule (inset from the edges, rounded-full, backdrop-filter blur(20px) saturate(180%), paper at about 60 percent, 1px inner highlight on the top edge, soft shadow). The mobile Menu opens the existing bottom sheet.
+- Buttons: pills (rounded-full), press scale 0.97 with a spring-feeling transition, hover lift of 1px.
+- Scroll-driven reveals: sections and cards fade and rise 24px using CSS animation-timeline: view() inside @supports. Content is fully visible without support. Nothing under reduced motion.
+- Thesis statement act: a dark ink section (bg ink, text paper). The statement is set very large, and each word moves from 38 percent to 100 percent opacity as the section scrolls (38 percent keeps the dim words above 3 to 1, the WCAG floor for large text) (CSS scroll timeline with a sticky container, so no JS scroll listeners). Without support, it is fully visible.
+- Pillars: four sticky stacking cards. Each card sticks below the nav and the next one slides over it, while the previous one scales to 0.96 and dims slightly (scroll timeline). Roman numerals I to IV. On mobile, the same, with smaller offsets. Without support, under reduced motion, or on a viewport too short to show a whole card below its sticky offset (under 640 px tall, or under 540 px from 768 px wide), a plain stacked list. The sticky statement stage follows the same rule.
+- Cards (programs, pillars, team): radius 24px, an elevated surface (white at 55 percent over paper, 1px rule ring, shadow-floating), and a pointer-follow soft highlight on hover-capable devices only.
+
+### Thesis copy structure
+- Eyebrow: "Our investment thesis"
+- Statement: "Great work is often heard late. Bach Square invests early in founding teams and holds until the market catches up."
+- Lead-in to the pillars: "The thesis rests on four pillars."
+- Pillars: the four existing pillars, unchanged. The Longevity coda is removed.
+
+### Team
+- One card per partner, with equal visual weight: portrait on top at 4:5 (the largest crop the square sources allow, DECISIONS.md 36), then name, role, Bach title, bio, fun fact, and a LinkedIn icon button (accessible name "{name} on LinkedIn"). The visible profile URL text is removed. Bios are rewritten to equal length and the same sentence shape.
+
+### Unchanged
+Palette tokens, fonts, forms, sheets, routes, the copy rules and the lint, and every QA gate in CONSTRAINTS.md (Lighthouse mobile perf at least 95, a11y/BP/SEO 100, axe 0, first-load JS under 150 KB gzip, CLS under 0.01).

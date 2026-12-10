@@ -4,7 +4,7 @@ Bach Square Ventures is a satirical seed fund presented as a real one. The site 
 
 Audience is founders, students, and people in venture who will share it.
 
-Primary action is the Phi Beta Zeta application. Secondary action is the Beta Lambda Tau scout form.
+Primary action is the Phi Beta Jeta application. Secondary action is the Beta Lambda Tau scout form.
 
 The brand voice is deadpan, precise, and unhurried.
 

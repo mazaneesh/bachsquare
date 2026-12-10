@@ -50,9 +50,14 @@ function siteHead(): Plugin {
 
         if (ctx.bundle) {
           const names = Object.keys(ctx.bundle);
+          // Every face the first screen uses, so none of them is discovered late: the hero footnote is
+          // italic and the hero note sets the Greek letters in Inter. The serif Greek is tiny and laid out at load.
           for (const pattern of [
             /source-serif-4-latin-normal[^/]*\.woff2$/,
             /inter-latin-normal[^/]*\.woff2$/,
+            /source-serif-4-latin-italic[^/]*\.woff2$/,
+            /inter-greek-normal[^/]*\.woff2$/,
+            /source-serif-4-greek-normal[^/]*\.woff2$/,
           ]) {
             const file = names.find((n) => pattern.test(n));
             if (file) {

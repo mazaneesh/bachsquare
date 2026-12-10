@@ -5,7 +5,7 @@ const backHome = { label: "Back to Bach Square", to: "/" };
 const tempos = ["Largo", "Andante", "Allegro", "Presto"];
 
 export const apply: FormContent = {
-  heading: "Apply to Phi Beta Zeta",
+  heading: "Apply to Phi Beta Jeta",
   intro: "Applications are reviewed by both general partners in the order received. Teams only.",
   groups: [
     {
