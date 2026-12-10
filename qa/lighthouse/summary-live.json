@@ -1,0 +1,307 @@
+{
+  "base": "https://mazaneesh.github.io/bachsquare/",
+  "https": true,
+  "generated": "2026-12-10T17:40:32.723Z",
+  "routes": {
+    "home": {
+      "url": "https://mazaneesh.github.io/bachsquare/",
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        99,
+        99,
+        99
+      ],
+      "metrics": {
+        "FCP": "1.4 s",
+        "LCP": "1.8 s",
+        "TBT": "10 ms",
+        "CLS": 0,
+        "SI": "1.4 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.97,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.98,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "score": 0.5,
+          "title": "Serve static assets with an efficient cache policy",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "cache-insight",
+          "score": 0,
+          "title": "Use efficient cache lifetimes",
+          "localHttpOnly": false
+        },
+        {
+          "id": "image-delivery-insight",
+          "score": 0,
+          "title": "Improve image delivery",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0.5,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    },
+    "apply": {
+      "url": "https://mazaneesh.github.io/bachsquare/apply",
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        99,
+        100,
+        99
+      ],
+      "metrics": {
+        "FCP": "1.4 s",
+        "LCP": "1.7 s",
+        "TBT": "0 ms",
+        "CLS": 0,
+        "SI": "1.4 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.97,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.99,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "redirects",
+          "score": 0,
+          "title": "Avoid multiple page redirects",
+          "localHttpOnly": false
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "score": 0.5,
+          "title": "Serve static assets with an efficient cache policy",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "cache-insight",
+          "score": 0,
+          "title": "Use efficient cache lifetimes",
+          "localHttpOnly": false
+        },
+        {
+          "id": "document-latency-insight",
+          "score": 0,
+          "title": "Document request latency",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0.5,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    },
+    "scouts": {
+      "url": "https://mazaneesh.github.io/bachsquare/scouts",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        99,
+        100,
+        100
+      ],
+      "metrics": {
+        "FCP": "1.4 s",
+        "LCP": "1.7 s",
+        "TBT": "0 ms",
+        "CLS": 0,
+        "SI": "1.4 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.98,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.99,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "redirects",
+          "score": 0,
+          "title": "Avoid multiple page redirects",
+          "localHttpOnly": false
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "score": 0.5,
+          "title": "Serve static assets with an efficient cache policy",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "cache-insight",
+          "score": 0,
+          "title": "Use efficient cache lifetimes",
+          "localHttpOnly": false
+        },
+        {
+          "id": "document-latency-insight",
+          "score": 0,
+          "title": "Document request latency",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0.5,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    },
+    "portfolio": {
+      "url": "https://mazaneesh.github.io/bachsquare/portfolio",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "FCP": "1.4 s",
+        "LCP": "1.7 s",
+        "TBT": "20 ms",
+        "CLS": 0,
+        "SI": "1.4 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.98,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.99,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "max-potential-fid",
+          "score": 0.99,
+          "title": "Max Potential First Input Delay",
+          "localHttpOnly": false
+        },
+        {
+          "id": "redirects",
+          "score": 0,
+          "title": "Avoid multiple page redirects",
+          "localHttpOnly": false
+        },
+        {
+          "id": "uses-long-cache-ttl",
+          "score": 0.5,
+          "title": "Serve static assets with an efficient cache policy",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "cache-insight",
+          "score": 0,
+          "title": "Use efficient cache lifetimes",
+          "localHttpOnly": false
+        },
+        {
+          "id": "document-latency-insight",
+          "score": 0,
+          "title": "Document request latency",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0.5,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    }
+  }
+}
