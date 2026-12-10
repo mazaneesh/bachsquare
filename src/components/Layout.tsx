@@ -8,7 +8,7 @@ import { animateScrollTo, prefersReducedMotion } from "../lib/motion.ts";
 
 /** After navigation, scroll to the hash target (instant under reduced motion) or to the top. */
 export function ScrollToHash() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
@@ -31,7 +31,7 @@ export function ScrollToHash() {
     };
     frame = requestAnimationFrame(seek);
     return () => cancelAnimationFrame(frame);
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return null;
 }

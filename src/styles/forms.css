@@ -1,0 +1,109 @@
+@layer components {
+  .form-control {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-control);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color 140ms var(--ease-out);
+  }
+
+  .form-control[aria-invalid="true"] {
+    border-color: var(--color-accent);
+  }
+
+  textarea.form-control {
+    resize: vertical;
+  }
+
+  input[type="number"].form-control {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type="number"].form-control::-webkit-outer-spin-button,
+  input[type="number"].form-control::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%235B554C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
+  }
+
+  .form-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: transform 220ms var(--ease-out), background-color 140ms var(--ease-out);
+  }
+
+  .form-button:active {
+    transform: scale(0.97);
+    transition-duration: 140ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .form-button:active {
+      transform: none;
+    }
+  }
+
+  .submit-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 48px calc(var(--gutter) * -1) 0;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-rule);
+    background: rgba(244, 239, 230, 0.96);
+  }
+
+  .submit-bar .form-button {
+    width: 100%;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .submit-bar {
+      background: rgba(244, 239, 230, 0.72);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .submit-bar {
+      position: static;
+      margin: 48px 0 0;
+      padding: 0;
+      border-top: 0;
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .submit-bar .form-button {
+      width: auto;
+    }
+  }
+}

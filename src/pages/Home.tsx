@@ -1,9 +1,19 @@
-import meta from "../content/meta.json";
+import Hero from "../components/Hero.tsx";
+import Thesis from "../components/Thesis.tsx";
+import Programs from "../components/Programs.tsx";
+import Process from "../components/Process.tsx";
+import Team from "../components/Team.tsx";
+import About from "../components/About.tsx";
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-page px-5 py-24">
-      <h1 className="text-h2">{meta.routes["/"].title}</h1>
-    </div>
+    <>
+      <Hero />
+      <Thesis />
+      <Programs />
+      <Process />
+      <Team />
+      <About />
+    </>
   );
 }

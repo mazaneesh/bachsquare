@@ -1,10 +1,72 @@
+import { NavLink } from "react-router";
 import { site } from "../../site.config.ts";
+import { footer, nav } from "../content/site.ts";
+import { team } from "../content/team.ts";
+import Wordmark from "./Wordmark.tsx";
 
-/* Placeholder. The components agent replaces this file. */
-export default function Footer() {
+const base = import.meta.env.BASE_URL;
+
+function Correspondence() {
+  if (!site.contactEmail) return <p className="text-small text-ink-soft">{footer.noInbox}</p>;
+  const [before = "", after = ""] = footer.withEmail.split("{email}");
   return (
-    <footer className="border-t border-rule px-5 py-12 text-small text-ink-soft">
-      <div className="mx-auto max-w-page">{site.name}</div>
+    <p className="text-small text-ink-soft">
+      {before}
+      <a href={`mailto:${site.contactEmail}`} className="text-accent underline underline-offset-4">
+        {site.contactEmail}
+      </a>
+      {after}
+    </p>
+  );
+}
+
+export default function Footer() {
+  const profiles = team.members.filter((m) => m.profileUrl && m.profileLabel);
+  return (
+    <footer className="border-t border-rule pb-[calc(40px+env(safe-area-inset-bottom))] pt-12 md:pt-16">
+      <div className="page-container">
+        <div className="grid gap-10 md:grid-cols-3 md:gap-8">
+          <div>
+            <NavLink to="/" aria-label={nav.homeLabel} className="wordmark">
+              <img src={`${base}bach/mark.svg`} alt="" width={28} height={28} className="size-7" />
+              <Wordmark />
+            </NavLink>
+            <p className="mt-1 text-small text-ink-soft">{site.city}</p>
+          </div>
+          <nav aria-label={footer.navLabel}>
+            <ul>
+              {nav.items.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    aria-current={item.to.includes("#") ? "location" : undefined}
+                    className="inline-flex min-h-11 items-center text-ui text-ink"
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <ul aria-label={footer.profilesLabel}>
+            {profiles.map((m) => (
+              <li key={m.slug}>
+                <a
+                  href={m.profileUrl}
+                  className="inline-flex min-h-11 items-center text-ui text-accent underline underline-offset-4"
+                >
+                  {m.profileLabel}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="mt-10 flex flex-col gap-3 border-t border-rule pt-8">
+          <Correspondence />
+          <p className="text-small text-ink-soft">{footer.legal}</p>
+          <p className="text-small text-ink-soft">{footer.copyright}</p>
+        </div>
+      </div>
     </footer>
   );
 }

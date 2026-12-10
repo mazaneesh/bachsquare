@@ -1,9 +1,16 @@
-import meta from "../content/meta.json";
+import { portfolio } from "../content/portfolio.ts";
+import Button from "../components/Button.tsx";
 
 export default function Portfolio() {
   return (
-    <div className="mx-auto max-w-page px-5 py-24">
-      <h1 className="text-h2">{meta.routes["/portfolio"].title}</h1>
-    </div>
+    <section aria-labelledby="portfolio-heading" className="flex flex-1 items-center py-16 md:py-24">
+      <div className="page-container text-center">
+        <h1 id="portfolio-heading" className="text-display">
+          {portfolio.heading}
+        </h1>
+        <p className="mx-auto mt-6 text-lead text-ink-soft">{portfolio.body}</p>
+        <Button action={portfolio.cta} className="mt-8" />
+      </div>
+    </section>
   );
 }

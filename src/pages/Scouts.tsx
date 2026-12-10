@@ -1,9 +1,6 @@
-import meta from "../content/meta.json";
+import FormPage from "../components/forms/FormPage.tsx";
+import { scouts } from "../content/forms.ts";
 
 export default function Scouts() {
-  return (
-    <div className="mx-auto max-w-page px-5 py-24">
-      <h1 className="text-h2">{meta.routes["/scouts"].title}</h1>
-    </div>
-  );
+  return <FormPage content={scouts} />;
 }
