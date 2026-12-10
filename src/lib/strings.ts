@@ -6,7 +6,12 @@
  * A pointer or touch that crosses a string plucks it there. The pluck raises a narrow bump over a
  * few steps (fast attack), then lets go, so two half-height pulses travel to the ends, reflect and
  * die away. Near the pluck the line warms toward the accent and cools as the energy decays.
+ *
+ * The staves carry the opening bars of a score (src/content/score.ts), engraved by hand in bass
+ * clef: clef, key signature, noteheads, stems, beams in groups, ledger lines, accidentals and bar
+ * lines. Every glyph rides the displacement of the line it sits on, so a pluck moves the notes too.
  */
+import { score } from "../content/score.ts";
 
 const POINTS = 64;
 const STEP = 1 / 120; // seconds per simulation step
@@ -22,6 +27,8 @@ const INK = [22, 19, 16] as const;
 const ACCENT = [122, 46, 43] as const;
 const BASE_ALPHA = 0.14;
 const HOT_ALPHA = 0.62;
+const NOTE_ALPHA = 0.18; // noteheads and beams, a touch stronger than the lines
+const QUIET_ALPHA = 0.075; // behind the hero copy, so the headline stays the focus and small text keeps its contrast
 
 type Wave = {
   y: number; // rest position in css px
@@ -39,6 +46,80 @@ export type StringsOptions = {
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/* Score data, parsed once. */
+const NONE = 0;
+const SHARP = 1;
+const NATURAL = 2;
+const FLAT = 3;
+type Note = { s: number; acc: number };
+type Placed = Note & { x: number };
+type Group = { notes: Placed[]; up: boolean; xs: number[]; y0: number; slope: number };
+type System = { staff: number; left: number; notes: Placed[]; groups: Group[]; bars: number[] };
+
+const LETTERS = "CDEFGAB";
+const SHARP_ORDER = "FCGDAEB";
+type Pitch = { letter: string; alter: number; s: number };
+function pitch(name: string): Pitch | null {
+  const m = /^([A-G])(#|b)?(-?\d)$/.exec(name.trim());
+  if (!m) return null;
+  const letter = m[1] ?? "C";
+  // Diatonic steps above G2, the bottom line of the bass staff.
+  const s = LETTERS.indexOf(letter) + 7 * Number(m[3]) - (4 + 14);
+  return { letter, alter: m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0, s };
+}
+const pitches = score.bars.map((bar) => bar.map(pitch).filter((p): p is Pitch => p !== null));
+
+// Key signature: the longest run of the sharp order whose letters are sharp every time they occur.
+const all = pitches.flat();
+const keyLetters: string[] = [];
+for (const l of SHARP_ORDER) {
+  const of = all.filter((p) => p.letter === l);
+  if (of.length && of.every((p) => p.alter === 1)) keyLetters.push(l);
+  else break;
+}
+// Bass clef key signature positions for F, C, G, D, A, E, B sharps (A3 is the top line, s = 8).
+const SHARP_POS: Record<string, number> = { F: 6, C: 3, G: 7, D: 4, A: 1, E: 5, B: 2 };
+const keySig = keyLetters.map((l) => ({ s: SHARP_POS[l] ?? 6, acc: SHARP }));
+
+// Accidentals against the key, remembered to the end of the bar for the same line or space.
+const parsed: Note[][] = pitches.map((bar) => {
+  const held = new Map<number, number>();
+  return bar.map((p) => {
+    const keyAlter = keyLetters.includes(p.letter) ? 1 : 0;
+    const now = held.get(p.s) ?? keyAlter;
+    held.set(p.s, p.alter);
+    const acc = p.alter === now ? NONE : p.alter === 1 ? SHARP : p.alter === -1 ? FLAT : NATURAL;
+    return { s: p.s, acc };
+  });
+});
+
+/* Glyphs, drawn as paths in staff spaces (1 = the gap between lines), origin on their own line. */
+const isBrowser = typeof Path2D !== "undefined";
+const path = (d: string) => (isBrowser ? new Path2D(d) : (null as unknown as Path2D));
+// Bass clef, origin at its left edge on the F line: the head dot, the curl, and the two dots.
+const CLEF = path(
+  "M0.08 -0.05 C0.12 -0.72 0.68 -1.12 1.28 -1.1 C1.98 -1.08 2.4 -0.58 2.4 0.08 C2.4 1.2 1.42 2.08 0.1 2.78 L0.03 2.64 C1.12 1.98 1.7 1.08 1.7 0.1 C1.7 -0.52 1.5 -0.94 1.08 -0.94 C0.74 -0.94 0.52 -0.76 0.48 -0.42 Z" +
+    "M0.82 0 A0.37 0.37 0 1 1 0.08 0 A0.37 0.37 0 1 1 0.82 0 Z" +
+    "M2.98 -0.5 A0.15 0.15 0 1 1 2.68 -0.5 A0.15 0.15 0 1 1 2.98 -0.5 Z" +
+    "M2.98 0.5 A0.15 0.15 0 1 1 2.68 0.5 A0.15 0.15 0 1 1 2.98 0.5 Z",
+);
+const SHARP_PATH = path(
+  "M-0.31 -1.15 h0.09 v2.45 h-0.09 Z M0.22 -1.35 h0.09 v2.45 h-0.09 Z" +
+    "M-0.5 -0.22 L0.5 -0.48 L0.5 -0.24 L-0.5 0.02 Z M-0.5 0.48 L0.5 0.22 L0.5 0.46 L-0.5 0.72 Z",
+);
+const NATURAL_PATH = path(
+  "M-0.33 -1.3 h0.09 v1.8 h-0.09 Z M0.24 -0.5 h0.09 v1.8 h-0.09 Z" +
+    "M-0.33 -0.28 L0.33 -0.46 L0.33 -0.24 L-0.33 -0.06 Z M-0.33 0.42 L0.33 0.24 L0.33 0.46 L-0.33 0.64 Z",
+);
+const FLAT_PATH = path(
+  "M-0.36 -1.75 h0.1 v2.3 h-0.1 Z M-0.26 0.55 C0.2 0.3 0.52 0.02 0.42 -0.22 C0.32 -0.45 -0.02 -0.36 -0.26 -0.12 L-0.26 0.06 C-0.06 -0.16 0.2 -0.24 0.24 -0.1 C0.3 0.08 0.02 0.3 -0.26 0.44 Z",
+);
+// Common time, centred on the middle line: a heavy open C with a ball on its upper end.
+const COMMON = path(
+  "M1.25 -0.62 C1.02 -0.92 0.78 -1.02 0.55 -1.02 C0.08 -1.02 -0.22 -0.56 -0.22 0 C-0.22 0.6 0.14 1.02 0.62 1.02 C0.92 1.02 1.14 0.86 1.3 0.6 L1.2 0.54 C1.06 0.74 0.9 0.84 0.7 0.84 C0.38 0.84 0.16 0.5 0.16 0 C0.16 -0.5 0.34 -0.86 0.62 -0.86 C0.78 -0.86 0.92 -0.8 1.0 -0.7 Z" +
+    "M1.36 -0.5 A0.2 0.2 0 1 1 0.96 -0.5 A0.2 0.2 0 1 1 1.36 -0.5 Z",
+);
 
 export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still }: StringsOptions): () => void {
   const ctx = canvas.getContext("2d", { alpha: true });
@@ -87,6 +168,78 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       const line = i % 5;
       w.y = Math.round(height * (centres[staff] ?? 0.5) + (line - 2) * gap) + 0.5;
     });
+    const copy = host.querySelector(".hero-copy");
+    if (copy) {
+      const c = copy.getBoundingClientRect();
+      quiet = { l: c.left - rect.left - 12, t: c.top - rect.top - 12, r: c.right - rect.left + 12, b: c.bottom - rect.top + 12 };
+    } else quiet = null;
+    engrave();
+  }
+
+  /* Score: positions at rest, computed on layout. Drawing adds the live displacement. */
+  let quiet: { l: number; t: number; r: number; b: number } | null = null;
+  let systems: System[] = [];
+
+  function engrave() {
+    // Music runs between the page container edges, so the clefs line up with the copy.
+    const gutter = clamp(width * 0.05, 20, 48);
+    const left = Math.max(0, (width - 1200) / 2) + gutter;
+    const right = width - left;
+    const head = 7.6 * gap; // clef, key signature and time signature
+    const avail = right - left - head;
+    const perSystem = clamp(Math.floor(avail / (17.2 * 1.55 * gap)), 1, 3);
+    const units = parsed.map((b) => 16.6 + 0.6 * b.filter((n) => n.acc !== NONE).length);
+    systems = [];
+    let bar = 0;
+    let unit = 0;
+    for (let staff = 0; staff < 3 && bar < parsed.length; staff++) {
+      const take = parsed.slice(bar, bar + perSystem);
+      const sum = units.slice(bar, bar + perSystem).reduce((a, b) => a + b, 0);
+      // Justify full systems. A short last system keeps the spacing of the one above it.
+      const u = take.length < perSystem && unit ? unit : avail / (sum * (perSystem / take.length));
+      unit = u;
+      const sys: System = { staff, left, notes: [], groups: [], bars: [] };
+      let x = left + head;
+      take.forEach((notes) => {
+        let k = x + 0.8 * u;
+        const start = sys.notes.length;
+        notes.forEach((n) => {
+          if (n.acc !== NONE) k += 0.6 * u;
+          sys.notes.push({ ...n, x: k });
+          k += u;
+        });
+        x += (16.6 + 0.6 * notes.filter((n) => n.acc !== NONE).length) * u;
+        sys.bars.push(x);
+        for (let g = start; g < sys.notes.length; g += score.beatsPerGroup) {
+          sys.groups.push(beam(staff, sys.notes.slice(g, g + score.beatsPerGroup)));
+        }
+      });
+      systems.push(sys);
+      bar += take.length;
+    }
+  }
+
+  /* Stem direction from the note furthest from the middle line, beam slope from the outer notes. */
+  function beam(staff: number, notes: Placed[]): Group {
+    const far = notes.reduce((m, n) => (Math.abs(n.s - 4) > Math.abs(m - 4) ? n.s : m), 4);
+    const mean = notes.reduce((a, n) => a + n.s, 0) / notes.length;
+    const up = far === 4 ? mean < 4 : far < 4 || (far - 4 === 4 - Math.min(...notes.map((n) => n.s)) && mean < 4);
+    const hw = 0.6 * gap;
+    const xs = notes.map((n) => n.x + (up ? hw - 0.06 * gap : -hw + 0.06 * gap));
+    const ys = notes.map((n) => restY(staff, n.s));
+    const first = ys[0] ?? 0;
+    const last = ys[ys.length - 1] ?? 0;
+    const span = Math.max(1, (xs[xs.length - 1] ?? 0) - (xs[0] ?? 0));
+    const slope = clamp((last - first) * 0.4, -gap, gap) / span;
+    const dir = up ? -1 : 1;
+    const len = 3.3 * gap;
+    // The note nearest the beam gets the shortest stem, every other stem is longer.
+    let edge = up ? Infinity : -Infinity;
+    ys.forEach((y, i) => {
+      const at = y - slope * ((xs[i] ?? 0) - (xs[0] ?? 0)) + dir * len;
+      edge = up ? Math.min(edge, at) : Math.max(edge, at);
+    });
+    return { notes, up, xs, y0: edge, slope };
   }
 
   /* Simulation */
@@ -153,6 +306,28 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     }
   }
 
+  /* Sampling the live strings for the score. Lines of a staff from the top are 0 to 4, and staff
+     position s counts diatonic steps up from the bottom line (s = 0 is G2 in bass clef). */
+  const lineOf = (staff: number, s: number) => waves[staff * 5 + 4 - clamp(Math.round(s / 2), 0, 4)];
+  const restY = (staff: number, s: number) => (waves[staff * 5 + 4]?.y ?? 0) - (s * gap) / 2;
+  const at = (arr: Float32Array, x: number) => {
+    const f = clamp((x / width) * (POINTS - 1), 0, POINTS - 1);
+    const i = Math.floor(f);
+    const t = f - i;
+    return (arr[i] ?? 0) * (1 - t) + (arr[Math.min(POINTS - 1, i + 1)] ?? 0) * t;
+  };
+  /** Displacement at x for a glyph at staff position s: its line, or the mean of the two lines around a space. */
+  function shift(staff: number, s: number, x: number): number {
+    const lo = lineOf(staff, Math.floor(s / 2) * 2);
+    const hi = lineOf(staff, Math.ceil(s / 2) * 2);
+    if (!lo || !hi) return 0;
+    return lo === hi ? at(lo.u, x) : (at(lo.u, x) + at(hi.u, x)) / 2;
+  }
+  const heatAt = (staff: number, s: number, x: number) => {
+    const w = lineOf(staff, s);
+    return w ? at(w.heat, x) : 0;
+  };
+
   /* Drawing */
   const colour = (t: number) => {
     const r = Math.round(INK[0] + (ACCENT[0] - INK[0]) * t);
@@ -192,6 +367,109 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         ctx!.lineWidth = 1;
       }
       ctx!.stroke();
+    }
+    drawScore();
+  }
+
+  const inQuiet = (x: number, y: number) => !!quiet && x > quiet.l && x < quiet.r && y > quiet.t && y < quiet.b;
+  const inkAt = (t: number, q: boolean) => {
+    const base = q ? QUIET_ALPHA : NOTE_ALPHA;
+    const r = Math.round(INK[0] + (ACCENT[0] - INK[0]) * t);
+    const g = Math.round(INK[1] + (ACCENT[1] - INK[1]) * t);
+    const b = Math.round(INK[2] + (ACCENT[2] - INK[2]) * t);
+    return `rgba(${r},${g},${b},${(base + (HOT_ALPHA - base) * t).toFixed(3)})`;
+  };
+  // Most glyphs are cold on most frames. Reusing the two rest colours keeps the frame loop from
+  // building a fresh colour string for every glyph, which would feed the garbage collector.
+  const noteRest = inkAt(0, false);
+  const quietRest = inkAt(0, true);
+  const ink = (t: number, q: boolean) => (t < 0.004 ? (q ? quietRest : noteRest) : inkAt(t, q));
+
+  /** Fills a glyph path given in staff spaces, placed at (x, y). */
+  function glyph(path: Path2D, x: number, y: number, fill: string) {
+    ctx!.setTransform(dpr * gap, 0, 0, dpr * gap, dpr * x, dpr * y);
+    ctx!.fillStyle = fill;
+    ctx!.fill(path);
+    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawScore() {
+    const c = ctx!;
+    const hw = 0.6 * gap;
+    for (const sys of systems) {
+      const st = sys.staff;
+      const fy = restY(st, 6);
+      const cx = sys.left + 0.1 * gap;
+      const q0 = inQuiet(cx, fy);
+      glyph(CLEF, cx, fy + shift(st, 6, cx + gap), ink(heatAt(st, 6, cx + gap), q0));
+      keySig.forEach((k, i) => {
+        const kx = sys.left + (3.7 + i * 0.9) * gap;
+        glyph(k.acc === SHARP ? SHARP_PATH : FLAT_PATH, kx, restY(st, k.s) + shift(st, k.s, kx), ink(heatAt(st, k.s, kx), inQuiet(kx, fy)));
+      });
+      if (st === 0) {
+        const tx = sys.left + (4.6 + keySig.length * 0.9) * gap;
+        glyph(COMMON, tx, restY(st, 4) + shift(st, 4, tx), ink(heatAt(st, 4, tx), inQuiet(tx, fy)));
+      }
+
+      // Bar lines
+      for (const bx of sys.bars) {
+        const top = restY(st, 8) + shift(st, 8, bx);
+        const bottom = restY(st, 0) + shift(st, 0, bx);
+        c.fillStyle = ink(Math.max(heatAt(st, 8, bx), heatAt(st, 0, bx)), inQuiet(bx, fy));
+        c.fillRect(bx - 0.6, top, 1.2, bottom - top);
+      }
+
+      for (const g of sys.groups) {
+        const n = g.notes.length;
+        if (!n) continue;
+        const first = g.notes[0]!;
+        const lastN = g.notes[n - 1]!;
+        const x0 = g.xs[0] ?? 0;
+        const x1 = g.xs[n - 1] ?? x0;
+        const b0 = g.y0 + shift(st, first.s, first.x);
+        const b1 = g.y0 + g.slope * (x1 - x0) + shift(st, lastN.s, lastN.x);
+        const q = g.notes.some((p) => inQuiet(p.x, restY(st, p.s)));
+        let hot = 0;
+        for (const p of g.notes) hot = Math.max(hot, heatAt(st, p.s, p.x));
+        const fill = ink(hot, q);
+        const k = x1 === x0 ? 0 : (b1 - b0) / (x1 - x0);
+        const dir = g.up ? 1 : -1; // from the beam toward the heads
+        const thick = 0.46 * gap;
+
+        // Heads, ledger lines, accidentals and stems
+        c.fillStyle = fill;
+        c.strokeStyle = fill;
+        g.notes.forEach((p, i) => {
+          const y = restY(st, p.s) + shift(st, p.s, p.x);
+          c.beginPath();
+          c.ellipse(p.x, y, hw, 0.43 * gap, -0.36, 0, Math.PI * 2);
+          c.fill();
+          if (p.s <= -2 || p.s >= 10) {
+            const from = p.s <= -2 ? -2 : 10;
+            const step = p.s <= -2 ? -2 : 2;
+            for (let l = from; step < 0 ? l >= p.s : l <= p.s; l += step) {
+              c.fillRect(p.x - hw * 1.55, y + ((p.s - l) * gap) / 2 - 0.6, hw * 3.1, 1.2);
+            }
+          }
+          if (p.acc !== NONE) glyph(p.acc === SHARP ? SHARP_PATH : p.acc === FLAT ? FLAT_PATH : NATURAL_PATH, p.x - hw - 0.75 * gap, y, fill);
+          const sx = g.xs[i] ?? p.x;
+          const end = b0 + k * (sx - x0);
+          const from = y - dir * 0.15 * gap;
+          c.fillRect(sx - 0.55, Math.min(from, end), 1.1, Math.abs(from - end));
+        });
+
+        // Two beams for sixteenths, the outer one on the stem ends.
+        for (let bm = 0; bm < 2; bm++) {
+          const off = dir * bm * 0.78 * gap;
+          c.beginPath();
+          c.moveTo(x0 - 0.55, b0 + off);
+          c.lineTo(x1 + 0.55, b1 + off);
+          c.lineTo(x1 + 0.55, b1 + off + dir * thick);
+          c.lineTo(x0 - 0.55, b0 + off + dir * thick);
+          c.closePath();
+          c.fill();
+        }
+      }
     }
   }
 

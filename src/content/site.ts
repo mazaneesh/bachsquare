@@ -27,11 +27,13 @@ export const hero: HeroContent = {
   secondary: { label: "Join βλτ", to: "/scouts" },
   note: "φβζ for founding teams. βλτ for scouts.",
   markAlt: "Portrait of Johann Sebastian Bach wearing black glasses",
+  portraitButton: "Hear from Bach",
+  staffCredit: "The staves behind this page carry the opening of the Prelude from Cello Suite No. 1, BWV 1007.",
 };
 
 export const about: AboutContent = {
   heading: "Bach, squared",
-  body: "The name describes an operation. One Bach produced 1,128 catalogued works and the Well-Tempered Clavier. Bach Square is two general partners and a sandwich budget.",
+  body: "The name describes an operation. One Bach left a catalogue that reached BWV 1128 by 2008, and the Well-Tempered Clavier. Bach Square is two general partners and a sandwich budget.",
 };
 
 export const footer: FooterContent = {

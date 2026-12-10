@@ -22,6 +22,7 @@ function inPage() {
     "#programs article",
     "#team article",
     "#thesis article",
+    "#voices figure",
     "#process li",
     "main form fieldset",
   ];
@@ -141,6 +142,34 @@ for (const width of [360, 390, 430, 768, 1024, 1280, 1536]) {
   });
   add("hero sizes matches rendered width", "home", width, Math.abs(r.slot - r.rendered) <= 1.5, `sizes ${r.slot?.toFixed(1)} rendered ${r.rendered.toFixed(1)}`);
   if (width === 360) add("hero secondary button above fold at 360x740", "home", width, r.btnBottom <= r.vh, `bottom ${Math.round(r.btnBottom)} of ${r.vh}`);
+  await page.context().close();
+}
+
+// Stacked pillar cards: wherever they stick, each whole card fits between its sticky top and the
+// bottom of the viewport, so no text is trapped under the next card. Phones get a plain list.
+for (const [width, height] of [
+  [390, 844],
+  [768, 660],
+  [768, 1024],
+  [1024, 660],
+  [1280, 660],
+  [1280, 800],
+  [1536, 900],
+]) {
+  const page = await newPage(browser, width, { height });
+  await gotoRoute(page, "/");
+  const r = await page.evaluate(() =>
+    [...document.querySelectorAll(".pillar")].map((li) => {
+      const s = getComputedStyle(li);
+      const card = li.querySelector(".pillar-card").getBoundingClientRect().height;
+      return { sticky: s.position === "sticky", bottom: parseFloat(s.top) + card, vh: innerHeight };
+    }),
+  );
+  const sticky = r.some((x) => x.sticky);
+  const worst = Math.max(...r.map((x) => x.bottom));
+  const pass = !sticky || worst <= height;
+  add(`pillar cards fit below their sticky offset at ${width}x${height}`, "home", width, pass, sticky ? `deepest card bottom ${Math.round(worst)} of ${height}` : "not stacked");
+  if (width < 768) add("pillars do not stack on phones", "home", width, !sticky, sticky ? "sticky" : "plain list");
   await page.context().close();
 }
 

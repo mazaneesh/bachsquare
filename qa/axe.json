@@ -4,7 +4,7 @@
     {
       "label": "home 390",
       "violations": [],
-      "passes": 46,
+      "passes": 47,
       "incomplete": [
         "color-contrast"
       ]
@@ -52,7 +52,7 @@
     {
       "label": "home 1280",
       "violations": [],
-      "passes": 48,
+      "passes": 50,
       "incomplete": [
         "color-contrast"
       ]

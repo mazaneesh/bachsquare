@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "total": 39,
+  "total": 53,
   "failed": 0,
   "results": [
     {
@@ -176,7 +176,7 @@
     {
       "name": "menu 390: choosing Programs moves focus to #programs",
       "pass": true,
-      "detail": "{\"id\":\"programs\",\"y\":4846}"
+      "detail": "{\"id\":\"programs\",\"y\":7505}"
     },
     {
       "name": "menu 390: aria-current location only on matching item",
@@ -191,7 +191,77 @@
     {
       "name": "home 1280: nav items and Apply reachable by Tab",
       "pass": true,
-      "detail": "Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, Apply to φβζ, Join βλτ"
+      "detail": "Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, , Apply to φβζ"
+    },
+    {
+      "name": "home 390: portrait button reached by Tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 390: Enter opens the speech bubble",
+      "pass": true,
+      "detail": "I was made to work; if you are equally i"
+    },
+    {
+      "name": "home 390: focus stays on the portrait button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 390: a second press shows the next remark",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 390: Escape closes the bubble",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 390: catalogue rows reachable by Tab and show their note on focus",
+      "pass": true,
+      "detail": "{\"isWork\":true,\"opacity\":1,\"shown\":1}"
+    },
+    {
+      "name": "home 390: a question opens with Enter and closes with Space",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 1280: portrait button reached by Tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 1280: Enter opens the speech bubble",
+      "pass": true,
+      "detail": "I was made to work; if you are equally i"
+    },
+    {
+      "name": "home 1280: focus stays on the portrait button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 1280: a second press shows the next remark",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 1280: Escape closes the bubble",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 1280: catalogue rows reachable by Tab and show their note on focus",
+      "pass": true,
+      "detail": "{\"isWork\":true,\"opacity\":0,\"shown\":1}"
+    },
+    {
+      "name": "home 1280: a question opens with Enter and closes with Space",
+      "pass": true,
+      "detail": ""
     },
     {
       "name": "portfolio 1280: CTA reachable by Tab",

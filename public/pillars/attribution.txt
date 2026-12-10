@@ -1,0 +1,46 @@
+Pillar images
+
+All four source files come from Wikimedia Commons. Licence status was checked on each file page and through the Commons API (imageinfo extmetadata and categories) on 2026-12-10. Each is public domain. None is CC BY-SA.
+
+Derived works in this folder ({key}-{width}.avif, .webp, .jpg) are cropped to 4:3, toned to the warm grade of the Bach portrait (public/bach), with lifted blacks and a light film grain. Nothing was drawn or written on them. The rediscovered image also has a soft fade toward paper at its edges, as the hero portrait does.
+
+
+I. rediscovered (Rediscovered in 1829)
+Title: Felix Mendelssohn Bartholdy, oil portrait
+Artist: Eduard Magnus (1799 to 1872)
+Date: 1846
+Holding: Staatsbibliothek zu Berlin (scan source given on the file page)
+Source file: https://commons.wikimedia.org/wiki/File:Felix_Mendelssohn_Bartholdy_by_Eduard_Magnus_(1833).jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/c/c2/Felix_Mendelssohn_Bartholdy_by_Eduard_Magnus_%281833%29.jpg (1399 x 1803 px)
+Licence: Public domain. Template PD-Art (PD-old-auto-expired, deathyear 1872). extmetadata License "pd", Copyrighted "False", AttributionRequired "false". Category PD-old-100-expired.
+Note: the file name says 1833, but the file page description and date both give 1846. The 1846 date is used.
+Crop: x 0, y 40, 1399 x 1049, resized to 1280 and 640 wide.
+
+II. counterpoint (Counterpoint)
+Title: Fugue in A-flat major, BWV 886/2, from The Well-Tempered Clavier, Book II, first page, autograph (headed "Fuga ex Gis dur")
+Author: Johann Sebastian Bach (1685 to 1750)
+Date: between 1743 and 1746
+Holding: Staatsbibliothek zu Berlin, Mus.ms. Bach P 274 (pages 29 and 30 are the autograph leaf of this fugue)
+Source file: https://commons.wikimedia.org/wiki/File:BWV_886_2_Well_Tempered_Clavier_II_Fugue_No_17_in_A_flat_major.jpeg
+Original download: https://upload.wikimedia.org/wikipedia/commons/f/fa/BWV_886_2_Well_Tempered_Clavier_II_Fugue_No_17_in_A_flat_major.jpeg (1290 x 2008 px)
+Licence: Public domain. Template PD-old-100. extmetadata License "pd", Copyrighted "False", AttributionRequired "false".
+Crop: x 5, y 8, 1280 x 960 (title line and the first four systems; the subject enters alone in the top system).
+
+III. unfashionable (Unfashionable forms)
+Title: The Art of Fugue, BWV 1080, last page of the unfinished Fuga a 3 Soggetti, autograph, with the note by Carl Philipp Emanuel Bach that the composer died over this fugue
+Author: Johann Sebastian Bach (1685 to 1750); note in the hand of C. P. E. Bach
+Date: about 1749 (Commons gives 1749)
+Holding: Staatsbibliothek zu Berlin (Mus.ms. Bach P 200, Beilage 3)
+Source file: https://commons.wikimedia.org/wiki/File:Bach-unfinishedfugue.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/6/66/Bach-unfinishedfugue.jpg (1021 x 621 px)
+Licence: Public domain. Template PD-old-100. extmetadata License "pd", Copyrighted "False", AttributionRequired "false".
+Crop: x 193, y 0, 828 x 621. The source is only 1021 px wide, so the largest export is 828 px (never upscaled).
+
+IV. lubeck (250 miles to Lübeck)
+Title: Lvbecca, Lübeck (view of the city from Topographia Saxoniae Inferioris)
+Artist: Matthäus Merian the Elder (1593 to 1650) and workshop
+Date: published 1653 (Commons gives "before 1653")
+Source file: https://commons.wikimedia.org/wiki/File:Lvbecca_(Merian).jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/c/c7/Lvbecca_%28Merian%29.jpg (3590 x 1923 px)
+Licence: Public domain. Template PD-Art (PD-old-auto-expired, deathyear 1650). extmetadata License "pd", Copyrighted "False", AttributionRequired "false". Category PD-old-100-expired.
+Crop: x 574, y 431, 1867 x 1400 (the skyline and the road in front of the walls; the title banner and the plate border are cropped out), resized to 1280 and 640 wide.

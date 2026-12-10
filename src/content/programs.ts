@@ -26,7 +26,7 @@ export const programs: ProgramsContent = {
         { benefit: "Term", terms: "Twelve months, renewable at the partners' discretion." },
       ],
       finePrint:
-        "The figures are Bach's birth year and the number of entries in the Bach-Werke-Verzeichnis. They are not negotiated.",
+        "The figures are Bach's birth year and the highest Bach-Werke-Verzeichnis number as of 2008. They are not negotiated.",
       eligibilityLabel: "Eligibility",
       eligibility: "Two or more founders. Pre-seed or seed. Any geography.",
       cta: { label: "Apply to φβζ", to: "/apply" },

@@ -130,7 +130,7 @@ What the references do, and what we take from each:
 - Buttons: pills (rounded-full), press scale 0.97 with a spring-feeling transition, hover lift of 1px.
 - Scroll-driven reveals: sections and cards fade and rise 24px using CSS animation-timeline: view() inside @supports. Content is fully visible without support. Nothing under reduced motion.
 - Thesis statement act: a dark ink section (bg ink, text paper). The statement is set very large, and each word moves from 38 percent to 100 percent opacity as the section scrolls (38 percent keeps the dim words above 3 to 1, the WCAG floor for large text) (CSS scroll timeline with a sticky container, so no JS scroll listeners). Without support, it is fully visible.
-- Pillars: four sticky stacking cards. Each card sticks below the nav and the next one slides over it, while the previous one scales to 0.96 and dims slightly (scroll timeline). Roman numerals I to IV. On mobile, the same, with smaller offsets. Without support, under reduced motion, or on a viewport too short to show a whole card below its sticky offset (under 640 px tall, or under 540 px from 768 px wide), a plain stacked list. The sticky statement stage follows the same rule.
+- Pillars: four sticky stacking cards. Each card sticks below the nav and the next one slides over it, while the previous one scales to 0.96 and dims slightly (scroll timeline). Roman numerals I to IV. On mobile, the same, with smaller offsets. Without support, under reduced motion, or on a viewport too short to show a whole card below its sticky offset (under 640 px tall, or under 540 px from 768 px wide), a plain stacked list. The sticky statement stage follows the same rule, except that from 1440 px wide it needs 640 px of height (DECISIONS.md 59).
 - Cards (programs, pillars, team): radius 24px, an elevated surface (white at 55 percent over paper, 1px rule ring, shadow-floating), and a pointer-follow soft highlight on hover-capable devices only.
 
 ### Thesis copy structure
@@ -144,3 +144,49 @@ What the references do, and what we take from each:
 
 ### Unchanged
 Palette tokens, fonts, forms, sheets, routes, the copy rules and the lint, and every QA gate in CONSTRAINTS.md (Lighthouse mobile perf at least 95, a11y/BP/SEO 100, axe 0, first-load JS under 150 KB gzip, CLS under 0.01).
+
+## v3 (2026-12-10, operator direction): fuller page
+
+The operator liked v2. They asked for a nicer, less sparse thesis section, a larger program line under the hero buttons, the notes of a famous Bach piece on the background staves, relevant images for each pillar, and more VC-site sections tailored to us.
+
+### Score on the staves
+- Notes from the opening of the Prelude of Cello Suite No. 1 in G major, BWV 1007, in bass clef, drawn on the three hero staves as noteheads, stems and beams in groups of four, with a bass clef at the start of each staff. They are ink at the strings' opacity and ride the string displacement, so a pluck moves the notes too. Pitches come from src/content/score.ts, verified against a public-domain edition.
+
+### Home page order
+Hero, figures band, thesis act, pillars, programs, process, catalogue, team, voices, questions, about, footer.
+
+### New sections, each tailored from a reference
+- **Figures band** (YC's "$1.3 Trillion" line, Sequoia stats). Four or five large serif numbers with small labels, from facts already on the site: 1,128 catalogued works, $1,685 seed check, 79 years from death to revival, 250 miles to Lübeck.
+- **Thesis act, fuller.** It keeps the eyebrow and the word-by-word statement. On desktop, a timeline column runs beside the statement inside the dark act (in the style of a firm's "our history" strip):
+  - 1685, born in Eisenach
+  - 1705, walks to Lübeck
+  - 1727, St Matthew Passion first performed
+  - 1750, dies in Leipzig
+  - 1829, Mendelssohn conducts the Passion in Berlin
+  - 1850, Bach-Gesellschaft founded
+  - 1950, Schmieder publishes the BWV catalogue
+
+  On mobile, the timeline follows the statement.
+- **Pillar images.** Each pillar card carries a treated public-domain image tied to its story. They are graded and grained to match the Bach portrait, so the four read as one set. Attribution is in public/pillars/attribution.txt.
+- **Catalogue** (Lux's huge portfolio name list). Its heading is "Prior work by the namesake". It shows five to seven famous works as very large serif lines with BWV number and year. Hovering or focusing a line shows a one-line note. The section links to the Portfolio page.
+- **Voices** (YC's "In founders' words"). Two or three verified historical remarks about Bach, with author and source. Never invented.
+- **Questions** (an FAQ accordion, common on firm sites). Five or six deadpan questions and answers built only from facts and terms already on the site (the sandwich, the check, the cap, the term, scouts, the walk). Native details/summary elements, styled.
+
+## v4 (2026-12-10, operator direction): philosophers, one image style, Writing
+
+### Image style, site-wide
+Every editorial image (pillar images, philosophers, writing covers) uses one treatment, called "ink plate":
+- Monochrome duotone mapped from ink #161310 (shadows) to paper #F4EFE6 (highlights), with a slight warm midtone toward brass #D9C7A3.
+- Lifted blacks, no pure black or white. Film grain matching the hero grain.
+- Sculpture and portraits sit on near-ink backgrounds with soft, directional, museum-style light (the operator's references are marble busts on black). Manuscripts and engravings keep their paper ground in the same duotone.
+- No colour except the Bach hero portrait (identity) and the team photographs (real people), which stay as they are.
+
+### Philosophers
+Public-domain photographs of classical busts and public-domain portraits from Wikimedia Commons, matched to the operator's references: Socrates, Plato, Aristotle, Seneca, Marcus Aurelius, Swami Vivekananda (1893 Chicago photograph) and Adi Shankara (Raja Ravi Varma, 1904). They appear as covers and figures in Writing, and in the home Writing teaser.
+
+### Writing
+- **Routes:** /writing (index) and /writing/{slug} (post). Each is prerendered to its own HTML with route meta by scripts/build-404.mjs. The nav gains "Writing".
+- **Lead piece:** an essay signed by both general partners, "the investment thesis in full". It is linked from the thesis act on the home page.
+- **Notes:** four shorter notes, each tying one philosopher's documented idea to the firm's terms. Every quote is verified and sourced in qa/factcheck.md.
+- **Post page:** long-form reading typography (serif body at about 65ch, a drop cap, pull quotes, full-bleed figures in ink plate, byline with partner portraits, date and reading time), then "More writing" at the end.
+- **Home teaser:** a Sequoia-style card grid of the latest posts with ink-plate covers, placed before the team section.

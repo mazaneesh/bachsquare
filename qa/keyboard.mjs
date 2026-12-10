@@ -140,6 +140,56 @@ for (const width of [390, 1280]) {
   rec("home 1280: nav items and Apply reachable by Tab", ["Thesis", "Programs", "Team", "Portfolio", "Apply"].every((t) => seen.includes(t)), seen.join(", "));
   await page.context().close();
 }
+// v3 home: the portrait button and its speech bubble, the catalogue rows, and the questions.
+for (const width of [390, 1280]) {
+  const page = await newPage(browser, width);
+  await gotoRoute(page, "/");
+  const btn = page.locator(".hero-portrait");
+  // Tab from the skip link until the portrait button has focus.
+  let reached = false;
+  for (let i = 0; i < 14 && !reached; i++) {
+    await page.keyboard.press("Tab");
+    reached = await page.evaluate(() => document.activeElement?.classList.contains("hero-portrait") ?? false);
+  }
+  rec(`home ${width}: portrait button reached by Tab`, reached);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  const first = await page.evaluate(() => document.querySelector(".bach-bubble")?.textContent?.trim() ?? "");
+  rec(`home ${width}: Enter opens the speech bubble`, (await btn.getAttribute("aria-expanded")) === "true" && first.length > 0, first.slice(0, 40));
+  rec(`home ${width}: focus stays on the portrait button`, await page.evaluate(() => document.activeElement?.classList.contains("hero-portrait") ?? false));
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  const second = await page.evaluate(() => document.querySelector(".bach-bubble")?.textContent?.trim() ?? "");
+  rec(`home ${width}: a second press shows the next remark`, second.length > 0 && second !== first);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(600);
+  rec(`home ${width}: Escape closes the bubble`, (await btn.getAttribute("aria-expanded")) === "false");
+
+  // Catalogue rows take focus, and focus shows the note.
+  await page.locator(".work").first().focus();
+  await page.keyboard.press("Tab");
+  const row = await page.evaluate(() => {
+    const a = document.activeElement;
+    const note = a?.querySelector(".work-note");
+    return { isWork: !!a?.classList.contains("work"), opacity: note ? Number(getComputedStyle(note).opacity) : 0 };
+  });
+  await page.waitForTimeout(500);
+  const shown = await page.evaluate(() => Number(getComputedStyle(document.activeElement.querySelector(".work-note")).opacity));
+  rec(`home ${width}: catalogue rows reachable by Tab and show their note on focus`, row.isWork && shown > 0.95, JSON.stringify({ ...row, shown }));
+
+  // Questions: summary opens with Enter and closes with Space.
+  const q = page.locator(".faq-q").first();
+  await q.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  const opened = await page.evaluate(() => document.querySelector(".faq-item").open);
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(300);
+  const closed = await page.evaluate(() => !document.querySelector(".faq-item").open);
+  rec(`home ${width}: a question opens with Enter and closes with Space`, opened && closed);
+  await page.context().close();
+}
+
 // Portfolio route
 {
   const page = await newPage(browser, 1280);

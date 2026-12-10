@@ -16,6 +16,15 @@ c["string-line"] = mix(c.ink, c.paper, 0.14);
 c.surface = mix("#FFFFFF", c.paper, 0.55);
 c["paper-72"] = mix(c.paper, c.ink, 0.72);
 c["paper-38"] = mix(c.paper, c.ink, 0.38);
+// v3. Score glyphs behind the hero copy are ink at 7.5%, elsewhere 18% (no text sits there). The thesis act
+// adds paper at 60% for timeline labels and dimmed events, and a lifted accent for the rail and 1829. The
+// catalogue steps unhovered titles back to ink at 50%. The speech bubble is paper glass at 88% over the
+// hero; the worst case is ink directly behind it.
+c["note-quiet"] = mix(c.ink, c.paper, 0.075);
+c["paper-60"] = mix(c.paper, c.ink, 0.6);
+c["accent-dark"] = "#E0A196";
+c["ink-50"] = mix(c.ink, c.paper, 0.5);
+c["glass-over-ink"] = mix(c.paper, c.ink, 0.88);
 const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = (h) => {
   const n = parseInt(h.slice(1), 16);
@@ -43,6 +52,14 @@ const pairs = [
   ["paper", "ink", "thesis statement, fully revealed"],
   ["paper-72", "ink", "thesis eyebrow"],
   ["paper-38", "ink", "thesis statement words before they brighten (large text)", 3],
+  ["ink", "note-quiet", "hero headline where it crosses a notehead or beam"],
+  ["ink-soft", "note-quiet", "hero subhead, program line and footnote where they cross a notehead or beam"],
+  ["paper-60", "ink", "timeline stage labels, and years and events before the rail reaches them"],
+  ["accent-dark", "ink", "timeline rail, the 1829 year and dot"],
+  ["ink-50", "paper", "catalogue titles stepped back while another is hovered (large text)", 3],
+  ["accent", "paper", "catalogue notes, text call to action"],
+  ["ink", "glass-over-ink", "speech bubble remark, worst case over the headline"],
+  ["ink-soft", "glass-over-ink", "speech bubble source line, worst case over the headline"],
   ["ink", "accent", "none, reference"],
 ].filter((p) => p[2] !== "none, reference");
 const results = pairs.map(([fg, bg, use, min = 4.5]) => {
@@ -50,7 +67,15 @@ const results = pairs.map(([fg, bg, use, min = 4.5]) => {
   return { fg, bg, use, minimum: min, ratio: Number(r.toFixed(2)), pass: r >= min };
 });
 // non-text: hairline on paper is decorative, reported for reference only
-const info = [{ fg: "rule", bg: "paper", ratio: Number(ratio(c.rule, c.paper).toFixed(2)), note: "decorative hairline, not text" }];
+const info = [
+  { fg: "rule", bg: "paper", ratio: Number(ratio(c.rule, c.paper).toFixed(2)), note: "decorative hairline, not text" },
+  {
+    fg: "ink-soft",
+    bg: "note on a string",
+    ratio: Number(ratio(c["ink-soft"], mix(c.ink, c.paper, 1 - (1 - 0.075) * (1 - 0.14))).toFixed(2)),
+    note: "where a notehead behind the hero copy sits exactly on a string line, a band about 1px tall",
+  },
+];
 const failed = results.filter((r) => !r.pass);
 writeFileSync(join(here, "contrast.json"), JSON.stringify({ pass: failed.length === 0, minimum: Math.min(...results.map((r) => r.ratio)), results, info }, null, 2));
 console.log(`contrast: ${results.length - failed.length}/${results.length} pairs at or above their minimum (4.5, or 3 for large text), min ${Math.min(...results.map((r) => r.ratio))}`);

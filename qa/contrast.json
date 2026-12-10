@@ -129,6 +129,70 @@
       "minimum": 3,
       "ratio": 3.28,
       "pass": true
+    },
+    {
+      "fg": "ink",
+      "bg": "note-quiet",
+      "use": "hero headline where it crosses a notehead or beam",
+      "minimum": 4.5,
+      "ratio": 13.92,
+      "pass": true
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "note-quiet",
+      "use": "hero subhead, program line and footnote where they cross a notehead or beam",
+      "minimum": 4.5,
+      "ratio": 5.54,
+      "pass": true
+    },
+    {
+      "fg": "paper-60",
+      "bg": "ink",
+      "use": "timeline stage labels, and years and events before the rail reaches them",
+      "minimum": 4.5,
+      "ratio": 6.37,
+      "pass": true
+    },
+    {
+      "fg": "accent-dark",
+      "bg": "ink",
+      "use": "timeline rail, the 1829 year and dot",
+      "minimum": 4.5,
+      "ratio": 8.56,
+      "pass": true
+    },
+    {
+      "fg": "ink-50",
+      "bg": "paper",
+      "use": "catalogue titles stepped back while another is hovered (large text)",
+      "minimum": 3,
+      "ratio": 3.38,
+      "pass": true
+    },
+    {
+      "fg": "accent",
+      "bg": "paper",
+      "use": "catalogue notes, text call to action",
+      "minimum": 4.5,
+      "ratio": 8.14,
+      "pass": true
+    },
+    {
+      "fg": "ink",
+      "bg": "glass-over-ink",
+      "use": "speech bubble remark, worst case over the headline",
+      "minimum": 4.5,
+      "ratio": 12.64,
+      "pass": true
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "glass-over-ink",
+      "use": "speech bubble source line, worst case over the headline",
+      "minimum": 4.5,
+      "ratio": 5.03,
+      "pass": true
     }
   ],
   "info": [
@@ -137,6 +201,12 @@
       "bg": "paper",
       "ratio": 1.34,
       "note": "decorative hairline, not text"
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "note on a string",
+      "ratio": 4.16,
+      "note": "where a notehead behind the hero copy sits exactly on a string line, a band about 1px tall"
     }
   ]
 }

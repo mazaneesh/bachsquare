@@ -5,7 +5,13 @@ export type Action = { label: string; to: string };
 
 export type BenefitRow = { benefit: string; terms: string };
 
-export type Pillar = { title: string; body: string };
+/** v3. Ties each pillar to its image in src/content/pillar-images.ts. */
+export type PillarKey = "rediscovered" | "counterpoint" | "unfashionable" | "lubeck";
+
+export type Pillar = { key: PillarKey; title: string; body: string };
+
+/** v3. One row of the thesis timeline. stage is the short investor label shown under the event. */
+export type TimelineEvent = { year: string; event: string; stage: string };
 
 export type Program = {
   id: "pbz" | "blt";
@@ -83,6 +89,8 @@ export type HeroContent = {
   secondary: Action;
   note: string;
   markAlt: string;
+  staffCredit: string; // added v3, names the piece on the background staves
+  portraitButton: string; // added v3, accessible name of the portrait button that opens the speech bubble
 };
 
 export type AboutContent = { heading: string; body: string };
@@ -117,6 +125,8 @@ export type ThesisContent = {
   statement: string; // v2, the dark act
   pillarsIntro: string; // v2, lead-in to the pillars
   pillars: [Pillar, Pillar, Pillar, Pillar];
+  timelineHeading: string; // v3, the heading of the timeline column in the dark act
+  timeline: TimelineEvent[]; // v3
 };
 
 export type ProgramsContent = { heading: string; programs: Program[] };
@@ -133,3 +143,16 @@ export type TeamContent = {
 };
 
 export type PortfolioContent = { heading: string; body: string; cta: Action };
+
+/* v3 sections */
+
+export type Figure = { value: string; label: string };
+export type FiguresContent = { heading: string; figures: Figure[] };
+
+export type Work = { title: string; bwv: string; year: string; note: string };
+export type CatalogueContent = { heading: string; intro: string; works: Work[]; more: Action };
+
+export type VoicesContent = { heading: string };
+
+export type Question = { question: string; answer: string };
+export type QuestionsContent = { heading: string; intro: string; items: Question[] };

@@ -1,7 +1,7 @@
 {
   "base": "http://localhost:4173/bachsquare/",
   "https": false,
-  "generated": "2026-12-10T21:44:21.648Z",
+  "generated": "2026-12-10T22:52:31.956Z",
   "routes": {
     "home": {
       "url": "http://localhost:4173/bachsquare/",
@@ -10,28 +10,40 @@
       "bestPractices": 100,
       "seo": 100,
       "allPerformanceRuns": [
-        89,
         97,
+        95,
         97
       ],
       "metrics": {
-        "FCP": "1.4 s",
-        "LCP": "2.6 s",
-        "TBT": "10 ms",
+        "FCP": "1.5 s",
+        "LCP": "2.4 s",
+        "TBT": "90 ms",
         "CLS": 0,
-        "SI": "1.4 s"
+        "SI": "1.5 s"
       },
       "failingAudits": [
         {
           "id": "first-contentful-paint",
-          "score": 0.97,
+          "score": 0.95,
           "title": "First Contentful Paint",
           "localHttpOnly": false
         },
         {
           "id": "largest-contentful-paint",
-          "score": 0.88,
+          "score": 0.91,
           "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "total-blocking-time",
+          "score": 0.99,
+          "title": "Total Blocking Time",
+          "localHttpOnly": false
+        },
+        {
+          "id": "max-potential-fid",
+          "score": 0.88,
+          "title": "Max Potential First Input Delay",
           "localHttpOnly": false
         },
         {
@@ -41,14 +53,8 @@
           "localHttpOnly": false
         },
         {
-          "id": "largest-contentful-paint-element",
-          "score": 0,
-          "title": "Largest Contentful Paint element",
-          "localHttpOnly": false
-        },
-        {
           "id": "render-blocking-resources",
-          "score": 0,
+          "score": 0.5,
           "title": "Eliminate render-blocking resources",
           "localHttpOnly": false
         },
@@ -60,7 +66,7 @@
         },
         {
           "id": "uses-responsive-images",
-          "score": 0,
+          "score": 0.5,
           "title": "Properly size images",
           "localHttpOnly": false
         },

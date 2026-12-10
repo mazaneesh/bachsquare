@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "total": 95,
+  "total": 114,
   "failed": 0,
   "checks": [
     {
@@ -22,7 +22,14 @@
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "28px 24px 28px 24px"
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "cards #voices figure padding equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "32px 24px 28px 24px"
     },
     {
       "name": "cards #process li padding equal",
@@ -33,6 +40,13 @@
     },
     {
       "name": "gutter top equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter page equal",
       "route": "home",
       "width": 390,
       "pass": true,
@@ -67,7 +81,28 @@
       "detail": "20.0 / 20.0"
     },
     {
+      "name": "gutter catalogue equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
       "name": "gutter team equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter voices equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter questions equal",
       "route": "home",
       "width": 390,
       "pass": true,
@@ -99,7 +134,7 @@
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0"
+      "detail": "20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0"
     },
     {
       "name": "no element wider than viewport",
@@ -347,6 +382,20 @@
       "detail": "48px 48px 48px 48px"
     },
     {
+      "name": "cards #voices figure padding equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "40px 40px 36px 40px"
+    },
+    {
+      "name": "cards #voices figure height equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "643.6, 643.6, 643.6"
+    },
+    {
       "name": "cards #process li padding equal",
       "route": "home",
       "width": 1280,
@@ -362,6 +411,13 @@
     },
     {
       "name": "gutter top equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter page equal",
       "route": "home",
       "width": 1280,
       "pass": true,
@@ -396,7 +452,28 @@
       "detail": "88.0 / 88.0"
     },
     {
+      "name": "gutter catalogue equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
       "name": "gutter team equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter voices equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter questions equal",
       "route": "home",
       "width": 1280,
       "pass": true,
@@ -428,7 +505,7 @@
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0"
+      "detail": "88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0"
     },
     {
       "name": "no element wider than viewport",
@@ -667,6 +744,62 @@
       "width": 1536,
       "pass": true,
       "detail": "sizes 336.0 rendered 336.0"
+    },
+    {
+      "name": "pillar cards fit below their sticky offset at 390x844",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "not stacked"
+    },
+    {
+      "name": "pillars do not stack on phones",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "plain list"
+    },
+    {
+      "name": "pillar cards fit below their sticky offset at 768x660",
+      "route": "home",
+      "width": 768,
+      "pass": true,
+      "detail": "deepest card bottom 627 of 660"
+    },
+    {
+      "name": "pillar cards fit below their sticky offset at 768x1024",
+      "route": "home",
+      "width": 768,
+      "pass": true,
+      "detail": "deepest card bottom 627 of 1024"
+    },
+    {
+      "name": "pillar cards fit below their sticky offset at 1024x660",
+      "route": "home",
+      "width": 1024,
+      "pass": true,
+      "detail": "deepest card bottom 577 of 660"
+    },
+    {
+      "name": "pillar cards fit below their sticky offset at 1280x660",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "deepest card bottom 609 of 660"
+    },
+    {
+      "name": "pillar cards fit below their sticky offset at 1280x800",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "deepest card bottom 609 of 800"
+    },
+    {
+      "name": "pillar cards fit below their sticky offset at 1536x900",
+      "route": "home",
+      "width": 1536,
+      "pass": true,
+      "detail": "deepest card bottom 609 of 900"
     }
   ]
 }
