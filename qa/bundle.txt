@@ -1,5 +1,5 @@
-JavaScript on first load of / (gzip): 89.9 KB, gate 150 KB, PASS
-  /bachsquare/assets/index-CXp-vtRB.js  89.9 KB gzip, 281.8 KB raw
+JavaScript on first load of / (gzip): 90.1 KB, gate 150 KB, PASS
+  /bachsquare/assets/index-BGOmeVDg.js  90.1 KB gzip, 282.4 KB raw
 
 Fonts requested on first load (5):
   /bachsquare/assets/source-serif-4-latin-normal-fe01DBAQ.woff2  43.4 KB

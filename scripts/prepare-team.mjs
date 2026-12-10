@@ -102,6 +102,10 @@ for (const file of files) {
   const targets = isGroup ? [800, 1600, 2400] : [480, 960];
   const widths = targets.filter((w) => w <= srcWidth);
   if (widths.length === 0) widths.push(Math.min(...targets));
+  // Keep the full source width when it falls between two targets, so a 1536 px
+  // group photo is not capped at 800 px on wide screens.
+  const largest = widths[widths.length - 1];
+  if (isGroup && srcWidth > largest && largest < Math.max(...targets) && srcWidth - largest >= 200) widths.push(srcWidth);
 
   const entry = { widths: [], srcset: { webp: [], jpg: [] }, width: 0, height: 0 };
   for (const w of widths) {

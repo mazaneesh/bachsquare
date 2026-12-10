@@ -1,6 +1,6 @@
 // Writes dist/404.html and one index.html per route with route specific meta.
 // Always reads dist/index.html, so running it twice gives the same result.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -71,6 +71,15 @@ writeFileSync(join(dist, "404.html"), html.replace(heroPreload, ""));
 
 // The original portrait is a source file, not something to deploy.
 rmSync(join(dist, "bach/source"), { recursive: true, force: true });
+
+// Team originals are inputs to scripts/prepare-team.mjs. Only team/web/ is deployed.
+const teamDist = join(dist, "team");
+if (existsSync(teamDist)) {
+  for (const f of readdirSync(teamDist)) {
+    const p = join(teamDist, f);
+    if (statSync(p).isFile()) rmSync(p, { force: true });
+  }
+}
 
 for (const route of Object.keys(meta.routes)) {
   if (route === "/") continue;

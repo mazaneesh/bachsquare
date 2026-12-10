@@ -1,1 +1,39 @@
-{}
+{
+  "aneesh-mazumder": {
+    "widths": [
+      480
+    ],
+    "srcset": {
+      "webp": "team/web/aneesh-mazumder-480.webp 480w",
+      "jpg": "team/web/aneesh-mazumder-480.jpg 480w"
+    },
+    "width": 480,
+    "height": 640,
+    "src": "team/web/aneesh-mazumder-480.jpg"
+  },
+  "group": {
+    "widths": [
+      800,
+      1536
+    ],
+    "srcset": {
+      "webp": "team/web/group-800.webp 800w, team/web/group-1536.webp 1536w",
+      "jpg": "team/web/group-800.jpg 800w, team/web/group-1536.jpg 1536w"
+    },
+    "width": 1536,
+    "height": 1024,
+    "src": "team/web/group-1536.jpg"
+  },
+  "krishna-rajagopal": {
+    "widths": [
+      480
+    ],
+    "srcset": {
+      "webp": "team/web/krishna-rajagopal-480.webp 480w",
+      "jpg": "team/web/krishna-rajagopal-480.jpg 480w"
+    },
+    "width": 480,
+    "height": 640,
+    "src": "team/web/krishna-rajagopal-480.jpg"
+  }
+}

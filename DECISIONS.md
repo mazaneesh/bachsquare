@@ -33,7 +33,7 @@ Choices made without the operator, with the reason for each.
 
 ## Team
 
-16. No photos were present in public/team/ at build time. Partner cards show the ink-soft silhouette on paper-deep. The group photo block is not rendered while group.* is missing, because an empty full-width panel would break the illusion. It appears as soon as the file is dropped in and scripts/prepare-team.mjs is run.
+16. Superseded by 34. No photos were present in public/team/ at the first build. Partner cards show the ink-soft silhouette on paper-deep. The group photo block is not rendered while group.* is missing, because an empty full-width panel would break the illusion. It appears as soon as the file is dropped in and scripts/prepare-team.mjs is run.
 
 ## Identity
 
@@ -53,3 +53,11 @@ Choices made without the operator, with the reason for each.
 31. Fonts are subset further than the fontsource files, by scripts/subset-fonts.py (fonttools and brotli). Latin keeps ASCII, the accented letters used in the copy and curly quotes. Greek keeps the five capitals the site uses. Layout features kept include kerning, ligatures and tabular figures. This took the home page from about 90 to 96 on Lighthouse mobile performance. Rerun the script if new copy adds characters outside that set. Text typed into the forms outside the set falls back to the metric matched system font.
 32. The taste-skill consistency script and the impeccable audit were not available. They are replaced by qa/consistency.mjs and qa/audit.md, as set in CONSTRAINTS.md.
 33. Lighthouse runs three times per route and keeps the median.
+
+## After launch (2026-12-10)
+
+34. The operator sent three photos: a group photo and two portraits. The portraits were matched to the partners in the order they were sent, which is the order of team.ts: the first (grey backdrop) is Aneesh Mazumder, the second (green door) is Krishna Rajagopal. The group photo was used as sent. To swap, rename the two files in public/team/ and rerun npm run team.
+35. sharp is now a dev dependency, so npm run team works without a manual install.
+36. prepare-team.mjs also keeps the group photo's native width (1536 px) when it falls between the 800 and 1600 px targets. Before this, the group photo was capped at 800 px on wide screens. Portraits are not upscaled: the 800 px square sources give one 480 by 640 crop, which covers 160 px at 3x.
+37. The originals in public/team/ are inputs only. scripts/build-404.mjs removes them from dist, the same way as the Bach source image, so only public/team/web/ is deployed.
+38. bachsquare.xyz is unregistered, but registering it costs money every year. The operator asked for the domain only if it is free of cost, so customDomain stays empty and the site stays on mazaneesh.github.io/bachsquare.
