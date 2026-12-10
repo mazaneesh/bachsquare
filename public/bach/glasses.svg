@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" width="960" height="1200">
+  <defs>
+    <linearGradient id="acetate" x1="0" y1="368" x2="0" y2="442" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a2622"/>
+      <stop offset="0.18" stop-color="#171412"/>
+      <stop offset="0.6" stop-color="#0f0d0c"/>
+      <stop offset="1" stop-color="#151210"/>
+    </linearGradient>
+    <linearGradient id="templeN" x1="318" y1="0" x2="362" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="templeF" x1="643" y1="0" x2="621" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="mN" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="1200"><rect x="316" y="300" width="50" height="160" fill="url(#templeN)"/></mask>
+    <mask id="mF" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="1200"><rect x="617" y="300" width="28" height="160" fill="url(#templeF)"/></mask>
+    <linearGradient id="glass" x1="370" y1="381" x2="484" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.10"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fm" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="1200">
+      <path d="M374,368 H479 Q494,368 494,383 L491,426 Q491,442 475,442 H378 Q362,442 362,426 L359,383 Q359,368 374,368 Z M529,367 H611 Q624,367 624,380 L622,423 Q622,437 608,437 H532 Q518,437 518,423 L516,380 Q516,367 529,367 Z M476,368 L534,367 L534,393 L520,393 C515,393 512,386.5 506,386.5 C500,386.5 494,395 490,395 L476,395 Z" fill="#fff"/>
+      <path d="M379,381 H475 Q484,381 484,390 L481,421 Q481,432 470,432 H384 Q373,432 373,421 L370,390 Q370,381 379,381 Z M533,379 H608 Q616,379 616,387 L614,418 Q614,428 604,428 H537 Q527,428 527,418 L525,387 Q525,379 533,379 Z" fill="#000"/>
+    </mask>
+    <radialGradient id="sheen" cx="390" cy="371" r="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.09"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef3fb" stop-opacity="0"/>
+      <stop offset="0.38" stop-color="#eef3fb" stop-opacity="0"/>
+      <stop offset="0.48" stop-color="#eef3fb" stop-opacity="0.08"/>
+      <stop offset="0.56" stop-color="#eef3fb" stop-opacity="0.04"/>
+      <stop offset="0.66" stop-color="#eef3fb" stop-opacity="0"/>
+      <stop offset="1" stop-color="#eef3fb" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="edge" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="bev" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="0.9"/></filter>
+    <filter id="rimlight" x="-5%" y="-20%" width="110%" height="140%">
+      <feMorphology in="SourceAlpha" operator="erode" radius="1.8" result="er"/>
+      <feGaussianBlur in="er" stdDeviation="0.9" result="b"/>
+      <feComposite in="SourceAlpha" in2="b" operator="out" result="ring"/>
+      <feFlood flood-color="#fff" flood-opacity="0.075"/>
+      <feComposite in2="ring" operator="in"/>
+    </filter>
+    <filter id="soft" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="refl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="aa" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.45"/></filter>
+    <filter id="hl" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="0.7"/></filter>
+  </defs>
+  <g transform="rotate(-1.2 505 402)">
+    <!-- contact shadow on the face -->
+    <g opacity="0.25" filter="url(#soft)" transform="translate(1.5 3)" style="mix-blend-mode:multiply">
+      <rect x="300" y="330" width="380" height="140" fill="#2b1a10" mask="url(#fm)"/>
+      <path d="M362,372 L318,377 L318,388 L362,388 Z" fill="#2b1a10" mask="url(#mN)"/>
+      <path d="M621,370 L643,371.5 L643,382.5 L621,384 Z" fill="#2b1a10" mask="url(#mF)"/>
+    </g>
+    <g opacity="0.22" filter="url(#edge)" style="mix-blend-mode:multiply">
+      <ellipse cx="332" cy="385.5" rx="12" ry="5" fill="#2b1a10"/>
+      <ellipse cx="637" cy="380" rx="7" ry="4" fill="#2b1a10"/>
+    </g>
+    <!-- lens glass, barely there -->
+    <path d="M379,381 H475 Q484,381 484,390 L481,421 Q481,432 470,432 H384 Q373,432 373,421 L370,390 Q370,381 379,381 Z" fill="url(#glass)"/>
+    <path d="M533,379 H608 Q616,379 616,387 L614,418 Q614,428 604,428 H537 Q527,428 527,418 L525,387 Q525,379 533,379 Z" fill="url(#glass)" opacity="0.8"/>
+    <path d="M379,381 H475 Q484,381 484,390 L481,421 Q481,432 470,432 H384 Q373,432 373,421 L370,390 Q370,381 379,381 Z M533,379 H608 Q616,379 616,387 L614,418 Q614,428 604,428 H537 Q527,428 527,418 L525,387 Q525,379 533,379 Z" fill="#3a3430" opacity="0.04"/>
+    <clipPath id="lc"><path d="M379,381 H475 Q484,381 484,390 L481,421 Q481,432 470,432 H384 Q373,432 373,421 L370,390 Q370,381 379,381 Z M533,379 H608 Q616,379 616,387 L614,418 Q614,428 604,428 H537 Q527,428 527,418 L525,387 Q525,379 533,379 Z"/></clipPath>
+    <g clip-path="url(#lc)" style="mix-blend-mode:multiply">
+      <path d="M379,381 H475 Q484,381 484,390 L481,421 Q481,432 470,432 H384 Q373,432 373,421 L370,390 Q370,381 379,381 Z M533,379 H608 Q616,379 616,387 L614,418 Q614,428 604,428 H537 Q527,428 527,418 L525,387 Q525,379 533,379 Z" fill="none" stroke="#24170f" stroke-opacity="0.30" stroke-width="7" filter="url(#edge)"/>
+    </g>
+    <g clip-path="url(#lc)">
+      <rect x="370" y="381" width="114" height="51" fill="url(#band)"/>
+      <rect x="525" y="379" width="91" height="49" fill="url(#band)" opacity="0.8"/>
+    </g>
+    <g clip-path="url(#lc)" filter="url(#refl)">
+      <path d="M404,377 L428,377 L376,436 L352,436 Z" fill="#fff" opacity="0.07"/>
+      <path d="M555,375 L571,375 L527,432 L511,432 Z" fill="#fff" opacity="0.05"/>
+    </g>
+    <g filter="url(#aa)">
+      <!-- temples, running back under the wig -->
+      <path d="M362,372 L318,377 L318,388 L362,388 Z" fill="#141110" mask="url(#mN)"/>
+      <path d="M621,370 L643,371.5 L643,382.5 L621,384 Z" fill="#141110" mask="url(#mF)"/>
+      <!-- near endpiece showing the frame depth -->
+      <path d="M361,372 L354,374 L354,395 L361,399 Z" fill="#1d1916"/>
+      <!-- frame front -->
+      <rect x="300" y="330" width="380" height="140" fill="url(#acetate)" mask="url(#fm)"/>
+      <rect x="300" y="330" width="380" height="140" fill="url(#sheen)" mask="url(#fm)"/>
+      <path d="M379,381 H475 Q484,381 484,390 L481,421 Q481,432 470,432 H384 Q373,432 373,421 L370,390 Q370,381 379,381 Z M533,379 H608 Q616,379 616,387 L614,418 Q614,428 604,428 H537 Q527,428 527,418 L525,387 Q525,379 533,379 Z" fill="none" stroke="#fff" stroke-opacity="0.07" stroke-width="1.8" mask="url(#fm)"/>
+      <g filter="url(#rimlight)"><rect x="300" y="330" width="380" height="140" fill="#fff" mask="url(#fm)"/></g>
+      <path d="M379,381 H475 Q484,381 484,390 L481,421 Q481,432 470,432 H384 Q373,432 373,421 L370,390 Q370,381 379,381 Z M533,379 H608 Q616,379 616,387 L614,418 Q614,428 604,428 H537 Q527,428 527,418 L525,387 Q525,379 533,379 Z" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="4" mask="url(#fm)" filter="url(#bev)" transform="translate(0 -1.2)"/>
+    </g>
+    <!-- matte sheen along the top rim -->
+    <path d="M369,369.6 H486" stroke="#fff" stroke-opacity="0.18" stroke-width="1.5" filter="url(#hl)" fill="none"/>
+    <path d="M524,368.6 H614" stroke="#fff" stroke-opacity="0.11" stroke-width="1.3" filter="url(#hl)" fill="none"/>
+    <!-- inner bevel catching a little light on the lower rims -->
+    <path d="M383,433.2 H471" stroke="#fff" stroke-opacity="0.05" stroke-width="1" filter="url(#hl)" fill="none"/>
+    <!-- the light dot at the outer hinge -->
+    <circle cx="367" cy="375" r="3.5999999999999996" fill="#0a0908"/>
+    <circle cx="367" cy="375" r="2.3" fill="#d9d4cc"/>
+    <circle cx="366.4" cy="374.4" r="0.8049999999999999" fill="#fff" opacity="0.9"/>
+  </g>
+</svg>

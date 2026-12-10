@@ -37,4 +37,10 @@ Choices made without the operator, with the reason for each.
 
 ## Identity
 
-(Mark selection and screenshots are added after the identity phase.)
+21. Source file. The Commons title Johann_Sebastian_Bach.jpg is the 1748 Haussmann replica, so the 1746 original, Johann_Sebastian_Bach_1746.jpg, was used. It is public domain. See public/bach/attribution.txt.
+22. Hero mark selection. Both candidates were rendered at hero size on paper (qa/identity/selection.png). Candidate A, the treated portrait, looks far more like a photograph of a person, so it is the hero mark. At 16 px it is an unrecognisable smudge (qa/identity/favicon-16-test.png). So candidate B, the vector mark, is used for the favicon, the app icons, the nav and footer marks and the lockup.
+23. Candidate B is concept 2 of three (qa/identity/concepts-contact-sheet.png), a flat silhouette with wig rolls, an open face, ink frames and a jabot. It won on silhouette strength at 32 px. mark-small.svg is redrawn on a 16 px pixel grid for sizes up to 24 px.
+24. The glasses are baked into the hero rasters rather than layered at runtime. This keeps the LCP element a single image. The source layer stays in public/bach/glasses.svg. Alignment was checked on zoomed renders (qa/identity/glasses-alignment.png). After one review round the frames gained lens glass, a contact shadow and rim thickness, and sit lower so the eyes are near lens centre.
+25. The AVIF and WebP hero files have transparent edges, so the portrait sits on paper and the aurora with no box. The JPEG fallback is flattened onto paper.
+26. Honest limit. Up close the wig curls and skin keep painted modelling. At the hero size of 440 px the image holds as a warmly lit studio portrait.
+27. The original portrait (4.6 MB) is kept in public/bach/source for provenance and removed from dist at build, so it is never deployed.

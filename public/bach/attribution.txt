@@ -1,0 +1,14 @@
+Portrait of Johann Sebastian Bach
+
+Title: Johann Sebastian Bach (with riddle canon, BWV 1076)
+Artist: Elias Gottlob Haussmann (1695 to 1774)
+Date: 1746
+Medium: oil on canvas
+Holding: Stadtgeschichtliches Museum Leipzig
+Source file: https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach_1746.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/d/dd/Johann_Sebastian_Bach_1746.jpg (2616 x 3438 px)
+Licence (Wikimedia Commons extmetadata): Public domain. LicenseShortName "Public domain", License "pd", Copyrighted "False", AttributionRequired "false". Commons categories PD-old-100-expired and PD-Art (PD-old-100-expired). The artist died in 1774.
+
+Note: the Commons file "Johann_Sebastian_Bach.jpg" is the 1748 Haussmann replica, so the 1746 file above was used instead.
+
+Derived works in this folder (bach-hero-*.avif, .webp, .jpg) are cropped, colour graded, grained, and carry added glasses. The glasses are an original drawing made for this site.
