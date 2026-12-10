@@ -1,0 +1,115 @@
+# Spec
+
+Source of truth for intent is docs/BRIEF.md. Orchestrator overrides are in DECISIONS.md. Design tokens and motion values are in DESIGN.md. Design technique rules are in docs/UNSLOP.md.
+
+## Objective
+
+A four route static site for Bach Square Ventures, deployed to GitHub Pages at https://mazaneesh.github.io/bachsquare/. Deadpan, polished, phone first and equal on desktop. No backend, no network calls beyond static assets.
+
+## Stack
+
+Vite 6, React 19, TypeScript strict, Tailwind CSS 4 (via @tailwindcss/vite, tokens in @theme), motion (Framer Motion) with LazyMotion and the m component, React Router 7 in library mode with BrowserRouter and basename from import.meta.env.BASE_URL, @fontsource-variable/source-serif-4 and @fontsource-variable/inter. QA tooling lives in qa/ with its own package.json so CI installs stay lean.
+
+## Routes
+
+| Path | Page | Loading |
+|---|---|---|
+| / | Home | eager |
+| /apply | Phi Beta Zeta application | React.lazy |
+| /scouts | Beta Lambda Tau application | React.lazy |
+| /portfolio | Coming soon | React.lazy |
+| anything else | redirect to / | |
+
+Home sections and anchor ids, in order: hero (#top), thesis (#thesis), programs (#programs), process (#process), team (#team), about the name (#name), then the footer. Nav items Thesis, Programs, Team go to /#thesis, /#programs, /#team. A ScrollToHash helper in the layout scrolls to the hash after navigation (instant under reduced motion) and scrolls to top on a route change without a hash. Section scroll-margin-top equals the nav height.
+
+## Directory layout
+
+```
+site.config.ts                 operator values only (exact object from the brief)
+index.html                     viewport-fit=cover, meta, preloads injected by a vite plugin
+vite.config.ts                 base from site.basePath, html placeholder plugin, CNAME writer
+public/bach/                   portrait source, treated hero outputs, vector mark, attribution.txt
+public/icons/                  favicon set, web manifest icons
+public/team/                   operator photos; public/team/web/ holds prepared variants
+public/og.jpg                  1200 by 630
+src/main.tsx  src/App.tsx
+src/content/                   every visible string, plus meta.json and team-photos.json
+src/components/                shared and home components
+src/components/forms/          form field components
+src/pages/                     Home.tsx Apply.tsx Scouts.tsx Portfolio.tsx
+src/lib/motion.ts              springs and helpers
+src/styles/index.css           tailwind import, @theme tokens, base layer
+scripts/lint-copy.mjs          copy lint (section 10 of the brief)
+scripts/build-404.mjs          404.html plus per route index.html copies with route meta
+scripts/prepare-team.mjs       converts and grades photos in public/team, writes src/content/team-photos.json
+qa/                            QA scripts, reports, screenshots
+```
+
+## Content contract (src/content)
+
+Components import strings only from src/content. All files export typed constants. Types live in src/content/types.ts.
+
+```ts
+// types.ts
+export type Action = { label: string; to: string };
+export type BenefitRow = { benefit: string; terms: string };
+export type Pillar = { title: string; body: string };
+export type Program = {
+  id: "pbz" | "blt";
+  greek: string;            // "ΦΒΖ"
+  name: string;             // "Phi Beta Zeta"
+  body: string;
+  benefitsHeading: { benefit: string; terms: string };   // "Benefit", "Terms"
+  benefits: BenefitRow[];
+  finePrint?: string;
+  eligibilityLabel: string; // "Eligibility"
+  eligibility: string;
+  cta: Action;
+};
+export type Step = { title: string; body: string };    // "Apply." and "The form takes about twelve minutes."
+export type Member = {
+  slug: string; name: string; role: string; bachTitle: string;
+  bio?: string; funFact?: string; profileUrl?: string; profileLabel?: string;
+};
+export type FieldType = "text" | "email" | "url" | "number" | "textarea" | "select";
+export type Field = {
+  name: string; label: string; type: FieldType; required: boolean;
+  options?: string[]; maxLength?: number; counter?: boolean; help?: string;
+  autoComplete?: string; inputMode?: "text" | "email" | "url" | "numeric";
+  enterKeyHint?: "next" | "done";
+  rule?: "teamNames";        // rejects a single name
+  correct?: string;          // quiz questions only
+};
+export type FieldGroup = { heading: string; fields: Field[] };
+export type FormContent = {
+  heading: string; intro: string; groups: FieldGroup[]; submit: string;
+  sheet: { heading: string; body: string; button: Action };   // body may contain {n}
+};
+```
+
+Files and exports
+- site.ts: nav (ariaLabel, homeLabel, items, apply, menu, close), hero (headline, subhead, primary, secondary, note, markAlt), about (heading, body), footer (noInbox, withEmail template "Correspondence to {email}.", legal, copyright, profilesHeading if needed), ui (skipToContent, required, selectPlaceholder, counter template "{n} of {max}", quizIncorrect "Incorrect. Noted.", errors: required, email, url, number, tooLong template, teamNames "Phi Beta Zeta admits teams of two or more.").
+- thesis.ts: heading, pillars (4), coda (Longevity).
+- programs.ts: heading, programs (2).
+- process.ts: heading, steps (4).
+- team.ts: heading, members (2), funFactLabel, extraDefaults (role "Partner", bachTitle "Organist"), groupPhotoAlt, portraitAlt template "Portrait of {name}".
+- forms.ts: apply (FormContent), scouts (FormContent).
+- portfolio.ts: heading, body, cta.
+- meta.json: per route title and description, plus siteName. Read by the app (document.title) and by scripts/build-404.mjs.
+- team-photos.json: generated by scripts/prepare-team.mjs. Empty object when no photos exist.
+
+## Coding rules that follow from the copy lint
+
+The lint scans all of src/ for the banned word list in whole word, case insensitive form. So code identifiers and class names must avoid those words too. Use NavLink from react-router for every internal route and do not import any other anchor component from it. Name the skip anchor class skip-to-content. Never use any Tailwind class or CSS property that changes letter case or sets small capitals (the lint rejects them).
+
+## Forms
+
+Native inputs, labels above, help under, error under in accent, aria-invalid and aria-describedby, validation on blur and submit, first invalid field focused and scrolled with the 0.5s spring. Quiz selects never block. Confirmation number n = (FNV-1a 32 bit hash of the trimmed, lowercased company name) mod 1128 plus 1. Nothing is stored or sent.
+
+## Identity
+
+Hero mark is the treated Haussmann portrait with SVG glasses baked into the exported rasters (AVIF, WebP, JPEG at 1x and 2x widths). Vector mark (candidate B) serves the favicon set, app icons, and the nav mark at small sizes. See DECISIONS.md for the selection record.
+
+## Success criteria
+
+Every gate in CONSTRAINTS.md passes and the live URL serves every route with HTTP 200.
