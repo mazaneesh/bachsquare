@@ -1,0 +1,53 @@
+import { useEffect, type ReactNode } from "react";
+import { useLocation } from "react-router";
+import Nav from "./Nav.tsx";
+import Footer from "./Footer.tsx";
+import { ui } from "../content/site.ts";
+import { animateScrollTo, prefersReducedMotion } from "../lib/motion.ts";
+
+
+/** After navigation, scroll to the hash target (instant under reduced motion) or to the top. */
+export function ScrollToHash() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    const reduced = prefersReducedMotion();
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    const id = decodeURIComponent(hash.slice(1));
+    let frame = 0;
+    let tries = 0;
+    const seek = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height")) || 64;
+        const top = el.getBoundingClientRect().top + window.scrollY - nav;
+        animateScrollTo(top, reduced);
+      } else if (tries++ < 30) {
+        frame = requestAnimationFrame(seek);
+      }
+    };
+    frame = requestAnimationFrame(seek);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
+
+  return null;
+}
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <a className="skip-to-content" href="#main">
+        {ui.skipToContent}
+      </a>
+      <ScrollToHash />
+      <Nav />
+      <main id="main" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
+      <Footer />
+    </>
+  );
+}

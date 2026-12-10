@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+@theme {
+  --color-paper: #F4EFE6;
+  --color-paper-deep: #EAE3D6;
+  --color-ink: #161310;
+  --color-ink-soft: #5B554C;
+  --color-rule: #D8D0C2;
+  --color-accent: #7A2E2B;
+  --color-accent-ink: #F4EFE6;
+  --color-rose: #E8D6CC;
+  --color-brass: #D9C7A3;
+
+  --font-display: "Source Serif 4 Variable", "Source Serif Fallback", Georgia, serif;
+  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.5rem, 1.7rem + 3.6vw, 4.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.02em;
+  --text-greek: clamp(3rem, 2.2rem + 3.6vw, 5rem);
+  --text-greek--line-height: 1;
+  --text-greek--letter-spacing: -0.01em;
+  --text-h2: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: 0;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: 0;
+  --text-body: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: 0;
+  --text-ui: 1rem;
+  --text-ui--line-height: 1.4;
+  --text-ui--letter-spacing: 0;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-small--letter-spacing: 0;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 20px;
+  --radius-dialog: 16px;
+
+  --container-page: 1200px;
+
+  --shadow-floating: 0 8px 24px rgba(22, 19, 16, 0.06);
+  --shadow-small: 0 1px 2px rgba(22, 19, 16, 0.05);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --nav-height: 64px;
+  --gutter: clamp(20px, 5vw, 48px);
+  --section-pad: clamp(64px, 8vw + 32px, 128px);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    scroll-padding-top: calc(var(--nav-height) + env(safe-area-inset-top));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 400;
+  }
+
+  h3 {
+    font-weight: 500;
+  }
+
+  p {
+    max-width: 65ch;
+    text-wrap: pretty;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skip-to-content {
+    position: fixed;
+    left: 16px;
+    top: 8px;
+    z-index: 100;
+    padding: 12px 20px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    transform: translateY(-200%);
+  }
+
+  .skip-to-content:focus {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .sheet-surface {
+    background: rgba(234, 227, 214, 0.98);
+    border-top: 1px solid var(--color-rule);
+    box-shadow: var(--shadow-floating);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .sheet-surface {
+      background: rgba(234, 227, 214, 0.88);
+      -webkit-backdrop-filter: saturate(180%) blur(30px);
+      backdrop-filter: saturate(180%) blur(30px);
+    }
+  }
+
+  .sheet-surface-dialog {
+    border: 1px solid var(--color-rule);
+  }
+}

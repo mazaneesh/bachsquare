@@ -1,0 +1,127 @@
+// Content contract. Components import every visible string from src/content.
+// Shapes follow SPEC.md. Additions beyond SPEC are marked "added".
+
+export type Action = { label: string; to: string };
+
+export type BenefitRow = { benefit: string; terms: string };
+
+export type Pillar = { title: string; body: string };
+
+export type Program = {
+  id: "pbz" | "blt";
+  greek: string;
+  name: string;
+  body: string;
+  benefitsHeading: { benefit: string; terms: string };
+  benefits: BenefitRow[];
+  finePrint?: string;
+  eligibilityLabel: string;
+  eligibility: string;
+  cta: Action;
+};
+
+export type Step = { title: string; body: string };
+
+export type Member = {
+  slug: string;
+  name: string;
+  role: string;
+  bachTitle: string;
+  bio?: string;
+  funFact?: string;
+  profileUrl?: string;
+  profileLabel?: string;
+};
+
+export type FieldType = "text" | "email" | "url" | "number" | "textarea" | "select";
+
+export type Field = {
+  name: string;
+  label: string;
+  type: FieldType;
+  required: boolean;
+  options?: string[];
+  maxLength?: number;
+  counter?: boolean;
+  help?: string;
+  autoComplete?: string;
+  inputMode?: "text" | "email" | "url" | "numeric";
+  enterKeyHint?: "next" | "done";
+  rule?: "teamNames";
+  correct?: string;
+  min?: number; // added, number fields only
+};
+
+export type FieldGroup = { heading: string; fields: Field[] };
+
+export type FormContent = {
+  heading: string;
+  intro: string;
+  groups: FieldGroup[];
+  submit: string;
+  sheet: { heading: string; body: string; button: Action };
+};
+
+export type NavContent = {
+  ariaLabel: string;
+  homeLabel: string;
+  wordmark: string; // added, "Bach" before the superscript
+  wordmarkSup: string; // added, "2"
+  items: Action[];
+  apply: Action;
+  menu: string;
+  close: string;
+};
+
+export type HeroContent = {
+  headline: string;
+  subhead: string;
+  primary: Action;
+  secondary: Action;
+  note: string;
+  markAlt: string;
+};
+
+export type AboutContent = { heading: string; body: string };
+
+export type FooterContent = {
+  noInbox: string;
+  withEmail: string;
+  legal: string;
+  copyright: string;
+  navLabel: string; // added, aria-label for the footer nav
+  profilesLabel: string; // added, aria-label for the list of partner profile URLs
+};
+
+export type UiContent = {
+  skipToContent: string;
+  required: string;
+  selectPlaceholder: string;
+  counter: string;
+  quizIncorrect: string;
+  errors: {
+    required: string;
+    email: string;
+    url: string;
+    number: string;
+    tooLong: string;
+    teamNames: string;
+  };
+};
+
+export type ThesisContent = { heading: string; pillars: Pillar[]; coda: Pillar };
+
+export type ProgramsContent = { heading: string; programs: Program[] };
+
+export type ProcessContent = { heading: string; steps: Step[] };
+
+export type TeamContent = {
+  heading: string;
+  members: Member[];
+  funFactLabel: string;
+  extraDefaults: { role: string; bachTitle: string };
+  groupPhotoAlt: string;
+  portraitAlt: string;
+};
+
+export type PortfolioContent = { heading: string; body: string; cta: Action };

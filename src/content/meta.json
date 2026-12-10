@@ -1,0 +1,21 @@
+{
+  "siteName": "Bach Square Ventures",
+  "routes": {
+    "/": {
+      "title": "Bach Square Ventures",
+      "description": "Bach Square Ventures backs founding teams whose work the market has not learned to hear. One seed check, one sandwich, and no fund clock."
+    },
+    "/apply": {
+      "title": "Apply to Phi Beta Zeta, Bach Square Ventures",
+      "description": "Applications are reviewed by both general partners in the order received. Teams only."
+    },
+    "/scouts": {
+      "title": "Join Beta Lambda Tau, Bach Square Ventures",
+      "description": "Scouts introduce founding teams we have not met. One form per introduction."
+    },
+    "/portfolio": {
+      "title": "Portfolio, Bach Square Ventures",
+      "description": "Coming soon. The catalogue is being compiled. Historically, entries have been published about eighty years after they were written. We intend to be faster."
+    }
+  }
+}

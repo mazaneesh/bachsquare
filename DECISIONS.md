@@ -24,7 +24,12 @@ Choices made without the operator, with the reason for each.
 12. The copy lint applies banned words to all of src/, code included. Components use NavLink for routes and avoid banned words in identifiers.
 13. The colon rule exempts URLs (the scheme separator) and times. Table cells are not strings in src/content, so no further exemption is needed.
 14. Short interface strings the brief does not supply were written in the same voice. These are the skip anchor, the word required, the select placeholder, the character counter, field error messages, the menu close control and image alt text. They are in src/content/site.ts.
-15. Copy is used verbatim. The humanizer pass was done by reading against the thesis voice sample. It found nothing to change, because the brief copy already follows its own rules.
+15. Copy is used verbatim. The humanizer pass was done by reading against the thesis voice sample. Only the short interface strings in item 14 were open to change. See item 17 for brief copy that was flagged and kept.
+
+17. Brief copy that the copy agent flagged against the brief's own style rules stays verbatim, because the brief says its copy is final. This covers groups of three, the two spellings of the catalogue name, and the acronyms SAFE, BSV and BWV.
+18. The partner profile URLs are shown without the scheme, for example linkedin.com/in/aneesh-mazumder. The anchor target is the full https address. The shorter form is still a URL and sits better in a card.
+19. The four Bach quiz questions are not required fields. A wrong answer shows the note and never blocks submission, so a blank answer should not block it either.
+20. The footer email template uses the placeholder {email}, filled from site.contactEmail.
 
 ## Team
 
