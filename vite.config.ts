@@ -51,8 +51,8 @@ function siteHead(): Plugin {
         if (ctx.bundle) {
           const names = Object.keys(ctx.bundle);
           for (const pattern of [
-            /source-serif-4-latin-opsz-normal[^/]*\.woff2$/,
-            /inter-latin-wght-normal[^/]*\.woff2$/,
+            /source-serif-4-latin-normal[^/]*\.woff2$/,
+            /inter-latin-normal[^/]*\.woff2$/,
           ]) {
             const file = names.find((n) => pattern.test(n));
             if (file) {

@@ -44,3 +44,12 @@ Choices made without the operator, with the reason for each.
 25. The AVIF and WebP hero files have transparent edges, so the portrait sits on paper and the aurora with no box. The JPEG fallback is flattened onto paper.
 26. Honest limit. Up close the wig curls and skin keep painted modelling. At the hero size of 440 px the image holds as a warmly lit studio portrait.
 27. The original portrait (4.6 MB) is kept in public/bach/source for provenance and removed from dist at build, so it is never deployed.
+
+## Layout and QA
+
+28. Program cards sit side by side from 1024 px. Between 768 and 1023 px they stack, because two cards with tables are too narrow at that width. The table becomes a definition list below 768 px.
+29. Card rows use CSS subgrid, so the tables, eligibility lines and buttons line up across the two program cards. The shorter scout card therefore has open space above its eligibility line.
+30. Partner cards show the portrait at 112 px wide on mobile and 160 px from 768 px, beside the name and titles. Full width silhouettes looked like template placeholders.
+31. Fonts are subset further than the fontsource files, by scripts/subset-fonts.py (fonttools and brotli). Latin keeps ASCII, the accented letters used in the copy and curly quotes. Greek keeps the five capitals the site uses. Layout features kept include kerning, ligatures and tabular figures. This took the home page from about 90 to 96 on Lighthouse mobile performance. Rerun the script if new copy adds characters outside that set. Text typed into the forms outside the set falls back to the metric matched system font.
+32. The taste-skill consistency script and the impeccable audit were not available. They are replaced by qa/consistency.mjs and qa/audit.md, as set in CONSTRAINTS.md.
+33. Lighthouse runs three times per route and keeps the median.

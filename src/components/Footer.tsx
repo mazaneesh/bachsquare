@@ -1,8 +1,9 @@
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { site } from "../../site.config.ts";
 import { footer, nav } from "../content/site.ts";
 import { team } from "../content/team.ts";
 import Wordmark from "./Wordmark.tsx";
+import { currentFor } from "../lib/current.ts";
 
 const base = import.meta.env.BASE_URL;
 
@@ -21,13 +22,14 @@ function Correspondence() {
 }
 
 export default function Footer() {
+  const { pathname, hash } = useLocation();
   const profiles = team.members.filter((m) => m.profileUrl && m.profileLabel);
   return (
     <footer className="border-t border-rule pb-[calc(40px+env(safe-area-inset-bottom))] pt-12 md:pt-16">
       <div className="page-container">
         <div className="grid gap-10 md:grid-cols-3 md:gap-8">
           <div>
-            <NavLink to="/" aria-label={nav.homeLabel} className="wordmark">
+            <NavLink to="/" className="wordmark">
               <img src={`${base}bach/mark.svg`} alt="" width={28} height={28} className="size-7" />
               <Wordmark />
             </NavLink>
@@ -39,8 +41,8 @@ export default function Footer() {
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
-                    aria-current={item.to.includes("#") ? "location" : undefined}
-                    className="inline-flex min-h-11 items-center text-ui text-ink"
+                    aria-current={currentFor(item.to, pathname, hash)}
+                    className="inline-flex min-h-11 min-w-11 items-center text-ui text-ink"
                   >
                     {item.label}
                   </NavLink>
@@ -53,7 +55,7 @@ export default function Footer() {
               <li key={m.slug}>
                 <a
                   href={m.profileUrl}
-                  className="inline-flex min-h-11 items-center text-ui text-accent underline underline-offset-4"
+                  className="inline-flex min-h-11 min-w-11 items-center text-ui text-accent underline underline-offset-4"
                 >
                   {m.profileLabel}
                 </a>

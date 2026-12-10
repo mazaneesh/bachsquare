@@ -1,6 +1,8 @@
 /* Shared by the head plugin in vite.config.ts and the Hero component. */
 export const heroWidths = [480, 720, 960] as const;
-export const heroSizes = "(min-width: 768px) 440px, 240px";
+/** Rendered width of the hero portrait at each breakpoint, mirrored from .hero-figure in site.css. */
+export const heroSizes =
+  "(min-width: 1200px) 432px, (min-width: 960px) calc(41.667vw - 68px), (min-width: 768px) calc(37.5vw - 28px), (max-height: 800px) 144px, (min-width: 400px) 240px, 208px";
 export type HeroFormat = "avif" | "webp" | "jpg";
 export const heroFormats: readonly HeroFormat[] = ["avif", "webp", "jpg"];
 

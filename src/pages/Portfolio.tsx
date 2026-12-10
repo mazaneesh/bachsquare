@@ -3,7 +3,11 @@ import Button from "../components/Button.tsx";
 
 export default function Portfolio() {
   return (
-    <section aria-labelledby="portfolio-heading" className="flex flex-1 items-center py-16 md:py-24">
+    <section
+      aria-labelledby="portfolio-heading"
+      className="flex flex-1 items-center py-16 md:py-24"
+      style={{ minHeight: "calc(100dvh - var(--nav-height))" }}
+    >
       <div className="page-container text-center">
         <h1 id="portfolio-heading" className="text-display">
           {portfolio.heading}

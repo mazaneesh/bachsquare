@@ -1,0 +1,658 @@
+{
+  "pass": true,
+  "total": 93,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "cards #programs article padding equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "24px 24px 24px 24px"
+    },
+    {
+      "name": "cards #team article padding equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "cards #thesis article padding equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "cards #process li padding equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "24px 0px 0px 0px"
+    },
+    {
+      "name": "gutter top equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter thesis equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter programs equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter process equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter team equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter name equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "scrollWidth 390 vs 390 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "body text at least 17px",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cards main form fieldset padding equal",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0, 20.0, 20.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": "scrollWidth 390 vs 390 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "body text at least 17px",
+      "route": "apply",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cards main form fieldset padding equal",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0, 20.0, 20.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": "scrollWidth 390 vs 390 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "body text at least 17px",
+      "route": "scouts",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gutter page equal",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0, 20.0, 20.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": "scrollWidth 390 vs 390 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "body text at least 17px",
+      "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cards #programs article padding equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "32px 32px 32px 32px"
+    },
+    {
+      "name": "cards #programs article height equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "1064.3, 1064.3"
+    },
+    {
+      "name": "cards #team article padding equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "cards #team article height equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "720.3, 720.3"
+    },
+    {
+      "name": "cards #thesis article padding equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "cards #process li padding equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "24px 0px 0px 0px"
+    },
+    {
+      "name": "cards #process li height equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "192.9, 192.9, 192.9, 192.9"
+    },
+    {
+      "name": "gutter top equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter thesis equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter programs equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter process equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter team equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter name equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "scrollWidth 1280 vs 1280 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "cards main form fieldset padding equal",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0, 88.0, 88.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": "scrollWidth 1280 vs 1280 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "apply",
+      "width": 1280,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "cards main form fieldset padding equal",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0, 88.0, 88.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": "scrollWidth 1280 vs 1280 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "scouts",
+      "width": 1280,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "gutter page equal",
+      "route": "portfolio",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "portfolio",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "portfolio",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "portfolio",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0, 88.0, 88.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "portfolio",
+      "width": 1280,
+      "pass": true,
+      "detail": "scrollWidth 1280 vs 1280 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "portfolio",
+      "width": 1280,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "portfolio",
+      "width": 1280,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "hero sizes matches rendered width",
+      "route": "home",
+      "width": 360,
+      "pass": true,
+      "detail": "sizes 144.0 rendered 144.0"
+    },
+    {
+      "name": "hero secondary button above fold at 360x740",
+      "route": "home",
+      "width": 360,
+      "pass": true,
+      "detail": "bottom 696 of 740"
+    },
+    {
+      "name": "hero sizes matches rendered width",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "sizes 144.0 rendered 144.0"
+    },
+    {
+      "name": "hero sizes matches rendered width",
+      "route": "home",
+      "width": 430,
+      "pass": true,
+      "detail": "sizes 144.0 rendered 144.0"
+    },
+    {
+      "name": "hero sizes matches rendered width",
+      "route": "home",
+      "width": 768,
+      "pass": true,
+      "detail": "sizes 260.0 rendered 260.0"
+    },
+    {
+      "name": "hero sizes matches rendered width",
+      "route": "home",
+      "width": 1024,
+      "pass": true,
+      "detail": "sizes 358.7 rendered 358.7"
+    },
+    {
+      "name": "hero sizes matches rendered width",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "sizes 432.0 rendered 432.0"
+    },
+    {
+      "name": "hero sizes matches rendered width",
+      "route": "home",
+      "width": 1536,
+      "pass": true,
+      "detail": "sizes 432.0 rendered 432.0"
+    }
+  ]
+}

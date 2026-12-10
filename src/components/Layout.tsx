@@ -24,7 +24,10 @@ export function ScrollToHash() {
       if (el) {
         const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height")) || 64;
         const top = el.getBoundingClientRect().top + window.scrollY - nav;
-        animateScrollTo(top, reduced);
+        void animateScrollTo(top, reduced).then(() => {
+          // Move focus to the section so keyboard users continue from there, not from the trigger.
+          if (el.isConnected) el.focus({ preventScroll: true });
+        });
       } else if (tries++ < 30) {
         frame = requestAnimationFrame(seek);
       }

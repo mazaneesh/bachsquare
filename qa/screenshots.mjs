@@ -1,0 +1,55 @@
+// Full page screenshots: six widths times four routes, plus the menu and both confirmation sheets.
+import { writeFileSync, rmSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { ensureDir, ensureServer, gotoRoute, here, launch, newPage, openMenu, openSheet, routeName, routes, widths } from "./lib.mjs";
+
+const out = join(here, "screenshots");
+ensureDir(out);
+const stop = await ensureServer();
+const browser = await launch();
+const written = [];
+
+async function save(page, name, opts = {}) {
+  const png = join(out, `${name}.png`);
+  const jpg = join(out, `${name}.jpg`);
+  for (const f of [png, jpg]) if (existsSync(f)) rmSync(f);
+  const buf = await page.screenshot({ fullPage: true, type: "png", ...opts });
+  if (buf.length > 1024 * 1024) {
+    const small = await page.screenshot({ fullPage: true, type: "jpeg", quality: 70, ...opts });
+    writeFileSync(jpg, small);
+    written.push(`${name}.jpg`);
+  } else {
+    writeFileSync(png, buf);
+    written.push(`${name}.png`);
+  }
+}
+
+for (const width of widths) {
+  for (const route of routes) {
+    const page = await newPage(browser, width);
+    await gotoRoute(page, route);
+    await save(page, `${routeName(route)}-${width}`);
+    await page.context().close();
+  }
+}
+
+for (const width of [390, 1280]) {
+  for (const route of ["/apply", "/scouts"]) {
+    const page = await newPage(browser, width);
+    await gotoRoute(page, route);
+    await openSheet(page);
+    await save(page, `sheet-${routeName(route)}-${width}`, { fullPage: false });
+    await page.context().close();
+  }
+}
+{
+  const page = await newPage(browser, 390);
+  await gotoRoute(page, "/");
+  await openMenu(page);
+  await save(page, "menu-390", { fullPage: false });
+  await page.context().close();
+}
+
+await browser.close();
+stop();
+console.log(`screenshots: ${written.length} files in qa/screenshots`);

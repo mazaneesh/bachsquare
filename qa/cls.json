@@ -1,0 +1,46 @@
+{
+  "pass": true,
+  "worst": 0,
+  "rows": [
+    {
+      "route": "home",
+      "width": 390,
+      "cls": 0
+    },
+    {
+      "route": "apply",
+      "width": 390,
+      "cls": 0
+    },
+    {
+      "route": "scouts",
+      "width": 390,
+      "cls": 0
+    },
+    {
+      "route": "portfolio",
+      "width": 390,
+      "cls": 0
+    },
+    {
+      "route": "home",
+      "width": 1280,
+      "cls": 0
+    },
+    {
+      "route": "apply",
+      "width": 1280,
+      "cls": 0
+    },
+    {
+      "route": "scouts",
+      "width": 1280,
+      "cls": 0
+    },
+    {
+      "route": "portfolio",
+      "width": 1280,
+      "cls": 0
+    }
+  ]
+}

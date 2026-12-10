@@ -17,6 +17,17 @@
   section[id] {
     scroll-margin-top: var(--nav-height);
   }
+
+  section[tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* The sticky submit bar covers the bottom of the viewport on phones. Keep focused fields clear of it. */
+  @media (max-width: 767px) {
+    html:has(.submit-bar) {
+      scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
 }
 
 @layer components {
@@ -211,9 +222,29 @@
     display: block;
     width: 100%;
     height: auto;
-    mix-blend-mode: multiply;
-    -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+  }
+
+  /* Portrait column. Width is set per breakpoint, and the hero sizes attribute in src/lib/hero.ts mirrors these values. */
+  .hero-figure {
+    width: 13rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 400px) {
+    .hero-figure {
+      width: 15rem;
+    }
+  }
+  @media (max-width: 767px) and (max-height: 800px) {
+    .hero-figure {
+      width: 9rem;
+    }
+  }
+  @media (min-width: 768px) {
+    .hero-figure {
+      width: 100%;
+      max-width: 27rem;
+      margin-inline: 0;
+    }
   }
 
   @keyframes hero-rise {
@@ -231,7 +262,6 @@
   .benefits {
     width: 100%;
     border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
   }
   .benefits th,
   .benefits td {
@@ -255,9 +285,6 @@
   }
   .benefits td:last-child {
     padding-right: 0;
-  }
-  .benefit-list {
-    font-variant-numeric: tabular-nums;
   }
   .benefit-list > div {
     padding-block: 12px;

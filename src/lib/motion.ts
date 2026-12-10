@@ -23,15 +23,19 @@ let cancelScroll: (() => void) | null = null;
 
 /**
  * Scroll the window to y with a critically damped spring, response 0.5s. Instant when reduced is true.
- * A wheel, touch or key press from the user cancels it. No dependencies, so it costs no bundle.
+ * A wheel, touch or key press from the user cancels it. The promise resolves when the scroll ends or is cancelled. No dependencies, so it costs no bundle.
  */
-export function animateScrollTo(y: number, reduced: boolean = prefersReducedMotion()): void {
+export function animateScrollTo(y: number, reduced: boolean = prefersReducedMotion()): Promise<void> {
   cancelScroll?.();
   const target = Math.max(0, Math.round(y));
   if (reduced) {
     window.scrollTo({ top: target, behavior: "auto" });
-    return;
+    return Promise.resolve();
   }
+  let done: () => void = () => {};
+  const finished = new Promise<void>((resolve) => {
+    done = resolve;
+  });
   const x0 = window.scrollY;
   const w = (2 * Math.PI) / 0.5;
   const a = x0 - target;
@@ -45,6 +49,7 @@ export function animateScrollTo(y: number, reduced: boolean = prefersReducedMoti
     window.removeEventListener("touchstart", stop);
     window.removeEventListener("keydown", stop);
     if (cancelScroll === stop) cancelScroll = null;
+    done();
   };
   cancelScroll = stop;
   window.addEventListener("wheel", stop, { passive: true });
@@ -63,4 +68,5 @@ export function animateScrollTo(y: number, reduced: boolean = prefersReducedMoti
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
+  return finished;
 }

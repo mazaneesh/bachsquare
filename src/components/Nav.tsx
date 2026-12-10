@@ -1,20 +1,20 @@
 import { useRef, useState } from "react";
-import { NavLink, useNavigate } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import { nav } from "../content/site.ts";
 import Button from "./Button.tsx";
 import Wordmark from "./Wordmark.tsx";
+import { currentFor } from "../lib/current.ts";
 import LazySheet, { preloadSheet } from "./LazySheet.tsx";
 
 const base = import.meta.env.BASE_URL;
 const sheetId = "nav-sheet";
 const titleId = "nav-sheet-title";
 
-const isHash = (to: string) => to.includes("#");
-
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
 
   const choose = (to: string) => (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -29,7 +29,7 @@ export default function Nav() {
         aria-label={nav.ariaLabel}
         className="page-container flex h-(--nav-height) items-center justify-between"
       >
-        <NavLink to="/" aria-label={nav.homeLabel} className="wordmark">
+        <NavLink to="/" className="wordmark">
           <img src={`${base}bach/mark.svg`} alt="" width={28} height={28} className="size-7" />
           <Wordmark />
         </NavLink>
@@ -40,7 +40,7 @@ export default function Nav() {
               key={item.to}
               to={item.to}
               className="nav-item"
-              aria-current={isHash(item.to) ? "location" : undefined}
+              aria-current={currentFor(item.to, pathname, hash)}
             >
               {item.label}
             </NavLink>
@@ -53,7 +53,7 @@ export default function Nav() {
           type="button"
           className="nav-item -mr-3 md:hidden"
           aria-expanded={open}
-          aria-controls={sheetId}
+          aria-controls={open ? sheetId : undefined}
           aria-haspopup="dialog"
           onPointerEnter={preloadSheet}
           onFocus={preloadSheet}
@@ -86,7 +86,7 @@ export default function Nav() {
                 <NavLink
                   to={item.to}
                   onClick={choose(item.to)}
-                  aria-current={isHash(item.to) ? "location" : undefined}
+                  aria-current={currentFor(item.to, pathname, hash)}
                   className="flex min-h-12 items-center font-display text-h3 text-ink"
                 >
                   {item.label}

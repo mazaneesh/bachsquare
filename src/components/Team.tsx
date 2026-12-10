@@ -33,14 +33,14 @@ function Silhouette() {
 function Portrait({ slug, name }: { slug: string; name: string }) {
   const photo = photoMap[slug];
   return (
-    <div className="aspect-3/4 overflow-hidden rounded-card bg-paper-deep">
+    <div className="portrait aspect-3/4 w-28 shrink-0 overflow-hidden rounded-card bg-paper-deep md:w-40">
       {photo ? (
         <picture>
-          <source type="image/webp" srcSet={prefix(photo.srcset.webp)} sizes="(min-width: 768px) 560px, 100vw" />
+          <source type="image/webp" srcSet={prefix(photo.srcset.webp)} sizes="(min-width: 768px) 160px, 112px" />
           <img
             src={`${base}${photo.src}`}
             srcSet={prefix(photo.srcset.jpg)}
-            sizes="(min-width: 768px) 560px, 100vw"
+            sizes="(min-width: 768px) 160px, 112px"
             width={photo.width}
             height={photo.height}
             alt={portraitAlt(name)}
@@ -70,13 +70,17 @@ type CardMember = {
 function Card({ m }: { m: CardMember }) {
   return (
     <article>
-      <Portrait slug={m.slug} name={m.name} />
-      <h3 className="mt-6 text-h3">{m.name}</h3>
-      <p className="mt-1 text-ui">{m.role}</p>
-      <p className="font-display italic text-ink-soft">{m.bachTitle}</p>
-      {m.bio && <p className="mt-4">{m.bio}</p>}
+      <div className="flex items-end gap-5 md:gap-6">
+        <Portrait slug={m.slug} name={m.name} />
+        <div className="min-w-0 pb-1">
+          <h3 className="text-h3">{m.name}</h3>
+          <p className="mt-1">{m.role}</p>
+          <p className="font-display italic text-ink-soft">{m.bachTitle}</p>
+        </div>
+      </div>
+      {m.bio && <p className="mt-6">{m.bio}</p>}
       {m.funFact && (
-        <p className="mt-4 text-ui">
+        <p className="mt-4">
           <span className="block text-small text-ink-soft">{team.funFactLabel}</span>
           {m.funFact}
         </p>
@@ -101,7 +105,7 @@ export default function Team() {
     .map((slug) => ({ slug, name: titleCase(slug), ...team.extraDefaults }));
 
   return (
-    <section id="team" aria-labelledby="team-heading" className="section">
+    <section id="team" aria-labelledby="team-heading" tabIndex={-1} className="section">
       <div className="page-container">
         <h2 id="team-heading" className="text-h2">
           {team.heading}

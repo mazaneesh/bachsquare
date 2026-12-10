@@ -23,6 +23,7 @@ if (!canonical) {
 }
 const siteUrl = canonical[1].endsWith("/") ? canonical[1] : `${canonical[1]}/`;
 
+const heroPreload = /\s*<link rel="preload" as="image"[^>]*>/;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // Lazy route chunks, from the Vite manifest, so each route page can preload its own code.
@@ -56,7 +57,7 @@ function forRoute(route) {
     ...css.map((f) => `    <link rel="stylesheet" crossorigin href="${prefix}${f}">`),
   ].join("\n");
   return html
-    .replace(/\s*<link rel="preload" as="image"[^>]*>/, "")
+    .replace(heroPreload, "")
     .replace("</head>", `${preloads ? `${preloads}\n` : ""}  </head>`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(entry.title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(entry.description)}$2`)
@@ -66,7 +67,7 @@ function forRoute(route) {
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`);
 }
 
-writeFileSync(join(dist, "404.html"), html);
+writeFileSync(join(dist, "404.html"), html.replace(heroPreload, ""));
 
 // The original portrait is a source file, not something to deploy.
 rmSync(join(dist, "bach/source"), { recursive: true, force: true });

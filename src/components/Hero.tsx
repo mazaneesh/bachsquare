@@ -28,7 +28,7 @@ export default function Hero() {
   const jpg = "jpg" as const;
 
   return (
-    <section id="top" ref={ref} className="hero">
+    <section id="top" ref={ref} tabIndex={-1} className="hero">
       <div className="aurora" aria-hidden="true">
         <div className="aurora-layer aurora-paper" />
         <div className="aurora-layer aurora-rose" />
@@ -36,7 +36,7 @@ export default function Hero() {
         <div className="aurora-grain" />
       </div>
       <div className="page-container grid items-center gap-5 pb-12 pt-4 md:grid-cols-12 md:gap-12 md:pb-20 md:pt-12">
-        <div className="mx-auto w-52 min-[400px]:w-60 md:col-span-5 md:w-full md:max-w-110">
+        <div className="hero-figure md:col-span-5">
           <picture>
             {heroFormats
               .filter((f) => f !== jpg)

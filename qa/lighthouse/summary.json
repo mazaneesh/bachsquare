@@ -1,0 +1,277 @@
+{
+  "base": "http://localhost:4173/bachsquare/",
+  "https": false,
+  "generated": "2026-12-10T17:31:00.985Z",
+  "routes": {
+    "home": {
+      "url": "http://localhost:4173/bachsquare/",
+      "performance": 96,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        96,
+        96,
+        96
+      ],
+      "metrics": {
+        "FCP": "1.8 s",
+        "LCP": "2.6 s",
+        "TBT": "40 ms",
+        "CLS": 0,
+        "SI": "1.8 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.89,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.88,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "max-potential-fid",
+          "score": 0.97,
+          "title": "Max Potential First Input Delay",
+          "localHttpOnly": false
+        },
+        {
+          "id": "interactive",
+          "score": 0.98,
+          "title": "Time to Interactive",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint-element",
+          "score": 0,
+          "title": "Largest Contentful Paint element",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-resources",
+          "score": 0,
+          "title": "Eliminate render-blocking resources",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "image-delivery-insight",
+          "score": 0,
+          "title": "Improve image delivery",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    },
+    "apply": {
+      "url": "http://localhost:4173/bachsquare/apply",
+      "performance": 97,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        97,
+        97,
+        97
+      ],
+      "metrics": {
+        "FCP": "1.5 s",
+        "LCP": "2.5 s",
+        "TBT": "0 ms",
+        "CLS": 0,
+        "SI": "1.5 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.95,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.9,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "interactive",
+          "score": 0.98,
+          "title": "Time to Interactive",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-resources",
+          "score": 0,
+          "title": "Eliminate render-blocking resources",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    },
+    "scouts": {
+      "url": "http://localhost:4173/bachsquare/scouts",
+      "performance": 97,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        97,
+        97,
+        97
+      ],
+      "metrics": {
+        "FCP": "1.5 s",
+        "LCP": "2.5 s",
+        "TBT": "10 ms",
+        "CLS": 0,
+        "SI": "1.5 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.95,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.9,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "interactive",
+          "score": 0.98,
+          "title": "Time to Interactive",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-resources",
+          "score": 0,
+          "title": "Eliminate render-blocking resources",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    },
+    "portfolio": {
+      "url": "http://localhost:4173/bachsquare/portfolio",
+      "performance": 97,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        97,
+        97,
+        97
+      ],
+      "metrics": {
+        "FCP": "1.5 s",
+        "LCP": "2.5 s",
+        "TBT": "0 ms",
+        "CLS": 0,
+        "SI": "1.5 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.96,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.9,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "interactive",
+          "score": 0.98,
+          "title": "Time to Interactive",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-resources",
+          "score": 0,
+          "title": "Eliminate render-blocking resources",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    }
+  }
+}

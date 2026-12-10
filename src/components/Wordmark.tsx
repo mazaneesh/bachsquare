@@ -1,11 +1,14 @@
 import { nav } from "../content/site.ts";
 
-/** The wordmark text with the accent superscript. Decorative parts are hidden from assistive tech by the parent label. */
+/** The wordmark. The visible text is hidden from assistive tech, and a screen reader only span carries the home label. */
 export default function Wordmark() {
   return (
-    <span className="wordmark-text">
-      {nav.wordmark}
-      <sup>{nav.wordmarkSup}</sup>
-    </span>
+    <>
+      <span aria-hidden="true" className="wordmark-text">
+        {nav.wordmark}
+        <sup>{nav.wordmarkSup}</sup>
+      </span>
+      <span className="sr-only">{nav.homeLabel}</span>
+    </>
   );
 }

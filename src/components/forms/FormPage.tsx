@@ -59,7 +59,7 @@ export default function FormPage({ content }: { content: FormContent }) {
   const parts = content.sheet.body.split("{n}");
 
   return (
-    <div className="mx-auto max-w-page px-(--gutter) pb-16 pt-12 md:pb-24 md:pt-20">
+    <div className="page-container pb-16 pt-12 md:pb-24 md:pt-20">
       <div className="max-w-160">
         <h1 className="text-display">{content.heading}</h1>
         <p className="mt-6 text-lead text-ink-soft">{content.intro}</p>
@@ -77,7 +77,9 @@ export default function FormPage({ content }: { content: FormContent }) {
           {content.groups.map((group, index) => (
             <div key={group.heading} className={index === 0 ? "" : "mt-16 border-t border-rule pt-12"}>
             <fieldset className="min-w-0">
-              <legend className="mb-8 p-0 font-display text-h2">{group.heading}</legend>
+              <legend className="mb-8 p-0">
+                <h2 className="text-h2">{group.heading}</h2>
+              </legend>
               <div className="flex flex-col gap-6">
                 {group.fields.map((field) => (
                   <Field

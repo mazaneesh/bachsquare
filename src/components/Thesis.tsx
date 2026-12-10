@@ -3,7 +3,7 @@ import { thesis } from "../content/thesis.ts";
 export default function Thesis() {
   const [first, ...rest] = thesis.pillars;
   return (
-    <section id="thesis" aria-labelledby="thesis-heading" className="section">
+    <section id="thesis" aria-labelledby="thesis-heading" tabIndex={-1} className="section">
       <div className="page-container">
         <h2 id="thesis-heading" className="text-h2">
           {thesis.heading}

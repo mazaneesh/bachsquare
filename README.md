@@ -32,3 +32,11 @@ Set `contactEmail` in `site.config.ts`. While it is empty, the footer shows the 
 3. Add an entry in `src/content/team.ts`. Its `slug` must match the file name without the extension.
 
 The group photo is `public/team/group.jpg` (or any image format the script accepts).
+
+## Fonts
+
+The site ships trimmed font files from src/fonts. If new copy uses a character outside the current set, rerun the subsetter (needs Python with fonttools and brotli).
+
+```bash
+python3 scripts/subset-fonts.py
+```
