@@ -13,11 +13,11 @@
       "firstFrames": [
         507,
         507,
-        507,
-        481,
-        434,
-        379,
-        326,
+        506,
+        483,
+        437,
+        386,
+        329,
         276
       ],
       "outOfRange": []
@@ -25,7 +25,7 @@
     {
       "label": "home menu, preloaded",
       "ok": true,
-      "frames": 71,
+      "frames": 72,
       "travel": 507,
       "minY": 0,
       "maxY": 507,
@@ -34,38 +34,38 @@
         507,
         507,
         507,
-        495,
-        455,
-        406,
-        349,
-        294
+        498,
+        461,
+        412,
+        356,
+        300
       ],
       "outOfRange": []
     },
     {
       "label": "/apply confirmation, cold",
       "ok": true,
-      "frames": 73,
+      "frames": 74,
       "travel": 414,
       "minY": 0,
       "maxY": 414,
       "restY": 0,
       "firstFrames": [
         414,
-        411,
-        403,
-        381,
-        339,
-        296,
-        251,
-        209
+        410,
+        395,
+        357,
+        315,
+        269,
+        228,
+        188
       ],
       "outOfRange": []
     },
     {
       "label": "/apply confirmation, preloaded",
       "ok": true,
-      "frames": 73,
+      "frames": 74,
       "travel": 414,
       "minY": 0,
       "maxY": 414,
@@ -74,31 +74,31 @@
         414,
         410,
         389,
-        352,
-        307,
+        350,
+        304,
         261,
-        220,
-        182
+        218,
+        180
       ],
       "outOfRange": []
     },
     {
       "label": "/scouts confirmation, cold",
       "ok": true,
-      "frames": 74,
+      "frames": 73,
       "travel": 386,
       "minY": 0,
       "maxY": 386,
       "restY": 0,
       "firstFrames": [
         386,
-        385,
-        368,
-        335,
-        294,
-        253,
-        212,
-        176
+        384,
+        376,
+        344,
+        306,
+        263,
+        222,
+        186
       ],
       "outOfRange": []
     },
@@ -112,13 +112,13 @@
       "restY": 0,
       "firstFrames": [
         386,
-        382,
-        363,
-        326,
-        283,
-        241,
-        203,
-        168
+        381,
+        359,
+        321,
+        278,
+        238,
+        199,
+        166
       ],
       "outOfRange": []
     }

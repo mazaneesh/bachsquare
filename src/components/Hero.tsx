@@ -35,7 +35,10 @@ function useStrings(
 
     const start = () => {
       void import("../lib/strings.ts").then((m) => {
-        if (!cancelled) stop = m.startStrings(canvas, host, { still, onChord: sound.chord, notesOn: sound.isOn });
+        if (cancelled) return;
+        const strings = m.startStrings(canvas, host, { still, onNote: sound.note, onLine: sound.line, clock: sound.now, notesOn: sound.isOn });
+        stop = strings.stop;
+        sound.staves = strings;
       });
     };
     const whenIdle = () => {
@@ -51,6 +54,7 @@ function useStrings(
       if (idleId) w.cancelIdleCallback?.(idleId);
       clearTimeout(timer);
       stop?.();
+      sound.staves = null;
     };
   }, [hostRef, canvasRef, sound]);
 }
@@ -62,7 +66,16 @@ function useStrings(
    is in: iOS Safari starts Web Audio only from inside a user gesture, before any await. */
 
 type SoundModule = typeof import("../lib/sound.ts");
-type SoundControl = { chord: (hzs: number[], delay: number) => void; isOn: () => boolean };
+type Line = import("../lib/sound.ts").Line;
+type SoundControl = {
+  note: (hz: number, delay: number) => void;
+  /** Plays a staff's notes as music, for the strings engine, which draws the playhead. */
+  line: (hzs: number[], staff: number) => Line | null;
+  now: () => number;
+  isOn: () => boolean;
+  /** Set by useStrings once the staves are running: plays or stops a staff's line. */
+  staves: { playStaff: (staff: number) => void } | null;
+};
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 type SessionNavigator = Navigator & { audioSession?: { type: string } };
 
@@ -73,8 +86,8 @@ const loadSound = () => (soundModule ??= import("../lib/sound.ts"));
 
 type Primed = { ctx: AudioContext; media: HTMLAudioElement | null };
 let primed: Primed | null = null;
-/** The last chord sent to the synth, for the ?audiodebug=1 overlay. */
-const lastChord: { hzs: number[] } = { hzs: [] };
+/** The last note and the line sent to the synth, for the ?audiodebug=1 overlay. */
+const played: { hz: number; staff: number; line: Line | null } = { hz: 0, staff: -1, line: null };
 
 /** A looping silent WAV, 50 ms of 8 kHz 8 bit mono, as a data URL. */
 function silentWav(): string {
@@ -169,15 +182,28 @@ function useSound() {
   const engine = useRef<import("../lib/sound.ts").Sound | null>(null);
   const mod = useRef<SoundModule | null>(null);
 
-  // One object for the life of the hero. The strings engine calls it on every group.
+  // One object for the life of the hero. The strings engine calls it on every note and line.
   const [control] = useState<SoundControl>(() => ({
-    chord: (hzs, delay) => {
+    note: (hz, delay) => {
       if (!onRef.current || !engine.current) return;
-      engine.current.chord(hzs, delay);
-      lastChord.hzs = hzs;
+      engine.current.note(hz, delay);
+      played.hz = hz;
     },
+    line: (hzs, staff) => {
+      if (!onRef.current || !engine.current) return null;
+      engine.current.stopLines();
+      const line = engine.current.line(hzs);
+      played.staff = staff;
+      played.line = line;
+      return line;
+    },
+    now: () => engine.current?.now() ?? 0,
     isOn: () => onRef.current,
+    staves: null,
   }));
+
+  // Leaving the page stops a line that is playing.
+  useEffect(() => () => engine.current?.stopLines(), []);
 
   // While sound is on, bring audio back after an iOS interruption (a call, Siri, a tab switch): on
   // the return to the tab, and inside the next touch or press, which runs before the staves' own
@@ -217,6 +243,7 @@ function useSound() {
     if (onRef.current) {
       onRef.current = false;
       setOn(false);
+      engine.current?.stopLines();
       quietAudio();
       return;
     }
@@ -231,18 +258,18 @@ function useSound() {
       });
   };
 
-  // Shift and Enter on the toggle, with sound on, plays bar 1 group by group for keyboard users.
+  // Shift and Enter on the toggle, with sound on, plays staff 1's line (or stops it) for keyboard
+  // users, as a click on the staff does.
   const preview = () => {
-    const m = mod.current;
-    if (!onRef.current || !m || !engine.current) return;
+    if (!onRef.current || !engine.current) return;
     primeAudio();
-    m.firstBarGroups.forEach((hzs, i) => control.chord(hzs, i * 0.64));
+    control.staves?.playStaff(0);
   };
 
   return { on, control, toggle, preload, preview };
 }
 
-/** With ?audiodebug=1 only: the context state, sample rate, audio session and last chord, for testing on iOS. */
+/** With ?audiodebug=1 only: the context state, sample rate, audio session, last note and the staff playing, for testing on iOS. */
 function AudioDebug() {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
@@ -256,7 +283,8 @@ function AudioDebug() {
           `sampleRate ${c?.sampleRate ?? "none"}`,
           `audioSession ${(navigator as SessionNavigator).audioSession?.type ?? "unsupported"}`,
           `silent media ${media ? (media.paused ? "paused" : "playing") : "none"}`,
-          `last chord ${lastChord.hzs.map((h) => h.toFixed(2)).join(" ") || "none"}`,
+          `last note ${played.hz ? played.hz.toFixed(2) : "none"}`,
+          played.line && !played.line.done() ? `playing staff ${played.staff + 1}` : "playing none",
         ].join("\n"),
       );
     };

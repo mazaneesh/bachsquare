@@ -1,9 +1,22 @@
 {
-  "passed": 30,
-  "total": 30,
+  "passed": 44,
+  "total": 44,
+  "timing": {
+    "hoverGapsMs": [
+      212.6,
+      180.9,
+      186.8
+    ],
+    "lineGapsMs": {
+      "min": 208.3,
+      "max": 208.3,
+      "notes": 32,
+      "leadMs": 60
+    }
+  },
   "checks": [
     {
-      "name": "[no-preference] nothing is created or played before the toggle",
+      "name": "[no-preference] sound off: nothing is created or played by hover or a staff click",
       "ok": true,
       "detail": {
         "contexts": 0,
@@ -35,90 +48,125 @@
       }
     },
     {
-      "name": "[no-preference] first group box holds G2 D3 B3 A3",
-      "ok": true,
-      "detail": [
-        97.99885899543733,
-        146.8323839587038,
-        246.94165062806206,
-        220
-      ]
-    },
-    {
-      "name": "[no-preference] crossing the first group plays G2 D3 B3 A3 as one chord",
+      "name": "[no-preference] hovering bar 1's first four noteheads plays G2 D3 B3 A3 one at a time, in order",
       "ok": true,
       "detail": {
-        "chords": [
-          [
-            98,
-            146.83,
-            220,
-            246.94
-          ]
-        ],
-        "expected": [
+        "hz": [
           98,
           146.83,
           246.94,
           220
+        ],
+        "onsetGapsMs": [
+          212.6,
+          180.9,
+          186.8
+        ],
+        "clock": [
+          816,
+          1013,
+          1195,
+          1381
         ]
       }
     },
     {
-      "name": "[no-preference] the chord is rolled low to high, onsets 25 to 35 ms apart",
+      "name": "[no-preference] G2 is 98.00 Hz",
       "ok": true,
-      "detail": [
-        30,
-        30,
-        30
-      ]
+      "detail": 98
     },
     {
-      "name": "[no-preference] all four sound within about 120 ms of the crossing",
+      "name": "[no-preference] a note does not repeat while the pointer stays on it",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "[no-preference] a click on staff 1's band schedules exactly staff 1's 32 notes in score order",
       "ok": true,
       "detail": {
-        "fromMove": 104,
-        "span": 90
+        "played": 32,
+        "expected": 32,
+        "first": [
+          98,
+          146.83,
+          246.94,
+          220
+        ],
+        "at": {
+          "x": 6,
+          "y": 160.5,
+          "on": "hero"
+        }
       }
     },
     {
-      "name": "[no-preference] a group does not repeat while the pointer stays inside it",
+      "name": "[no-preference] onsets are 208.3 +- 5 ms apart on the AudioContext clock",
+      "ok": true,
+      "detail": {
+        "min": 208.3,
+        "max": 208.3
+      }
+    },
+    {
+      "name": "[no-preference] staff 1 is playing",
       "ok": true,
       "detail": 0
     },
     {
-      "name": "[no-preference] a sweep across bar 1 plays four chords, the last two the same as the first two",
+      "name": "[no-preference] a second click stops it: no new notes, every scheduled note cancelled or faded",
       "ok": true,
-      "detail": [
-        [
-          98,
-          146.83,
-          220,
-          246.94
-        ],
-        [
-          146.83,
-          246.94
-        ],
-        [
-          98,
-          146.83,
-          220,
-          246.94
-        ],
-        [
-          146.83,
-          246.94
-        ]
-      ]
+      "detail": {
+        "newNotes": 0,
+        "cancelled": 27,
+        "of": 32
+      }
     },
     {
-      "name": "[no-preference] toggle off: nothing plays",
+      "name": "[no-preference] a click on staff 2 stops staff 1 and plays staff 2",
+      "ok": true,
+      "detail": {
+        "staff2": 32,
+        "expected": 32,
+        "playing": 1
+      }
+    },
+    {
+      "name": "[no-preference] a click on the headline text plays nothing",
+      "ok": true,
+      "detail": {
+        "notes": 0,
+        "inBand": true
+      }
+    },
+    {
+      "name": "[no-preference] a click on the Apply button plays nothing",
+      "ok": true,
+      "detail": {
+        "notes": 0,
+        "url": "http://localhost:4173/bachsquare/"
+      }
+    },
+    {
+      "name": "[no-preference] turning sound off stops the line",
+      "ok": true,
+      "detail": {
+        "notes": 32
+      }
+    },
+    {
+      "name": "[no-preference] sound off: hover and a staff click play nothing",
       "ok": true,
       "detail": 0
     },
     {
-      "name": "[reduce] nothing is created or played before the toggle",
+      "name": "[no-preference] scrolling the hero offscreen stops the line",
+      "ok": true,
+      "detail": {
+        "notes": 32
+      }
+    },
+    {
+      "name": "[reduce] sound off: nothing is created or played by hover or a staff click",
       "ok": true,
       "detail": {
         "contexts": 0,
@@ -150,87 +198,122 @@
       }
     },
     {
-      "name": "[reduce] first group box holds G2 D3 B3 A3",
-      "ok": true,
-      "detail": [
-        97.99885899543733,
-        146.8323839587038,
-        246.94165062806206,
-        220
-      ]
-    },
-    {
-      "name": "[reduce] crossing the first group plays G2 D3 B3 A3 as one chord",
+      "name": "[reduce] hovering bar 1's first four noteheads plays G2 D3 B3 A3 one at a time, in order",
       "ok": true,
       "detail": {
-        "chords": [
-          [
-            98,
-            146.83,
-            220,
-            246.94
-          ]
-        ],
-        "expected": [
+        "hz": [
           98,
           146.83,
           246.94,
           220
+        ],
+        "onsetGapsMs": [
+          211,
+          186,
+          177.6
+        ],
+        "clock": [
+          805,
+          1008,
+          1189,
+          1371
         ]
       }
     },
     {
-      "name": "[reduce] the chord is rolled low to high, onsets 25 to 35 ms apart",
+      "name": "[reduce] G2 is 98.00 Hz",
       "ok": true,
-      "detail": [
-        30,
-        30,
-        30
-      ]
+      "detail": 98
     },
     {
-      "name": "[reduce] all four sound within about 120 ms of the crossing",
+      "name": "[reduce] a note does not repeat while the pointer stays on it",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "[reduce] a click on staff 1's band schedules exactly staff 1's 32 notes in score order",
       "ok": true,
       "detail": {
-        "fromMove": 91,
-        "span": 85
+        "played": 32,
+        "expected": 32,
+        "first": [
+          98,
+          146.83,
+          246.94,
+          220
+        ],
+        "at": {
+          "x": 6,
+          "y": 160.5,
+          "on": "hero"
+        }
       }
     },
     {
-      "name": "[reduce] a group does not repeat while the pointer stays inside it",
+      "name": "[reduce] onsets are 208.3 +- 5 ms apart on the AudioContext clock",
+      "ok": true,
+      "detail": {
+        "min": 208.3,
+        "max": 208.3
+      }
+    },
+    {
+      "name": "[reduce] staff 1 is playing",
       "ok": true,
       "detail": 0
     },
     {
-      "name": "[reduce] a sweep across bar 1 plays four chords, the last two the same as the first two",
+      "name": "[reduce] a second click stops it: no new notes, every scheduled note cancelled or faded",
       "ok": true,
-      "detail": [
-        [
-          98,
-          146.83,
-          220,
-          246.94
-        ],
-        [
-          146.83,
-          246.94
-        ],
-        [
-          98,
-          146.83,
-          220,
-          246.94
-        ],
-        [
-          146.83,
-          246.94
-        ]
-      ]
+      "detail": {
+        "newNotes": 0,
+        "cancelled": 27,
+        "of": 32
+      }
     },
     {
-      "name": "[reduce] toggle off: nothing plays",
+      "name": "[reduce] a click on staff 2 stops staff 1 and plays staff 2",
+      "ok": true,
+      "detail": {
+        "staff2": 32,
+        "expected": 32,
+        "playing": 1
+      }
+    },
+    {
+      "name": "[reduce] a click on the headline text plays nothing",
+      "ok": true,
+      "detail": {
+        "notes": 0,
+        "inBand": true
+      }
+    },
+    {
+      "name": "[reduce] a click on the Apply button plays nothing",
+      "ok": true,
+      "detail": {
+        "notes": 0,
+        "url": "http://localhost:4173/bachsquare/"
+      }
+    },
+    {
+      "name": "[reduce] turning sound off stops the line",
+      "ok": true,
+      "detail": {
+        "notes": 32
+      }
+    },
+    {
+      "name": "[reduce] sound off: hover and a staff click play nothing",
       "ok": true,
       "detail": 0
+    },
+    {
+      "name": "[reduce] scrolling the hero offscreen stops the line",
+      "ok": true,
+      "detail": {
+        "notes": 32
+      }
     },
     {
       "name": "390 touch: the AudioContext is made synchronously inside the tap's click",
@@ -240,28 +323,45 @@
       ]
     },
     {
-      "name": "390 touch: a tap on the first group plays G2 D3 A3 B3",
+      "name": "390 touch: a tap on staff 1 plays its 16 notes in order, a sixteenth apart",
       "ok": true,
-      "detail": [
-        [
-          98,
-          146.83,
-          220,
-          246.94
-        ]
-      ]
+      "detail": {
+        "played": 16,
+        "expected": 16,
+        "gaps": [
+          208.3,
+          208.3
+        ],
+        "at": {
+          "x": 6,
+          "y": 146.5,
+          "on": "page-container hero-grid"
+        }
+      }
     },
     {
-      "name": "390 touch: a second tap on the same group plays it again",
+      "name": "390 touch: a second tap stops it",
       "ok": true,
-      "detail": [
-        [
+      "detail": {
+        "newNotes": 0
+      }
+    },
+    {
+      "name": "390 touch: a drag across the first four noteheads plays G2 D3 B3 A3 singly, and no line",
+      "ok": true,
+      "detail": {
+        "hz": [
           98,
           146.83,
-          220,
-          246.94
+          246.94,
+          220
+        ],
+        "gaps": [
+          100.4,
+          269.9,
+          162.7
         ]
-      ]
+      }
     },
     {
       "name": "toggle is reachable by Tab",
@@ -273,37 +373,17 @@
       "detail": "true"
     },
     {
-      "name": "Shift and Enter plays bar 1 group by group (four chords) without toggling",
+      "name": "Shift and Enter plays staff 1's line, a sixteenth apart, without toggling",
       "ok": true,
       "detail": {
-        "chords": [
-          [
-            98,
-            146.83,
-            220,
-            246.94
-          ],
-          [
-            146.83,
-            246.94
-          ],
-          [
-            98,
-            146.83,
-            220,
-            246.94
-          ],
-          [
-            146.83,
-            246.94
-          ]
-        ],
-        "steps": [
-          640,
-          640,
-          641
-        ]
+        "notes": 32,
+        "expected": 32,
+        "pressed": "true"
       }
+    },
+    {
+      "name": "Shift and Enter again stops it",
+      "ok": true
     },
     {
       "name": "44px target",

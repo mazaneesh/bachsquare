@@ -1,7 +1,7 @@
 {
   "base": "http://localhost:4173/bachsquare/",
   "https": false,
-  "generated": "2026-12-11T02:04:29.508Z",
+  "generated": "2026-12-11T02:31:18.288Z",
   "routes": {
     "home": {
       "url": "http://localhost:4173/bachsquare/",
@@ -16,7 +16,7 @@
       ],
       "metrics": {
         "FCP": "1.4 s",
-        "LCP": "2.6 s",
+        "LCP": "2.5 s",
         "TBT": "0 ms",
         "CLS": 0,
         "SI": "1.4 s"
@@ -25,6 +25,81 @@
         {
           "id": "first-contentful-paint",
           "score": 0.98,
+          "title": "First Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "largest-contentful-paint",
+          "score": 0.9,
+          "title": "Largest Contentful Paint",
+          "localHttpOnly": false
+        },
+        {
+          "id": "interactive",
+          "score": 0.98,
+          "title": "Time to Interactive",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-resources",
+          "score": 0.5,
+          "title": "Eliminate render-blocking resources",
+          "localHttpOnly": false
+        },
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "title": "Reduce unused JavaScript",
+          "localHttpOnly": false
+        },
+        {
+          "id": "uses-responsive-images",
+          "score": 0.5,
+          "title": "Properly size images",
+          "localHttpOnly": false
+        },
+        {
+          "id": "image-delivery-insight",
+          "score": 0.5,
+          "title": "Improve image delivery",
+          "localHttpOnly": false
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "score": 0,
+          "title": "Network dependency tree",
+          "localHttpOnly": false
+        },
+        {
+          "id": "render-blocking-insight",
+          "score": 0,
+          "title": "Render blocking requests",
+          "localHttpOnly": false
+        }
+      ]
+    },
+    "apply": {
+      "url": "http://localhost:4173/bachsquare/apply/",
+      "performance": 96,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "allPerformanceRuns": [
+        96,
+        96,
+        98
+      ],
+      "metrics": {
+        "FCP": "1.8 s",
+        "LCP": "2.6 s",
+        "TBT": "0 ms",
+        "CLS": 0,
+        "SI": "1.8 s"
+      },
+      "failingAudits": [
+        {
+          "id": "first-contentful-paint",
+          "score": 0.89,
           "title": "First Contentful Paint",
           "localHttpOnly": false
         },
@@ -59,81 +134,6 @@
           "localHttpOnly": false
         },
         {
-          "id": "uses-responsive-images",
-          "score": 0,
-          "title": "Properly size images",
-          "localHttpOnly": false
-        },
-        {
-          "id": "image-delivery-insight",
-          "score": 0,
-          "title": "Improve image delivery",
-          "localHttpOnly": false
-        },
-        {
-          "id": "network-dependency-tree-insight",
-          "score": 0,
-          "title": "Network dependency tree",
-          "localHttpOnly": false
-        },
-        {
-          "id": "render-blocking-insight",
-          "score": 0,
-          "title": "Render blocking requests",
-          "localHttpOnly": false
-        }
-      ]
-    },
-    "apply": {
-      "url": "http://localhost:4173/bachsquare/apply/",
-      "performance": 97,
-      "accessibility": 100,
-      "bestPractices": 100,
-      "seo": 100,
-      "allPerformanceRuns": [
-        96,
-        97,
-        97
-      ],
-      "metrics": {
-        "FCP": "1.8 s",
-        "LCP": "2.4 s",
-        "TBT": "0 ms",
-        "CLS": 0,
-        "SI": "1.8 s"
-      },
-      "failingAudits": [
-        {
-          "id": "first-contentful-paint",
-          "score": 0.89,
-          "title": "First Contentful Paint",
-          "localHttpOnly": false
-        },
-        {
-          "id": "largest-contentful-paint",
-          "score": 0.91,
-          "title": "Largest Contentful Paint",
-          "localHttpOnly": false
-        },
-        {
-          "id": "interactive",
-          "score": 0.98,
-          "title": "Time to Interactive",
-          "localHttpOnly": false
-        },
-        {
-          "id": "render-blocking-resources",
-          "score": 0.5,
-          "title": "Eliminate render-blocking resources",
-          "localHttpOnly": false
-        },
-        {
-          "id": "unused-javascript",
-          "score": 0,
-          "title": "Reduce unused JavaScript",
-          "localHttpOnly": false
-        },
-        {
           "id": "network-dependency-tree-insight",
           "score": 0,
           "title": "Network dependency tree",
@@ -149,50 +149,44 @@
     },
     "scouts": {
       "url": "http://localhost:4173/bachsquare/scouts/",
-      "performance": 97,
+      "performance": 96,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
       "allPerformanceRuns": [
-        97,
-        95,
-        97
+        96,
+        96,
+        96
       ],
       "metrics": {
         "FCP": "1.8 s",
-        "LCP": "2.3 s",
-        "TBT": "10 ms",
+        "LCP": "2.5 s",
+        "TBT": "0 ms",
         "CLS": 0,
         "SI": "1.8 s"
       },
       "failingAudits": [
         {
           "id": "first-contentful-paint",
-          "score": 0.91,
+          "score": 0.89,
           "title": "First Contentful Paint",
           "localHttpOnly": false
         },
         {
           "id": "largest-contentful-paint",
-          "score": 0.93,
+          "score": 0.9,
           "title": "Largest Contentful Paint",
           "localHttpOnly": false
         },
         {
-          "id": "max-potential-fid",
-          "score": 0.99,
-          "title": "Max Potential First Input Delay",
-          "localHttpOnly": false
-        },
-        {
           "id": "interactive",
-          "score": 0.99,
+          "score": 0.98,
           "title": "Time to Interactive",
           "localHttpOnly": false
         },
         {
           "id": "render-blocking-resources",
-          "score": 0.5,
+          "score": 0,
           "title": "Eliminate render-blocking resources",
           "localHttpOnly": false
         },
@@ -203,12 +197,6 @@
           "localHttpOnly": false
         },
         {
-          "id": "forced-reflow-insight",
-          "score": 0,
-          "title": "Forced reflow",
-          "localHttpOnly": false
-        },
-        {
           "id": "network-dependency-tree-insight",
           "score": 0,
           "title": "Network dependency tree",
@@ -216,7 +204,7 @@
         },
         {
           "id": "render-blocking-insight",
-          "score": 0.5,
+          "score": 0,
           "title": "Render blocking requests",
           "localHttpOnly": false
         }
@@ -224,38 +212,38 @@
     },
     "portfolio": {
       "url": "http://localhost:4173/bachsquare/portfolio/",
-      "performance": 98,
+      "performance": 97,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
       "allPerformanceRuns": [
-        98,
-        98,
+        97,
+        97,
         98
       ],
       "metrics": {
-        "FCP": "1.6 s",
-        "LCP": "2.3 s",
+        "FCP": "1.7 s",
+        "LCP": "2.4 s",
         "TBT": "0 ms",
         "CLS": 0,
-        "SI": "1.6 s"
+        "SI": "1.7 s"
       },
       "failingAudits": [
         {
           "id": "first-contentful-paint",
-          "score": 0.95,
+          "score": 0.93,
           "title": "First Contentful Paint",
           "localHttpOnly": false
         },
         {
           "id": "largest-contentful-paint",
-          "score": 0.94,
+          "score": 0.91,
           "title": "Largest Contentful Paint",
           "localHttpOnly": false
         },
         {
           "id": "interactive",
-          "score": 0.99,
+          "score": 0.98,
           "title": "Time to Interactive",
           "localHttpOnly": false
         },
@@ -298,7 +286,7 @@
       ],
       "metrics": {
         "FCP": "1.7 s",
-        "LCP": "2.6 s",
+        "LCP": "2.7 s",
         "TBT": "0 ms",
         "CLS": 0,
         "SI": "1.7 s"
@@ -306,19 +294,19 @@
       "failingAudits": [
         {
           "id": "first-contentful-paint",
-          "score": 0.91,
+          "score": 0.93,
           "title": "First Contentful Paint",
           "localHttpOnly": false
         },
         {
           "id": "largest-contentful-paint",
-          "score": 0.88,
+          "score": 0.85,
           "title": "Largest Contentful Paint",
           "localHttpOnly": false
         },
         {
           "id": "interactive",
-          "score": 0.98,
+          "score": 0.97,
           "title": "Time to Interactive",
           "localHttpOnly": false
         },
@@ -379,7 +367,7 @@
       ],
       "metrics": {
         "FCP": "1.7 s",
-        "LCP": "2.6 s",
+        "LCP": "2.7 s",
         "TBT": "0 ms",
         "CLS": 0,
         "SI": "1.7 s"
@@ -393,13 +381,13 @@
         },
         {
           "id": "largest-contentful-paint",
-          "score": 0.87,
+          "score": 0.85,
           "title": "Largest Contentful Paint",
           "localHttpOnly": false
         },
         {
           "id": "interactive",
-          "score": 0.98,
+          "score": 0.97,
           "title": "Time to Interactive",
           "localHttpOnly": false
         },
