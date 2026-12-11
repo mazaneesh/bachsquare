@@ -177,6 +177,54 @@
       "minimum": 4.5,
       "ratio": 12.64,
       "pass": true
+    },
+    {
+      "fg": "ink",
+      "bg": "string-line",
+      "use": "figure values where they cross a line of staff 4 at rest",
+      "minimum": 4.5,
+      "ratio": 12.06,
+      "pass": true
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "string-line",
+      "use": "figure labels where they cross a line of staff 4 at rest",
+      "minimum": 4.5,
+      "ratio": 4.8,
+      "pass": true
+    },
+    {
+      "fg": "ink",
+      "bg": "note-quiet",
+      "use": "figure values where they cross a notehead or beam of staff 4",
+      "minimum": 4.5,
+      "ratio": 13.92,
+      "pass": true
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "note-quiet",
+      "use": "figure labels where they cross a notehead or beam of staff 4",
+      "minimum": 4.5,
+      "ratio": 5.54,
+      "pass": true
+    },
+    {
+      "fg": "ink",
+      "bg": "clef-quiet-accent",
+      "use": "hero headline over a clef tinted for hover or a run",
+      "minimum": 4.5,
+      "ratio": 11.52,
+      "pass": true
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "clef-quiet-accent",
+      "use": "hero footnote, figure labels over a clef tinted for hover or a run",
+      "minimum": 4.5,
+      "ratio": 4.59,
+      "pass": true
     }
   ],
   "info": [

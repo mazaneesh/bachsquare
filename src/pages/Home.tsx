@@ -12,8 +12,9 @@ import About from "../components/About.tsx";
 export default function Home() {
   return (
     <>
-      <Hero />
-      <FiguresBand />
+      <Hero>
+        <FiguresBand />
+      </Hero>
       <Thesis />
       <Programs />
       <Process />

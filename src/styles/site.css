@@ -388,12 +388,18 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Hero. It runs up under the floating nav so the strings pass beneath the glass. */
-  .hero {
+  /* The score: the hero and the figures band on one strings canvas, staves 1 to 3 behind the hero
+     and staff 4 behind the figures. It runs up under the floating nav so the strings pass beneath
+     the glass. */
+  .score {
     position: relative;
     overflow: clip;
     isolation: isolate;
     margin-top: calc(-1 * (var(--nav-height) + env(safe-area-inset-top)));
+  }
+  .hero {
+    position: relative;
+    overflow: clip;
     padding-top: calc(var(--nav-height) + env(safe-area-inset-top));
   }
   .strings {
@@ -1496,14 +1502,23 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Figures band */
+  /* Figures band. It closes the score (.score): staff 4 of the strings runs behind it, between the
+     two rows on phones and through the row of figures from 768px, where the list starts after the
+     staff's clef and key signature. --score-gap is the strings' line gap (strings.ts). */
   .figures-band {
-    padding-block: 40px 64px;
+    --score-gap: clamp(9px, 1.1vw, 15px);
+    padding-block: 0 64px;
   }
   .figures {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: calc(4 * var(--score-gap));
     border-top: 1px solid var(--color-rule);
+  }
+  @media (max-width: 767px) {
+    .figure:nth-child(-n + 2) {
+      border-bottom: 0;
+    }
   }
   /* Each figure is a size container, so the value can never outgrow its cell (text at 200 percent). */
   .figure {
@@ -1540,14 +1555,17 @@
     }
     .figures {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 0;
+      padding-left: calc(7.6 * var(--score-gap));
       border-bottom: 1px solid var(--color-rule);
     }
+    /* No rules between the figures here: across staff 4 they would read as bar lines. */
     .figure,
     .figure:nth-child(odd),
     .figure:nth-child(even) {
       padding: 32px 24px 28px;
       border-bottom: 0;
-      border-right: 1px solid var(--color-rule);
+      border-right: 0;
     }
     .figure:first-child {
       padding-left: 0;

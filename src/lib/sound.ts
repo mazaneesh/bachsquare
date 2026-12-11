@@ -10,11 +10,13 @@
  * Two ways to play. note: one note at once, for a pointer or finger crossing a notehead. line: a
  * staff's notes in order, as music, one sixteenth apart on the AudioContext clock (never timers), so
  * the tempo is steady; a line's notes are a touch softer, start a little rounder and ring LEGATO
- * times longer, so they run into each other as a cello's do. A line can be stopped: notes not yet
- * begun are cancelled and the ones sounding fade out over a few tens of milliseconds.
+ * times longer, so they run into each other as a cello's do. A line may be one staff or, from a
+ * clef, the whole excerpt (128 notes, about 27 s); every note of it is scheduled at once, up front.
+ * A line can be stopped: notes not yet begun are cancelled, so none of a long run sounds after the
+ * stop, and the ones sounding fade out over a few tens of milliseconds.
  *
  * At most eight voices sound at any moment; when a ninth begins, the oldest one sounding then is
- * released early. A master gain of 0.25 feeds a gentle compressor, so a fast sweep never clips.
+ * released early. Only notes sounding at that moment count, never the later notes of a line. A master gain of 0.25 feeds a gentle compressor, so a fast sweep never clips.
  *
  * The AudioContext is made by Hero.tsx inside the press that turns sound on (iOS Safari leaves a
  * context made after an await suspended for good) and handed in here.

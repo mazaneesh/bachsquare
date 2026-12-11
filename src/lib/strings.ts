@@ -1,6 +1,8 @@
 /*
- * The hero background: three staves of five plucked strings on a canvas.
- * Loaded as its own chunk and started when the browser is idle (see Hero.tsx).
+ * The score behind the hero and the figures band: four staves of five plucked strings on one canvas.
+ * Loaded as its own chunk and started when the browser is idle (see Hero.tsx). Staves 1 to 3 sit at
+ * fixed fractions of the hero's height; staff 4 runs behind the figures (FiguresBand.tsx), on the
+ * row of figures from 768px and between the two rows on phones.
  *
  * Each string is a damped 1D wave on POINTS samples with fixed ends, stepped at a fixed 120 Hz.
  * A pointer or touch that crosses a string plucks it there. The pluck raises a narrow bump over a
@@ -10,6 +12,8 @@
  * The staves carry the opening bars of a score (src/content/score.ts), engraved by hand in bass
  * clef: clef, key signature, noteheads, stems, beams in groups, ledger lines, accidentals and bar
  * lines. Every glyph rides the displacement of the line it sits on, so a pluck moves the notes too.
+ * Two bars to a staff when they fit (bars 1 to 8 from 768px), else one (bars 1 to 4 on phones).
+ * Glyphs behind the hero copy and the figures are drawn fainter, so the text keeps its contrast.
  *
  * Notes that sound, once the visitor turns sound on (Hero.tsx). One at a time: a mouse or pen within
  * HIT_RADIUS px of a notehead's drawn centre (it rides the displacement), or a finger dragged within
@@ -22,10 +26,22 @@
  * line to bottom line, padded BAND_PAD px, riding the displacement, across the full width) calls
  * onLine with that staff's pitches in score order. sound.ts schedules them a sixteenth apart on the
  * AudioContext clock; here a playhead, driven by requestAnimationFrame from the same clock (clock),
- * flashes and plucks each note as it sounds. The same staff again stops it, another staff takes
- * over, and leaving the screen or turning sound off stops it. Clicks on links, buttons, form fields
- * and their labels, on the portrait, on text, at the end of a text selection, or after a drag of
- * more than CLICK_MOVE px never play.
+ * flashes and plucks each note as it sounds.
+ *
+ * And from a clef: a click or tap on a staff's bass clef (the glyph's bounds riding its line, padded
+ * to CLEF_TARGET px each way) calls onLine with every bar from that staff's first drawn bar to the end
+ * of the excerpt, in one run on the same clock. Clef 1 plays all eight bars. The playhead moves from
+ * staff to staff; bars not drawn at this width (phones) still sound, and the playhead shows nothing
+ * while they do, since lighting other noteheads would show the wrong pitches. A clef wins over its
+ * staff's band. With a mouse and sound on, a clef under the pointer turns the cursor to a pointer and
+ * tints toward accent; the clef that started a run stays accent while it plays.
+ *
+ * One rule for both: while something plays, a click on the clef or band that started it stops it,
+ * and a click on any other clef or band takes over at once. Leaving the screen or turning sound off
+ * stops it too. Clicks on links, buttons, form fields and their labels, on text, at the end of a text
+ * selection, or after a drag of more than CLICK_MOVE px never play. A clef is the one exception to
+ * the buttons and text: one drawn under the portrait or the headline still plays (Hero.tsx then
+ * keeps the portrait's bubble shut), as its glyph shows through them.
  *
  * Under reduced motion nothing flashes or plucks; only the sound remains.
  */
@@ -55,6 +71,13 @@ const CLICK_MOVE = 8; // css px a mouse may move between press and release and s
 const TAP_MS = 250; // a touch this short and this still is a tap, longer or further is a drag
 const TAP_MOVE = 10;
 const FLASH_DECAY = 0.93; // per step, about a third of a second
+const STAVES = 4;
+const BARS_PER_STAFF = 2; // at most; one when two do not fit
+const CLEF_TARGET = 44; // css px, the smallest clef hit box each way
+// The clef glyph's bounds in staff spaces, from its origin (see CLEF).
+const CLEF_BOX = { l: 0.03, r: 2.98, t: -1.12, b: 2.78 } as const;
+const CLEF_HOVER = 0.55; // tint of a clef under the pointer; 1 while its run plays
+const CLEF_QUIET_ALPHA = 0.2; // a fully tinted clef behind text: accent at 20%, so small ink-soft text keeps 4.5 to 1
 
 type Wave = {
   y: number; // rest position in css px
@@ -74,8 +97,9 @@ export type StringsOptions = {
   still: boolean;
   /** Called with a note's pitch in Hz and a delay in seconds when a notehead is played. */
   onNote?: (hz: number, delay: number) => void;
-  /** Called with a staff's pitches in score order when the staff is clicked. Returns the line, or null. */
-  onLine?: (hzs: number[], staff: number) => LineHandle | null;
+  /** Called with the pitches to play in order: a staff's (clef false) or, from its clef, every bar
+      from that staff's first drawn bar to the end (clef true). Returns the line, or null. */
+  onLine?: (hzs: number[], from: { staff: number; clef: boolean }) => LineHandle | null;
   /** The audio clock the line is scheduled on, in seconds, as heard. */
   clock?: () => number;
   /** Whether notes play now (the sound toggle). Nothing is tested, flashed or plucked while false. */
@@ -84,8 +108,12 @@ export type StringsOptions = {
 
 export type Strings = {
   stop: () => void;
-  /** Plays a staff's line, or stops it if it is the one playing (Shift and Enter on the toggle). */
+  /** Plays a staff's line, or stops it if it is the one playing. */
   playStaff: (staff: number) => void;
+  /** Plays from a staff's clef to the end, or stops it if it is the one playing (clef 0 on Shift and Enter). */
+  playClef: (staff: number) => void;
+  /** Whether a click at viewport (cx, cy) would play a clef now (sound on, a clef there). */
+  clefAt: (cx: number, cy: number) => boolean;
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -99,7 +127,8 @@ type Note = { s: number; acc: number; hz: number };
 /** last: when it last sounded from a pointer, in ms. */
 type Placed = Note & { x: number; flash: number; last: number };
 type Group = { notes: Placed[]; up: boolean; xs: number[]; y0: number; slope: number };
-type System = { staff: number; left: number; notes: Placed[]; groups: Group[]; bars: number[] };
+/** bar0: the score bar of its first bar; starts: each bar's first note in notes. */
+type System = { staff: number; left: number; bar0: number; starts: number[]; notes: Placed[]; groups: Group[]; bars: number[] };
 
 const LETTERS = "CDEFGAB";
 const SHARP_ORDER = "FCGDAEB";
@@ -171,10 +200,10 @@ const COMMON = path(
 
 export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still, onNote, onLine, clock, notesOn }: StringsOptions): Strings {
   const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) return { stop: () => {}, playStaff: () => {} };
+  if (!ctx) return { stop: () => {}, playStaff: () => {}, playClef: () => {}, clefAt: () => false };
 
   const waves: Wave[] = [];
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < STAVES * 5; i++) {
     waves.push({
       y: 0,
       u: new Float32Array(POINTS),
@@ -197,11 +226,39 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   let frame = 0;
   let last = 0;
   let carry = 0;
-  /** The staff line playing, and the index of the last note the playhead lit. */
-  type Playhead = { staff: number; line: LineHandle; idx: number };
+  /** What is playing: from a staff's band or its clef, the score bar and note of each pitch in order,
+      and the index of the last note the playhead lit. */
+  type Playhead = { staff: number; clef: boolean; order: { bar: number; j: number }[]; line: LineHandle; idx: number };
   let playing: Playhead | null = null;
+  let endTimer = 0; // still only: redraws the clef tint when a run ends
+  let hoverClef = -1;
 
-  /* Layout: staves at fixed fractions of the hero height, line gap from the viewport width. */
+  /** An element's layout top inside the host, in css px. Layout offsets, so a reveal's transform does not count. */
+  const pageTop = (el: HTMLElement) => {
+    let y = 0;
+    for (let e: Element | null = el; e instanceof HTMLElement; e = e.offsetParent) y += e.offsetTop;
+    return y;
+  };
+  const topIn = (el: HTMLElement) => pageTop(el) - pageTop(host);
+
+  /** Staff 4's middle line: the centre of the figures' values on one row, or of the gap between two rows. */
+  function figuresCentre(): number | null {
+    const items = Array.from(host.querySelectorAll<HTMLElement>(".figures > li"));
+    const first = items[0];
+    if (!first) return null;
+    const row = items.filter((li) => Math.abs(li.offsetTop - first.offsetTop) < 2);
+    if (row.length === items.length) {
+      const v = first.querySelector<HTMLElement>(".figure-value");
+      return v ? topIn(v) + v.offsetHeight / 2 : topIn(first) + first.offsetHeight / 2;
+    }
+    const below = items[row.length];
+    if (!below) return null;
+    const bottom = Math.max(...row.map((li) => topIn(li) + li.offsetHeight));
+    return (bottom + topIn(below)) / 2;
+  }
+
+  /* Layout: staves 1 to 3 at fixed fractions of the hero's height, staff 4 on the figures, line gap
+     from the viewport width. */
   function layout() {
     const rect = host.getBoundingClientRect();
     width = rect.width;
@@ -212,23 +269,31 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     gap = Math.round(clamp(width * 0.011, 9, 15));
     sigma = clamp(PLUCK_WIDTH / (width / (POINTS - 1)), 1.3, 4.5);
     const wide = width >= 768;
-    const centres = wide ? [0.2, 0.52, 0.84] : [0.16, 0.5, 0.86];
+    const hero = host.querySelector<HTMLElement>(".hero");
+    const top = hero ? topIn(hero) : 0;
+    const tall = hero ? hero.offsetHeight : height;
+    const centres = (wide ? [0.2, 0.52, 0.84] : [0.16, 0.5, 0.86]).map((f) => top + tall * f);
+    centres.push(figuresCentre() ?? Math.min(height - 4 * gap, top + tall + 6 * gap));
     waves.forEach((w, i) => {
       const staff = Math.floor(i / 5);
       const line = i % 5;
-      w.y = Math.round(height * (centres[staff] ?? 0.5) + (line - 2) * gap) + 0.5;
+      w.y = Math.round((centres[staff] ?? height / 2) + (line - 2) * gap) + 0.5;
     });
-    const copy = host.querySelector(".hero-copy");
-    if (copy) {
-      const c = copy.getBoundingClientRect();
-      quiet = { l: c.left - rect.left - 12, t: c.top - rect.top - 12, r: c.right - rect.left + 12, b: c.bottom - rect.top + 12 };
-    } else quiet = null;
+    quiets = [];
+    for (const sel of [".hero-copy", ".figures"]) {
+      const el = host.querySelector(sel);
+      if (!el) continue;
+      const c = el.getBoundingClientRect();
+      quiets.push({ l: c.left - rect.left - 12, t: c.top - rect.top - 12, r: c.right - rect.left + 12, b: c.bottom - rect.top + 12 });
+    }
     engrave();
   }
 
   /* Score: positions at rest, computed on layout. Drawing adds the live displacement. */
-  let quiet: { l: number; t: number; r: number; b: number } | null = null;
+  let quiets: { l: number; t: number; r: number; b: number }[] = [];
   let systems: System[] = [];
+  /** Where each score bar is drawn: its staff and first note there. Undefined for bars not drawn. */
+  let barAt: ({ staff: number; start: number } | undefined)[] = [];
 
   function engrave() {
     // Music runs between the page container edges, so the clefs line up with the copy.
@@ -237,22 +302,25 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     const right = width - left;
     const head = 7.6 * gap; // clef, key signature and time signature
     const avail = right - left - head;
-    const perSystem = clamp(Math.floor(avail / (17.2 * 1.55 * gap)), 1, 3);
+    const perSystem = clamp(Math.floor(avail / (17.2 * 1.55 * gap)), 1, BARS_PER_STAFF);
     const units = parsed.map((b) => 16.6 + 0.6 * b.filter((n) => n.acc !== NONE).length);
     systems = [];
+    barAt = [];
     let bar = 0;
     let unit = 0;
-    for (let staff = 0; staff < 3 && bar < parsed.length; staff++) {
+    for (let staff = 0; staff < STAVES && bar < parsed.length; staff++) {
       const take = parsed.slice(bar, bar + perSystem);
       const sum = units.slice(bar, bar + perSystem).reduce((a, b) => a + b, 0);
       // Justify full systems. A short last system keeps the spacing of the one above it.
       const u = take.length < perSystem && unit ? unit : avail / (sum * (perSystem / take.length));
       unit = u;
-      const sys: System = { staff, left, notes: [], groups: [], bars: [] };
+      const sys: System = { staff, left, bar0: bar, starts: [], notes: [], groups: [], bars: [] };
       let x = left + head;
-      take.forEach((notes) => {
+      take.forEach((notes, b) => {
         let k = x + 0.8 * u;
         const start = sys.notes.length;
+        sys.starts.push(start);
+        barAt[bar + b] = { staff, start };
         notes.forEach((n) => {
           if (n.acc !== NONE) k += 0.6 * u;
           sys.notes.push({ ...n, x: k, flash: 0, last: -Infinity });
@@ -426,7 +494,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     drawScore();
   }
 
-  const inQuiet = (x: number, y: number) => !!quiet && x > quiet.l && x < quiet.r && y > quiet.t && y < quiet.b;
+  const inQuiet = (x: number, y: number) => quiets.some((q) => x > q.l && x < q.r && y > q.t && y < q.b);
   const inkAt = (t: number, q: boolean) => {
     const base = q ? QUIET_ALPHA : NOTE_ALPHA;
     const r = Math.round(INK[0] + (ACCENT[0] - INK[0]) * t);
@@ -439,6 +507,14 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   const noteRest = inkAt(0, false);
   const quietRest = inkAt(0, true);
   const ink = (t: number, q: boolean) => (t < 0.004 ? (q ? quietRest : noteRest) : inkAt(t, q));
+  /** A clef's fill: its line's heat, or its tint (hover, playing). Behind text the tint stays faint. */
+  const clefInk = (heat: number, tint: number, q: boolean) => {
+    if (!q || tint <= heat) return ink(Math.max(heat, tint), q);
+    const r = Math.round(INK[0] + (ACCENT[0] - INK[0]) * tint);
+    const g = Math.round(INK[1] + (ACCENT[1] - INK[1]) * tint);
+    const b = Math.round(INK[2] + (ACCENT[2] - INK[2]) * tint);
+    return `rgba(${r},${g},${b},${(QUIET_ALPHA + (CLEF_QUIET_ALPHA - QUIET_ALPHA) * tint).toFixed(3)})`;
+  };
 
   /** Fills a glyph path given in staff spaces, placed at (x, y). */
   function glyph(path: Path2D, x: number, y: number, fill: string) {
@@ -456,7 +532,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       const fy = restY(st, 6);
       const cx = sys.left + 0.1 * gap;
       const q0 = inQuiet(cx, fy);
-      glyph(CLEF, cx, fy + shift(st, 6, cx + gap), ink(heatAt(st, 6, cx + gap), q0));
+      glyph(CLEF, cx, fy + shift(st, 6, cx + gap), clefInk(heatAt(st, 6, cx + gap), clefTint(st), q0));
       keySig.forEach((k, i) => {
         const kx = sys.left + (3.7 + i * 0.9) * gap;
         glyph(k.acc === SHARP ? SHARP_PATH : FLAT_PATH, kx, restY(st, k.s) + shift(st, k.s, kx), ink(heatAt(st, k.s, kx), inQuiet(kx, fy)));
@@ -661,8 +737,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     }
   }
 
-  /* Lines: a staff played as music. The synth holds the schedule; the playhead here only follows the
-     same clock each frame and lights the note that is sounding. */
+  /* Lines: a staff, or a run from a clef, played as music. The synth holds the schedule; the playhead
+     here only follows the same clock each frame and lights the note that is sounding. */
   const now = () => clock?.() ?? performance.now() / 1000;
   /** Whether the line has played its last note (its tail may still ring). */
   const finished = (pl: Playhead) => pl.line.done() || now() >= pl.line.t0 + pl.line.count * pl.line.step;
@@ -678,33 +754,81 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     }
     return -1;
   }
+  /** A staff's clef hit box in canvas px: the glyph's bounds riding its line, padded to CLEF_TARGET. */
+  function clefBox(sys: System) {
+    const cx = sys.left + 0.1 * gap;
+    const fy = restY(sys.staff, 6) + (still ? 0 : shift(sys.staff, 6, cx + gap));
+    const l = cx + CLEF_BOX.l * gap;
+    const r = cx + CLEF_BOX.r * gap;
+    const t = fy + CLEF_BOX.t * gap;
+    const b = fy + CLEF_BOX.b * gap;
+    const px = Math.max(0, (CLEF_TARGET - (r - l)) / 2);
+    const py = Math.max(0, (CLEF_TARGET - (b - t)) / 2);
+    return { l: l - px, r: r + px, t: t - py, b: b + py };
+  }
+  /** The staff whose clef holds the canvas point, or -1. */
+  function clefHit(x: number, y: number): number {
+    for (const sys of systems) {
+      const c = clefBox(sys);
+      if (x >= c.l && x <= c.r && y >= c.t && y <= c.b) return sys.staff;
+    }
+    return -1;
+  }
+  /** The clef's tint toward accent: full while its run plays, part way under the pointer. */
+  function clefTint(st: number): number {
+    if (playing?.clef && playing.staff === st && !finished(playing)) return 1;
+    return hoverClef === st ? CLEF_HOVER : 0;
+  }
+  /** Redraws now when the loop is not running (a tint changed); a running loop draws next frame. */
+  function refresh() {
+    if (!running) draw();
+  }
   function stopLine() {
+    clearTimeout(endTimer);
+    const was = playing;
     playing?.line.stop();
     playing = null;
+    if (was?.clef) refresh();
   }
-  function playStaff(st: number) {
+  /** Plays bars [from, to) of the score, for a staff's band (clef false) or from its clef. The same
+      source again stops it; another takes over. */
+  function play(st: number, clef: boolean) {
     if (!onLine || !notesOn?.() || !onscreen) return;
-    const was = playing && !finished(playing) ? playing.staff : -1;
+    const was = playing && !finished(playing) ? playing : null;
     stopLine();
-    if (was === st) return;
+    if (was && was.staff === st && was.clef === clef) return;
     const sys = systems[st];
     if (!sys?.notes.length) return;
-    const line = onLine(
-      sys.notes.map((p) => p.hz),
-      st,
-    );
+    const from = sys.bar0;
+    const to = clef ? parsed.length : sys.bar0 + sys.starts.length;
+    const order: { bar: number; j: number }[] = [];
+    const hzs: number[] = [];
+    for (let bar = from; bar < to; bar++) {
+      parsed[bar]?.forEach((n, j) => {
+        order.push({ bar, j });
+        hzs.push(n.hz);
+      });
+    }
+    const line = onLine(hzs, { staff: st, clef });
     if (!line) return;
-    playing = { staff: st, line, idx: -1 };
+    playing = { staff: st, clef, order, line, idx: -1 };
+    if (clef) {
+      refresh();
+      // Under reduced motion no frame loop runs, so one redraw takes the tint off at the end.
+      if (still) endTimer = window.setTimeout(refresh, Math.max(0, line.t0 + line.count * line.step - now()) * 1000 + 50);
+    }
     wake();
   }
-  /** Called each frame: flashes and plucks the note of the line that is sounding now. */
+  const playStaff = (st: number) => play(st, false);
+  const playClef = (st: number) => play(st, true);
+  /** Called each frame: flashes and plucks the note of the line that is sounding now, if it is drawn. */
   function advance() {
     if (!playing) return;
     if (!notesOn?.()) {
       stopLine();
       return;
     }
-    const { line, staff } = playing;
+    const { line, order } = playing;
     const i = Math.floor((now() - line.t0) / line.step + 1e-6);
     if (i >= line.count + 1 || line.done()) {
       playing = null;
@@ -712,16 +836,21 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     }
     if (i < 0 || i <= playing.idx) return;
     playing.idx = i;
-    const p = systems[staff]?.notes[i];
+    const o = order[i];
+    const where = o ? barAt[o.bar] : undefined;
+    if (!o || !where) return;
+    const p = systems[where.staff]?.notes[where.start + o.j];
     if (!p) return;
     p.flash = 1;
-    const w = lineOf(staff, p.s);
+    const w = lineOf(where.staff, p.s);
     if (w) pluck(w, p.x, maxAmp() * 0.22);
   }
 
-  /* What a click or tap may land on to play a staff: something in the hero that is not a control,
-     not inside one, and not text (the headline, the program line), and not the end of a selection. */
+  /* What a click or tap may land on to play: something in the hero or the figures that is not a
+     control, not inside one, and not text (the headline, the program line, a figure), and not the end
+     of a selection. A clef also plays through text and through the portrait, where it shows. */
   const CONTROLS = "a, button, input, select, textarea, label, summary, [role=button], [contenteditable], .bach-bubble";
+  const UNDER_CLEF = ".hero-portrait";
   function overText(el: Element, cx: number, cy: number): boolean {
     for (const n of Array.from(el.childNodes)) {
       if (n.nodeType !== Node.TEXT_NODE || !n.textContent?.trim()) continue;
@@ -733,22 +862,35 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     }
     return false;
   }
-  function playable(target: EventTarget | null, cx: number, cy: number): boolean {
+  function playable(target: EventTarget | null, cx: number, cy: number, clef = false): boolean {
     if (!(target instanceof Element) || !host.contains(target)) return false;
-    if (target.closest(CONTROLS) || overText(target, cx, cy)) return false;
+    const control = target.closest(CONTROLS);
+    if (control && !(clef && control.matches(UNDER_CLEF))) return false;
+    if (!clef && overText(target, cx, cy)) return false;
     const sel = window.getSelection();
     return !sel || sel.isCollapsed || !sel.toString().trim();
   }
-  /** Plays the staff under a click or tap at viewport (cx, cy), if any and if the target allows it. */
+  /** The clef a click at viewport (cx, cy) on target would play, or -1. */
+  function clefUnder(target: EventTarget | null, cx: number, cy: number): number {
+    if (!onLine || !notesOn?.() || !onscreen) return -1;
+    const { x, y, inside } = toLocal(cx, cy);
+    const st = inside ? clefHit(x, y) : -1;
+    return st >= 0 && playable(target, cx, cy, true) ? st : -1;
+  }
+  /** Plays the clef or else the staff under a click or tap at viewport (cx, cy), if the target allows it. */
   function playAt(target: EventTarget | null, cx: number, cy: number) {
-    if (!onLine || !notesOn?.() || !onscreen || !playable(target, cx, cy)) return;
+    if (!onLine || !notesOn?.() || !onscreen) return;
+    const c = clefUnder(target, cx, cy);
+    if (c >= 0) return playClef(c);
+    if (!playable(target, cx, cy)) return;
     const { x, y, inside } = toLocal(cx, cy);
     const st = inside ? bandAt(x, y) : -1;
     if (st >= 0) playStaff(st);
   }
+  const clefAt = (cx: number, cy: number) => clefUnder(document.elementFromPoint(cx, cy), cx, cy) >= 0;
 
-  // For QA (qa/sound.mjs): the noteheads' centres, and each staff's click band and pitches, in
-  // viewport coordinates; and the staff playing, or -1.
+  // For QA (qa/sound.mjs): the noteheads' centres, each staff's click band and pitches, each clef's
+  // hit box and the pitches it plays, in viewport coordinates; and what is playing.
   Object.defineProperty(canvas, "notePositions", {
     configurable: true,
     value: () => {
@@ -764,13 +906,40 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         staff: sys.staff,
         t: r.top + (waves[sys.staff * 5]?.y ?? 0) - BAND_PAD,
         b: r.top + (waves[sys.staff * 5 + 4]?.y ?? 0) + BAND_PAD,
+        bars: [sys.bar0, sys.bar0 + sys.starts.length],
         hz: sys.notes.map((p) => p.hz),
       }));
     },
   });
+  Object.defineProperty(canvas, "clefBoxes", {
+    configurable: true,
+    value: () => {
+      const r = canvas.getBoundingClientRect();
+      return systems.map((sys) => {
+        const c = clefBox(sys);
+        return {
+          staff: sys.staff,
+          l: r.left + c.l,
+          t: r.top + c.t,
+          r: r.left + c.r,
+          b: r.top + c.b,
+          bar0: sys.bar0,
+          hz: parsed.slice(sys.bar0).flatMap((bar) => bar.map((n) => n.hz)),
+        };
+      });
+    },
+  });
   Object.defineProperty(canvas, "playingStaff", {
     configurable: true,
-    value: () => (playing && !finished(playing) ? playing.staff : -1),
+    value: () => (playing && !playing.clef && !finished(playing) ? playing.staff : -1),
+  });
+  Object.defineProperty(canvas, "playingClef", {
+    configurable: true,
+    value: () => (playing && playing.clef && !finished(playing) ? playing.staff : -1),
+  });
+  Object.defineProperty(canvas, "clefTint", {
+    configurable: true,
+    value: (st: number) => clefTint(st),
   });
 
   // Crossing test between two points in canvas space. Plucks every string the segment crosses,
@@ -797,8 +966,9 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     }
   }
 
-  /* Mouse and pen: hover plays notes and strums, a click on a staff plays its line. The cursor
-     becomes a pointer over a band that would play, while sound is on. */
+  /* Mouse and pen: hover plays notes and strums, a click on a clef or a staff plays. With a mouse
+     and sound on, the cursor becomes a pointer over a clef or band that would play, and a clef under
+     it tints. */
   let mouse: { x: number; y: number; t: number } | null = null;
   let press: { x: number; y: number } | null = null;
   let pointing = false;
@@ -806,6 +976,11 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     if (on === pointing) return;
     pointing = on;
     host.style.cursor = on ? "pointer" : "";
+  };
+  const hover = (st: number) => {
+    if (st === hoverClef) return;
+    hoverClef = st;
+    refresh();
   };
   const onPointerMove = (e: PointerEvent) => {
     if (e.pointerType === "touch") return;
@@ -819,13 +994,17 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     if (inside || near) playNotes("m", mouse?.x ?? x, mouse?.y ?? y, x, y, mouse ? e.timeStamp - mouse.t : 0, HIT_RADIUS, e.timeStamp);
     else overBy.delete("m");
     mouse = { x, y, t: e.timeStamp };
-    point(e.pointerType === "mouse" && inside && !!onLine && !!notesOn?.() && bandAt(x, y) >= 0 && playable(e.target, e.clientX, e.clientY));
+    const mouseOn = e.pointerType === "mouse" && inside;
+    const clef = mouseOn ? clefUnder(e.target, e.clientX, e.clientY) : -1;
+    hover(clef);
+    point(clef >= 0 || (mouseOn && !!onLine && !!notesOn?.() && bandAt(x, y) >= 0 && playable(e.target, e.clientX, e.clientY)));
   };
   const onPointerOut = (e: PointerEvent) => {
     if (!e.relatedTarget) {
       mouse = null;
       overBy.delete("m");
       point(false);
+      hover(-1);
     }
   };
   const onPointerDown = (e: PointerEvent) => {
@@ -928,6 +1107,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       stopLine();
       overBy.clear();
       point(false);
+      hover(-1);
     }
   });
   io.observe(host);
@@ -939,6 +1119,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
 
   return {
     playStaff,
+    playClef,
+    clefAt,
     stop: () => {
       stopLine();
       cancelAnimationFrame(frame);

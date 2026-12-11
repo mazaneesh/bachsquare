@@ -1,25 +1,34 @@
-// The sounding staves (Hero.tsx, src/lib/strings.ts, src/lib/sound.ts). Playwright cannot hear, so an
+// The sounding staves (Hero.tsx, src/lib/strings.ts, src/lib/sound.ts): four staves, three behind the
+// hero and the fourth behind the figures band, two bars a staff at 1280 and one at 390. Playwright cannot hear, so an
 // AudioContext spy records every AudioContext created (and whether it was made synchronously inside
 // the click that turned sound on, which iOS Safari needs), every oscillator started, with its
 // frequency and scheduled onset on the AudioContext clock, and every oscillator stop.
-// Two interactions. Hover (or a touch drag) plays single notes as each notehead is crossed. A click
+// Three interactions. Hover (or a touch drag) plays single notes as each notehead is crossed. A click
 // (or a tap) on a staff's band plays that staff's notes in order as music, a sixteenth apart at
-// crotchet = 72 (208 ms), scheduled on the audio clock; the same staff again stops it, another staff
-// takes over, and turning sound off or scrolling the hero away stops it.
+// crotchet = 72 (208 ms), scheduled on the audio clock. A click on a staff's clef plays from that
+// staff's first drawn bar to the end of the excerpt (clef 1: all 8 bars, 128 notes), in one run on
+// the same clock. The same clef or staff again stops it, another clef or staff takes over, and turning
+// sound off or scrolling the score away stops it.
 // Checks, at 1280 with and without reduced motion: nothing is created or played before the toggle;
 // hovering bar 1's first four noteheads plays G2 D3 B3 A3 one at a time, in order; a note does not
 // repeat while the pointer rests on it; a click on staff 1's band schedules exactly staff 1's notes in
 // score order, onsets 208 +- 5 ms apart; a second click cancels or fades every note; a click on
 // another staff takes over; a click on the headline text or the Apply button plays nothing; turning
-// sound off and scrolling away stop a line; with sound off nothing plays. At 390: a tap on a staff
-// plays its line, a second tap stops it, and a drag across notes plays them singly. Shift and Enter on
-// the toggle plays staff 1's line; the toggle works from the keyboard, has a 44px target, passes
-// contrast in both states, and at 375x667 the program line stays above the fold. Results go to
-// qa/sound.json.
+// sound off and scrolling away stop a line; with sound off nothing plays. Clefs, at 1280: four bands of
+// two bars; hovering a clef shows the pointer and tints it; clef 1 schedules all 128 notes in score
+// order, 208 +- 5 ms apart, and its clef stays accent; a second click cancels every future note; clef 2
+// takes over from clef 1 and plays from staff 2's first drawn bar to the end (through the portrait,
+// whose bubble stays shut), clefs 3 and 4 likewise; a staff band takes over from the whole run; staff
+// 4, behind the figures, plays notes on hover and its line on a click. At 390: a tap on a staff plays
+// its line, a second tap stops it, a drag across notes plays them singly, a tap on clef 1 plays all 8
+// bars (4 drawn), and clef 4 and staff 4 play. Shift and Enter on the toggle plays the whole excerpt
+// and stops it, and the ?audiodebug=1 overlay names what plays; the toggle works from the keyboard,
+// has a 44px target, passes contrast in both states, and at 375x667 the program line stays above the
+// fold. Results go to qa/sound.json.
 // Usage: QA_ORIGIN=http://localhost:4178 node qa/sound.mjs
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureServer, gotoRoute, here, launch, newPage } from "./lib.mjs";
+import { ensureServer, gotoRoute, here, launch, newPage, root, settle, urlFor } from "./lib.mjs";
 
 const stop = await ensureServer();
 const browser = await launch();
@@ -63,7 +72,7 @@ const SPY = () => {
   };
   const stopFn = OscillatorNode.prototype.stop;
   OscillatorNode.prototype.stop = function (when = 0, ...a) {
-    window.__audio.stops.push({ id: idOf(this), when, now: this.context.currentTime });
+    window.__audio.stops.push({ id: idOf(this), when, now: this.context.currentTime, wall: performance.now() });
     return stopFn.call(this, when, ...a);
   };
   // Links in the hero go nowhere during the test, so a click on Apply stays on the page.
@@ -77,6 +86,11 @@ const hz = (name) => {
   const midi = 12 * (Number(m[3]) + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
   return Math.round(440 * 2 ** ((midi - 69) / 12) * 100) / 100;
 };
+// The excerpt, bar by bar, from the score itself (src/content/score.ts).
+const scoreBars = [...readFileSync(join(root, "src/content/score.ts"), "utf8").matchAll(/\[((?:\s*"[A-G]#?\d",?)+)\s*\]/g)].map((m) =>
+  [...m[1].matchAll(/"([A-G]#?\d)"/g)].map((x) => hz(x[1])),
+);
+const fromBar = (bar) => scoreBars.slice(bar).flat();
 const firstNames = ["G2", "D3", "B3", "A3"];
 const firstFour = firstNames.map(hz); // 98, 146.83, 246.94, 220
 const STEP_MS = (60 / 72 / 4) * 1000; // 208.3
@@ -92,6 +106,20 @@ async function ready(page) {
 const heads = (page) => page.evaluate(() => document.querySelector(".strings").notePositions());
 const bands = (page) => page.evaluate(() => document.querySelector(".strings").staffBands());
 const playingStaff = (page) => page.evaluate(() => document.querySelector(".strings").playingStaff());
+const playingClef = (page) => page.evaluate(() => document.querySelector(".strings").playingClef());
+const clefTint = (page, staff) => page.evaluate((st) => document.querySelector(".strings").clefTint(st), staff);
+const clefs = (page) => page.evaluate(() => document.querySelector(".strings").clefBoxes());
+const centre = (c) => ({ x: (c.l + c.r) / 2, y: (c.t + c.b) / 2 });
+const bubbleOpen = (page) => page.evaluate(() => document.querySelector(".bach-bubble").hasAttribute("data-open"));
+/** Scrolls so the box is in the middle of the viewport, then returns the clef boxes again. */
+async function scrollToClef(page, staff) {
+  await page.evaluate((st) => {
+    const c = document.querySelector(".strings").clefBoxes()[st];
+    window.scrollBy(0, (c.t + c.b) / 2 - innerHeight / 2);
+  }, staff);
+  await page.waitForTimeout(350);
+  return clefs(page);
+}
 const clear = (page) => page.evaluate(() => ((window.__audio.notes = []), (window.__audio.stops = [])));
 /** Waits until the audio clock is running (headless Chrome takes a moment to start the device). */
 const clockRuns = (page) => page.waitForFunction(() => (window.__audio.ctx?.currentTime ?? 0) > 0.4, null, { timeout: 5000 }).catch(() => {});
@@ -109,7 +137,7 @@ const spot = (page, staff) =>
         r.selectNodeContents(n);
         return [...r.getClientRects()].some((b) => x >= b.left - 4 && x <= b.right + 4 && y >= b.top - 4 && y <= b.bottom + 4);
       });
-    const hero = document.querySelector(".hero");
+    const hero = document.querySelector(".score");
     const y = (band.t + band.b) / 2;
     for (let x = 6; x < innerWidth - 6; x += 4) {
       const el = document.elementFromPoint(x, y);
@@ -135,14 +163,15 @@ function silenced(notes, stops, at) {
   });
 }
 
-/** Moves the mouse through the centres of bar 1's first four noteheads, from left of the first. */
-async function hoverFour(page) {
-  const [h0] = await heads(page);
+/** Moves the mouse through the centres of a staff's first four noteheads, from left of the first. */
+async function hoverFour(page, staff = 0) {
+  const of = async () => (await heads(page)).filter((h) => h.staff === staff);
+  const [h0] = await of();
   await page.mouse.move(h0.x - 24, h0.y, { steps: 4 });
   await page.waitForTimeout(300);
   await clear(page);
   for (let i = 0; i < 4; i++) {
-    const h = (await heads(page))[i];
+    const h = (await of())[i];
     await page.mouse.move(h.x, h.y, { steps: 3 });
     await page.waitForTimeout(140);
   }
@@ -164,8 +193,14 @@ for (const motion of ["no-preference", "reduce"]) {
   const s0 = await spot(page, 0);
   await stillClick(page, s0);
   await page.waitForTimeout(300);
+  await page.mouse.move(centre((await clefs(page))[0]).x, centre((await clefs(page))[0]).y, { steps: 4 });
+  await page.waitForTimeout(200);
+  const offCursor = await page.evaluate(() => document.querySelector(".score").style.cursor);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(300);
   const before = await page.evaluate(() => ({ contexts: window.__audio.contexts, notes: window.__audio.notes.length }));
-  check(`${tag} sound off: nothing is created or played by hover or a staff click`, before.contexts === 0 && before.notes === 0, before);
+  check(`${tag} sound off: nothing is created or played by hover, a staff click or a clef click, and no pointer over a clef`, before.contexts === 0 && before.notes === 0 && offCursor === "", { ...before, cursor: offCursor });
 
   await toggle.click();
   await page.waitForTimeout(300);
@@ -283,6 +318,145 @@ for (const motion of ["no-preference", "reduce"]) {
   const url = page.url();
   check(`${tag} a click on the Apply button plays nothing`, onApply === 0 && (await playingStaff(page)) === -1 && !/apply/.test(url), { notes: onApply, url });
 
+  // Clefs. Four staves of two bars each, staff 4 behind the figures.
+  const bs4 = await bands(page);
+  check(
+    `${tag} four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8`,
+    bs4.length === 4 && bs4.every((b, i) => b.bars[0] === 2 * i && b.bars[1] === 2 * i + 2 && b.hz.length === 32),
+    bs4.map((b) => b.bars),
+  );
+  let cs = await clefs(page);
+  check(`${tag} every clef's hit box is at least 44 x 44`, cs.length === 4 && cs.every((c) => c.r - c.l >= 44 && c.b - c.t >= 44), cs.map((c) => [Math.round(c.r - c.l), Math.round(c.b - c.t)]));
+  await page.mouse.move(centre(cs[0]).x, centre(cs[0]).y, { steps: 4 });
+  await page.waitForTimeout(250);
+  const hov = await page.evaluate(() => ({ cursor: document.querySelector(".score").style.cursor, tint: document.querySelector(".strings").clefTint(0) }));
+  check(`${tag} hovering clef 1 shows the pointer cursor and tints the clef toward accent`, hov.cursor === "pointer" && hov.tint > 0 && hov.tint < 1, hov);
+
+  await stillClick(page, centre(cs[0]));
+  await page.waitForTimeout(400);
+  const all = (await audio(page)).notes;
+  const allGaps = gapsMs(all);
+  check(
+    `${tag} a click on clef 1 schedules all 128 notes of the excerpt in score order`,
+    all.length === 128 && same(all.map((n) => n.hz), fromBar(0)),
+    { played: all.length, first: all.slice(0, 4).map((n) => n.hz), last: all.slice(-2).map((n) => n.hz) },
+  );
+  check(`${tag} the whole run's onsets are ${STEP_MS.toFixed(1)} +- 5 ms apart on the AudioContext clock`, steady(all), { min: Math.min(...allGaps), max: Math.max(...allGaps), spanS: Math.round((all.at(-1).when - all[0].when) * 100) / 100 });
+  if (motion === "no-preference") timing.runGapsMs = { min: Math.min(...allGaps), max: Math.max(...allGaps), notes: all.length };
+  const runState = { clef: await playingClef(page), staff: await playingStaff(page), tint: await clefTint(page, 0) };
+  check(`${tag} clef 1 is playing and stays accent`, runState.clef === 0 && runState.staff === -1 && runState.tint === 1, runState);
+
+  await page.waitForTimeout(500);
+  const pressAt = await page.evaluate(() => performance.now());
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const allAfter = await audio(page);
+  const allStopAt = Math.max(...allAfter.stops.map((s) => s.now));
+  const future = all.filter((n) => n.when > allStopAt);
+  const cancelledFuture = future.filter((n) => allAfter.stops.some((s) => s.id === n.id && s.when <= n.when)).length;
+  // From just before the press to the last note cancelled, in wall time.
+  const stopSpreadMs = Math.round(Math.max(...allAfter.stops.filter((s) => s.wall >= pressAt).map((s) => s.wall)) - pressAt);
+  check(
+    `${tag} a second click on clef 1 stops the run: no new notes, every future note cancelled at once`,
+    allAfter.notes.length === all.length && future.length > 100 && cancelledFuture === future.length && stopSpreadMs < 100 && silenced(all, allAfter.stops, allStopAt) && (await playingClef(page)) === -1 && (await clefTint(page, 0)) < 1,
+    { newNotes: allAfter.notes.length - all.length, future: future.length, cancelled: cancelledFuture, stopSpreadMs },
+  );
+  if (motion === "no-preference") timing.runStopSpreadMs = stopSpreadMs;
+
+  // Clef 2 takes over from clef 1 and plays from staff 2's first drawn bar to the end. At 1280 it
+  // shows through the portrait, which must not open its bubble.
+  await page.waitForTimeout(300);
+  await stillClick(page, centre(cs[0]));
+  await page.waitForTimeout(400);
+  const run1 = (await audio(page)).notes;
+  const underPortrait = await page.evaluate((p) => !!document.elementFromPoint(p.x, p.y)?.closest(".hero-portrait"), centre(cs[1]));
+  await stillClick(page, centre(cs[1]));
+  await page.waitForTimeout(400);
+  const run2 = await audio(page);
+  check(
+    `${tag} a click on clef 2 stops clef 1's run and plays bar ${bs4[1].bars[0] + 1} to the end (${fromBar(bs4[1].bars[0]).length} notes)`,
+    silenced(run1, run2.stops, Math.max(...run2.stops.map((s) => s.now))) &&
+      same(run2.notes.map((n) => n.hz), fromBar(bs4[1].bars[0])) &&
+      steady(run2.notes) &&
+      (await playingClef(page)) === 1 &&
+      (await clefTint(page, 0)) === 0 &&
+      (await clefTint(page, 1)) === 1,
+    { played: run2.notes.length, expected: fromBar(bs4[1].bars[0]).length, first: run2.notes.slice(0, 2).map((n) => n.hz) },
+  );
+  check(`${tag} clef 2 plays through the portrait, and the portrait's bubble stays shut`, !(await bubbleOpen(page)), { underPortrait });
+  await page.waitForTimeout(300);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const run2After = await audio(page);
+  check(
+    `${tag} a second click on clef 2 stops it`,
+    run2After.notes.length === run2.notes.length && silenced(run2.notes, run2After.stops, Math.max(...run2After.stops.map((s) => s.now))) && (await playingClef(page)) === -1,
+    { newNotes: run2After.notes.length - run2.notes.length },
+  );
+
+  // Clefs 3 and 4 (staff 4 is behind the figures, below the fold).
+  for (const st of [2, 3]) {
+    cs = await scrollToClef(page, st);
+    await stillClick(page, centre(cs[st]));
+    await page.waitForTimeout(400);
+    const run = (await audio(page)).notes;
+    const want = fromBar(bs4[st].bars[0]);
+    check(
+      `${tag} a click on clef ${st + 1} plays bar ${bs4[st].bars[0] + 1} to the end (${want.length} notes)`,
+      same(run.map((n) => n.hz), want) && steady(run) && (await playingClef(page)) === st,
+      { played: run.length, expected: want.length, at: centre(cs[st]) },
+    );
+    await page.waitForTimeout(200);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+    const after = await audio(page);
+    check(`${tag} a second click on clef ${st + 1} stops it`, after.notes.length === run.length && silenced(run, after.stops, Math.max(...after.stops.map((s) => s.now))) && (await playingClef(page)) === -1);
+  }
+
+  // Staff 4 behind the figures: hover plays its notes, a click on its band plays its line.
+  const names4 = scoreBars[6].slice(0, 4);
+  await hoverFour(page, 3);
+  const hovered4 = (await audio(page)).notes;
+  check(`${tag} hovering staff 4's first four noteheads (behind the figures) plays them one at a time`, same(hovered4.map((n) => n.hz), names4), hovered4.map((n) => n.hz));
+  const s3 = await spot(page, 3);
+  await stillClick(page, s3);
+  await page.waitForTimeout(400);
+  const line4 = (await audio(page)).notes;
+  check(
+    `${tag} a click on staff 4's band plays its ${bs4[3].hz.length} notes`,
+    same(line4.map((n) => n.hz), bs4[3].hz.map(r2)) && steady(line4) && (await playingStaff(page)) === 3,
+    { played: line4.length, at: s3 },
+  );
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+
+  // A staff band takes over from the whole run.
+  cs = await clefs(page);
+  await stillClick(page, centre(cs[0]));
+  await page.waitForTimeout(400);
+  const whole = (await audio(page)).notes;
+  await stillClick(page, s1);
+  await page.waitForTimeout(400);
+  const band = await audio(page);
+  check(
+    `${tag} a click on staff 2's band while the whole run plays takes over`,
+    whole.length === 128 &&
+      silenced(whole, band.stops, Math.max(...band.stops.map((s) => s.now))) &&
+      same(band.notes.map((n) => n.hz), b1.hz.map(r2)) &&
+      (await playingStaff(page)) === 1 &&
+      (await playingClef(page)) === -1,
+    { run: whole.length, band: band.notes.length, expected: b1.hz.length },
+  );
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+
   // Turning sound off stops a line.
   await stillClick(page, s0);
   await page.waitForTimeout(400);
@@ -296,12 +470,16 @@ for (const motion of ["no-preference", "reduce"]) {
     { notes: playingBeforeOff.length },
   );
 
-  // Sound off: hover and a staff click play nothing.
+  // Sound off: hover, a staff click and a clef click play nothing.
   await hoverFour(page);
+  let offNotes = (await audio(page)).notes.length;
   await stillClick(page, s0);
   await page.waitForTimeout(300);
-  const offNotes = (await audio(page)).notes.length;
-  check(`${tag} sound off: hover and a staff click play nothing`, offNotes === 0, offNotes);
+  offNotes += (await audio(page)).notes.length;
+  await stillClick(page, centre((await clefs(page))[0]));
+  await page.waitForTimeout(300);
+  offNotes += (await audio(page)).notes.length;
+  check(`${tag} sound off: hover, a staff click and a clef click play nothing`, offNotes === 0 && (await playingClef(page)) === -1, offNotes);
 
   // Scrolling the hero away stops a line.
   await toggle.click();
@@ -380,15 +558,67 @@ for (const motion of ["no-preference", "reduce"]) {
     same(dragged.map((n) => n.hz), firstFour) && gapsMs(dragged).every((g) => g >= 40) && (await playingStaff(page)) === -1,
     { hz: dragged.map((n) => n.hz), gaps: gapsMs(dragged) },
   );
+
+  // Clefs at 390: four staves of one bar, so bars 1 to 4 are drawn and 5 to 8 sound unseen.
+  const bs390 = await bands(page);
+  check("390: four staves, one bar each: bars 1 to 4", bs390.length === 4 && bs390.every((b, i) => b.bars[0] === i && b.bars[1] === i + 1), bs390.map((b) => b.bars));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  let c390 = await clefs(page);
+  const clef1 = centre(c390[0]);
+  const underPortrait390 = await page.evaluate((p) => !!document.elementFromPoint(p.x, p.y)?.closest(".hero-portrait"), clef1);
+  await clear(page);
+  await page.touchscreen.tap(clef1.x, clef1.y);
+  await page.waitForTimeout(400);
+  const all390 = (await audio(page)).notes;
+  check(
+    "390 touch: a tap on clef 1 plays all 8 bars (128 notes) in score order, a sixteenth apart",
+    all390.length === 128 && same(all390.map((n) => n.hz), fromBar(0)) && steady(all390) && (await playingClef(page)) === 0,
+    { played: all390.length, gaps: all390.length > 1 ? [Math.min(...gapsMs(all390)), Math.max(...gapsMs(all390))] : null, at: clef1 },
+  );
+  check("390 touch: the tap on clef 1 does not open the portrait's bubble", !(await bubbleOpen(page)), { underPortrait: underPortrait390 });
+  await page.waitForTimeout(400);
+  await page.touchscreen.tap(clef1.x, clef1.y);
+  await page.waitForTimeout(300);
+  const all390After = await audio(page);
+  check(
+    "390 touch: a second tap on clef 1 stops it",
+    all390After.notes.length === all390.length && silenced(all390, all390After.stops, Math.max(...all390After.stops.map((s) => s.now))) && (await playingClef(page)) === -1,
+    { newNotes: all390After.notes.length - all390.length },
+  );
+
+  c390 = await scrollToClef(page, 3);
+  await clear(page);
+  await page.touchscreen.tap(centre(c390[3]).x, centre(c390[3]).y);
+  await page.waitForTimeout(400);
+  const run4 = (await audio(page)).notes;
+  check("390 touch: a tap on clef 4, behind the figures, plays bar 4 to the end (80 notes)", same(run4.map((n) => n.hz), fromBar(3)) && steady(run4) && (await playingClef(page)) === 3, { played: run4.length });
+  await page.touchscreen.tap(centre(c390[3]).x, centre(c390[3]).y);
+  await page.waitForTimeout(300);
+  const s4 = await spot(page, 3);
+  await page.waitForTimeout(200);
+  await clear(page);
+  await page.touchscreen.tap(s4.x, s4.y);
+  await page.waitForTimeout(400);
+  const line4t = (await audio(page)).notes;
+  check(
+    "390 touch: a tap on staff 4's band takes over from nothing and plays bar 4",
+    same(line4t.map((n) => n.hz), bs390[3].hz.map(r2)) && (await playingStaff(page)) === 3 && (await playingClef(page)) === -1,
+    { played: line4t.length, at: s4 },
+  );
+  await page.touchscreen.tap(s4.x, s4.y);
+  await page.waitForTimeout(300);
   await page.context().close();
 }
 
-// Keyboard, target size.
+// Keyboard, the ?audiodebug=1 overlay, target size.
 {
   const page = await newPage(browser, 1280, { height: 800 });
   await page.addInitScript(SPY);
-  await gotoRoute(page, "/");
+  await page.goto(`${urlFor("/")}?audiodebug=1`);
+  await settle(page);
   await ready(page);
+  const overlay = () => page.evaluate(() => [...document.querySelectorAll("pre")].map((p) => p.textContent).join("\n"));
   let found = false;
   for (let i = 0; i < 20 && !found; i++) {
     await page.keyboard.press("Tab");
@@ -401,20 +631,35 @@ for (const motion of ["no-preference", "reduce"]) {
   check("Space turns it on", pressed === "true", pressed);
   await clockRuns(page);
   await clear(page);
-  const [b0] = await bands(page);
   await page.keyboard.press("Shift+Enter");
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(400);
   const preview = (await audio(page)).notes;
   const stillOn = await page.evaluate(() => document.activeElement.getAttribute("aria-pressed"));
   check(
-    "Shift and Enter plays staff 1's line, a sixteenth apart, without toggling",
-    same(preview.map((n) => n.hz), b0.hz.map(r2)) && steady(preview) && stillOn === "true" && (await playingStaff(page)) === 0,
-    { notes: preview.length, expected: b0.hz.length, pressed: stillOn },
+    "Shift and Enter plays the whole excerpt (128 notes, as clef 1 does), a sixteenth apart, without toggling",
+    preview.length === 128 && same(preview.map((n) => n.hz), fromBar(0)) && steady(preview) && stillOn === "true" && (await playingClef(page)) === 0,
+    { notes: preview.length, pressed: stillOn },
   );
+  const dbgAll = await overlay();
+  check("the ?audiodebug=1 overlay says playing all", /playing all/.test(dbgAll), dbgAll.split("\n").pop());
   await page.keyboard.press("Shift+Enter");
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(400);
   const halted = await audio(page);
-  check("Shift and Enter again stops it", halted.notes.length === preview.length && silenced(preview, halted.stops, Math.max(...halted.stops.map((s) => s.now))) && (await playingStaff(page)) === -1);
+  const haltAt = Math.max(...halted.stops.map((s) => s.now));
+  check(
+    "Shift and Enter again stops it, cancelling every future note",
+    halted.notes.length === preview.length && silenced(preview, halted.stops, haltAt) && preview.filter((n) => n.when > haltAt).every((n) => halted.stops.some((s) => s.id === n.id && s.when <= n.when)) && (await playingClef(page)) === -1,
+    { newNotes: halted.notes.length - preview.length },
+  );
+  const dbgNone = await overlay();
+  const c2 = centre((await clefs(page))[1]);
+  await stillClick(page, c2);
+  await page.waitForTimeout(400);
+  const dbgFrom = await overlay();
+  check("the ?audiodebug=1 overlay says playing none, then playing from staff 2", /playing none/.test(dbgNone) && /playing from staff 2/.test(dbgFrom), { stopped: dbgNone.split("\n").pop(), clef2: dbgFrom.split("\n").pop() });
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(250);
   const box = await page.evaluate(() => {
     const r = document.querySelector(".sound-toggle").getBoundingClientRect();
     return { w: r.width, h: r.height };

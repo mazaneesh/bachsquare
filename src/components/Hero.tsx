@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { hero } from "../content/site.ts";
 import { bachQuotes } from "../content/quotes.ts";
 import { heroFormats, heroSizes, heroSrcSet, heroPath } from "../lib/hero.ts";
@@ -13,7 +13,7 @@ type IdleWindow = Window & {
 };
 
 /**
- * Starts the strings background after load, when the browser is idle, so it never competes with
+ * Starts the strings background (the score behind the hero and the figures) after load, when the browser is idle, so it never competes with
  * the portrait for the first paint. The engine is its own chunk.
  */
 function useStrings(
@@ -69,12 +69,13 @@ type SoundModule = typeof import("../lib/sound.ts");
 type Line = import("../lib/sound.ts").Line;
 type SoundControl = {
   note: (hz: number, delay: number) => void;
-  /** Plays a staff's notes as music, for the strings engine, which draws the playhead. */
-  line: (hzs: number[], staff: number) => Line | null;
+  /** Plays a staff's notes, or a run from its clef, as music, for the strings engine, which draws the playhead. */
+  line: (hzs: number[], from: { staff: number; clef: boolean }) => Line | null;
   now: () => number;
   isOn: () => boolean;
-  /** Set by useStrings once the staves are running: plays or stops a staff's line. */
-  staves: { playStaff: (staff: number) => void } | null;
+  /** Set by useStrings once the staves are running: plays or stops a run from a clef, and says
+      whether a click at a viewport point would play a clef. */
+  staves: { playClef: (staff: number) => void; clefAt: (cx: number, cy: number) => boolean } | null;
 };
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 type SessionNavigator = Navigator & { audioSession?: { type: string } };
@@ -87,7 +88,7 @@ const loadSound = () => (soundModule ??= import("../lib/sound.ts"));
 type Primed = { ctx: AudioContext; media: HTMLAudioElement | null };
 let primed: Primed | null = null;
 /** The last note and the line sent to the synth, for the ?audiodebug=1 overlay. */
-const played: { hz: number; staff: number; line: Line | null } = { hz: 0, staff: -1, line: null };
+const played: { hz: number; staff: number; clef: boolean; line: Line | null } = { hz: 0, staff: -1, clef: false, line: null };
 
 /** A looping silent WAV, 50 ms of 8 kHz 8 bit mono, as a data URL. */
 function silentWav(): string {
@@ -189,11 +190,12 @@ function useSound() {
       engine.current.note(hz, delay);
       played.hz = hz;
     },
-    line: (hzs, staff) => {
+    line: (hzs, from) => {
       if (!onRef.current || !engine.current) return null;
       engine.current.stopLines();
       const line = engine.current.line(hzs);
-      played.staff = staff;
+      played.staff = from.staff;
+      played.clef = from.clef;
       played.line = line;
       return line;
     },
@@ -258,18 +260,24 @@ function useSound() {
       });
   };
 
-  // Shift and Enter on the toggle, with sound on, plays staff 1's line (or stops it) for keyboard
-  // users, as a click on the staff does.
+  // Shift and Enter on the toggle, with sound on, plays the whole excerpt (or stops it) for keyboard
+  // users, as a click on the first clef does.
   const preview = () => {
     if (!onRef.current || !engine.current) return;
     primeAudio();
-    control.staves?.playStaff(0);
+    control.staves?.playClef(0);
   };
 
   return { on, control, toggle, preload, preview };
 }
 
-/** With ?audiodebug=1 only: the context state, sample rate, audio session, last note and the staff playing, for testing on iOS. */
+/** With ?audiodebug=1 only: the context state, sample rate, audio session, last note and what is playing, for testing on iOS. */
+function playingText(): string {
+  if (!played.line || played.line.done()) return "playing none";
+  if (!played.clef) return `playing staff ${played.staff + 1}`;
+  return played.staff === 0 ? "playing all" : `playing from staff ${played.staff + 1}`;
+}
+
 function AudioDebug() {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
@@ -284,7 +292,7 @@ function AudioDebug() {
           `audioSession ${(navigator as SessionNavigator).audioSession?.type ?? "unsupported"}`,
           `silent media ${media ? (media.paused ? "paused" : "playing") : "none"}`,
           `last note ${played.hz ? played.hz.toFixed(2) : "none"}`,
-          played.line && !played.line.done() ? `playing staff ${played.staff + 1}` : "playing none",
+          playingText(),
         ].join("\n"),
       );
     };
@@ -491,8 +499,13 @@ function placeBubble(fig: HTMLElement, btn: HTMLElement, bub: HTMLElement) {
   s.setProperty("--tail-x", `${Math.round(Math.min(Math.max(faceX - x - 9, 20), width - 38))}px`);
 }
 
-export default function Hero() {
-  const ref = useRef<HTMLElement>(null);
+/**
+ * The hero and, after it, the section passed as children (the figures band, Home.tsx). Both sit in
+ * one score area: the strings canvas runs behind the two, staves 1 to 3 behind the hero and staff 4
+ * behind the figures, while each stays its own section.
+ */
+export default function Hero({ children }: { children?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sound = useSound();
   useStrings(ref, canvasRef, sound.control);
@@ -507,98 +520,105 @@ export default function Hero() {
   const after = at >= 0 ? hero.headline.slice(at + hero.circled.length) : "";
 
   return (
-    <section id="top" ref={ref} tabIndex={-1} className="hero">
+    <div ref={ref} className="score">
       <canvas ref={canvasRef} className="strings" aria-hidden="true" />
-      <div className="page-container hero-grid">
-        <div ref={bubble.figureRef} className="hero-figure">
-          {/* The button's name replaces the image alt, so the portrait is described separately. */}
-          <span id={portraitId} hidden>
-            {hero.markAlt}
-          </span>
-          <button
-            ref={bubble.buttonRef}
-            type="button"
-            className="hero-portrait"
-            aria-label={hero.portraitButton}
-            aria-describedby={portraitId}
-            aria-expanded={bubble.open}
-            aria-controls={bubbleId}
-            onClick={bubble.next}
-          >
-            <picture>
-              {heroFormats
-                .filter((f) => f !== jpg)
-                .map((f) => (
-                  <source key={f} type={mime[f]} srcSet={heroSrcSet(base, f)} sizes={heroSizes} />
-                ))}
-              <img
-                className="hero-mark"
-                src={`${base}${heroPath(720, jpg)}`}
-                srcSet={heroSrcSet(base, jpg)}
-                sizes={heroSizes}
-                width={960}
-                height={1200}
-                alt={hero.markAlt}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </picture>
-          </button>
-          <div
-            ref={bubble.bubbleRef}
-            id={bubbleId}
-            role="status"
-            aria-live="polite"
-            className="bach-bubble"
-            data-open={bubble.open ? "" : undefined}
-          >
-            {quote && (
-              // Only the remark, in curly marks with the opening one hung in the margin. The speaker is
-              // the portrait itself, so his name is for screen readers only.
-              <p key={bubble.index} className="bach-quote">
-                <span className="quote-open">{"\u201C"}</span>
-                {quote.text}
-                {"\u201D"}
-                <span className="sr-only"> {quote.author}</span>
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="hero-copy">
-          {/* The ringed word is an inline-block, which splits the accessible name ("hear ."), so
-              assistive tech gets the sentence as one string and the styled copy is hidden from it. */}
-          <h1 className="hero-hook">
-            <span className="sr-only">{hero.headline}</span>
-            <span aria-hidden="true">
-              {before}
-              {at >= 0 && (
-                <span className="hook-word">
-                  {hero.circled}
-                  <Ring />
-                </span>
-              )}
-              {after}
-              <sup className="hook-mark">{hero.footnoteMarker}</sup>
+      <section id="top" tabIndex={-1} className="hero">
+        <div className="page-container hero-grid">
+          <div ref={bubble.figureRef} className="hero-figure">
+            {/* The button's name replaces the image alt, so the portrait is described separately. */}
+            <span id={portraitId} hidden>
+              {hero.markAlt}
             </span>
-          </h1>
-          <p className="rise hero-subhead" style={{ "--i": 1 } as React.CSSProperties}>
-            {hero.subhead}
-          </p>
-          <div className="rise hero-actions" style={{ "--i": 2 } as React.CSSProperties}>
-            <Button action={hero.primary} />
-            <Button action={hero.secondary} variant="secondary" />
+            <button
+              ref={bubble.buttonRef}
+              type="button"
+              className="hero-portrait"
+              aria-label={hero.portraitButton}
+              aria-describedby={portraitId}
+              aria-expanded={bubble.open}
+              aria-controls={bubbleId}
+              onClick={(e) => {
+                // A press on a clef that shows through the portrait plays the score instead (strings.ts).
+                if (e.detail > 0 && sound.control.staves?.clefAt(e.clientX, e.clientY)) return;
+                bubble.next();
+              }}
+            >
+              <picture>
+                {heroFormats
+                  .filter((f) => f !== jpg)
+                  .map((f) => (
+                    <source key={f} type={mime[f]} srcSet={heroSrcSet(base, f)} sizes={heroSizes} />
+                  ))}
+                <img
+                  className="hero-mark"
+                  src={`${base}${heroPath(720, jpg)}`}
+                  srcSet={heroSrcSet(base, jpg)}
+                  sizes={heroSizes}
+                  width={960}
+                  height={1200}
+                  alt={hero.markAlt}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </picture>
+            </button>
+            <div
+              ref={bubble.bubbleRef}
+              id={bubbleId}
+              role="status"
+              aria-live="polite"
+              className="bach-bubble"
+              data-open={bubble.open ? "" : undefined}
+            >
+              {quote && (
+                // Only the remark, in curly marks with the opening one hung in the margin. The speaker is
+                // the portrait itself, so his name is for screen readers only.
+                <p key={bubble.index} className="bach-quote">
+                  <span className="quote-open">{"\u201C"}</span>
+                  {quote.text}
+                  {"\u201D"}
+                  <span className="sr-only"> {quote.author}</span>
+                </p>
+              )}
+            </div>
           </div>
-          <p className="rise hero-note" style={{ "--i": 3 } as React.CSSProperties}>
-            <ProgramLine text={hero.note} />
-          </p>
-          {/* The staff credit (hero.staffCredit) is in the footer's credits line, not under the hero. */}
-          <div className="rise hero-footnote text-small" style={{ "--i": 4 } as React.CSSProperties}>
-            <p>{hero.footnote}</p>
+          <div className="hero-copy">
+            {/* The ringed word is an inline-block, which splits the accessible name ("hear ."), so
+                assistive tech gets the sentence as one string and the styled copy is hidden from it. */}
+            <h1 className="hero-hook">
+              <span className="sr-only">{hero.headline}</span>
+              <span aria-hidden="true">
+                {before}
+                {at >= 0 && (
+                  <span className="hook-word">
+                    {hero.circled}
+                    <Ring />
+                  </span>
+                )}
+                {after}
+                <sup className="hook-mark">{hero.footnoteMarker}</sup>
+              </span>
+            </h1>
+            <p className="rise hero-subhead" style={{ "--i": 1 } as React.CSSProperties}>
+              {hero.subhead}
+            </p>
+            <div className="rise hero-actions" style={{ "--i": 2 } as React.CSSProperties}>
+              <Button action={hero.primary} />
+              <Button action={hero.secondary} variant="secondary" />
+            </div>
+            <p className="rise hero-note" style={{ "--i": 3 } as React.CSSProperties}>
+              <ProgramLine text={hero.note} />
+            </p>
+            {/* The staff credit (hero.staffCredit) is in the footer's credits line, not under the hero. */}
+            <div className="rise hero-footnote text-small" style={{ "--i": 4 } as React.CSSProperties}>
+              <p>{hero.footnote}</p>
+            </div>
           </div>
+          <SoundToggle sound={sound} />
+          <AudioDebug />
         </div>
-        <SoundToggle sound={sound} />
-        <AudioDebug />
-      </div>
-    </section>
+      </section>
+      {children}
+    </div>
   );
 }

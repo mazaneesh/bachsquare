@@ -1,13 +1,13 @@
-JavaScript on first load of / (gzip): 107.8 KB, gate 150 KB, PASS
-  /bachsquare/assets/index-CnY7ReOT.js  100.8 KB gzip, 315.7 KB raw
-  /bachsquare/assets/strings-DcVMWJ2n.js  7.0 KB gzip, 16.3 KB raw
+JavaScript on first load of / (gzip): 108.9 KB, gate 150 KB, PASS
+  /bachsquare/assets/index-B134KqgV.js  100.9 KB gzip, 316.0 KB raw
+  /bachsquare/assets/strings-emYybDqi.js  8.0 KB gzip, 19.0 KB raw
 
 Fonts requested on first load (5):
   /bachsquare/assets/source-serif-4-latin-normal-Bj5anruo.woff2  45.6 KB
   /bachsquare/assets/inter-latin-normal-G8iNpnwO.woff2  16.2 KB
   /bachsquare/assets/source-serif-4-latin-italic-uQ320l4I.woff2  11.5 KB
-  /bachsquare/assets/inter-greek-normal-Qd5V4sdU.woff2  2.5 KB
   /bachsquare/assets/source-serif-4-greek-normal-DrAJ5kFv.woff2  6.0 KB
+  /bachsquare/assets/inter-greek-normal-Qd5V4sdU.woff2  2.5 KB
 
 Preloaded:
   font /bachsquare/assets/source-serif-4-latin-normal-Bj5anruo.woff2
@@ -17,4 +17,4 @@ Preloaded:
   font /bachsquare/assets/source-serif-4-greek-normal-DrAJ5kFv.woff2
   image /bachsquare/bach/bach-hero-480.avif 480w, /bachsqu
 
-Other transfer: /bachsquare/ 47.5 KB, /bachsquare/assets/index-CqoOl1mZ.css 60.1 KB, /bachsquare/bach/bach-hero-480.avif 31.0 KB, /bachsquare/bach/mark-reversed.svg 2.2 KB, /bachsquare/bach/mark.svg 1.6 KB
+Other transfer: /bachsquare/ 47.5 KB, /bachsquare/assets/index-DCbdqlGw.css 60.8 KB, /bachsquare/bach/bach-hero-480.avif 31.0 KB, /bachsquare/bach/mark.svg 1.6 KB, /bachsquare/bach/mark-reversed.svg 2.2 KB

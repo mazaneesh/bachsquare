@@ -1,26 +1,33 @@
 {
-  "passed": 44,
-  "total": 44,
+  "passed": 86,
+  "total": 86,
   "timing": {
     "hoverGapsMs": [
-      212.6,
-      180.9,
-      186.8
+      207.6,
+      187.5,
+      180.5
     ],
     "lineGapsMs": {
       "min": 208.3,
       "max": 208.3,
       "notes": 32,
       "leadMs": 60
-    }
+    },
+    "runGapsMs": {
+      "min": 208.3,
+      "max": 208.3,
+      "notes": 128
+    },
+    "runStopSpreadMs": 2
   },
   "checks": [
     {
-      "name": "[no-preference] sound off: nothing is created or played by hover or a staff click",
+      "name": "[no-preference] sound off: nothing is created or played by hover, a staff click or a clef click, and no pointer over a clef",
       "ok": true,
       "detail": {
         "contexts": 0,
-        "notes": 0
+        "notes": 0,
+        "cursor": ""
       }
     },
     {
@@ -58,15 +65,15 @@
           220
         ],
         "onsetGapsMs": [
-          212.6,
-          180.9,
-          186.8
+          207.6,
+          187.5,
+          180.5
         ],
         "clock": [
-          816,
-          1013,
+          811,
+          1008,
           1195,
-          1381
+          1376
         ]
       }
     },
@@ -147,6 +154,192 @@
       }
     },
     {
+      "name": "[no-preference] four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8",
+      "ok": true,
+      "detail": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    {
+      "name": "[no-preference] every clef's hit box is at least 44 x 44",
+      "ok": true,
+      "detail": [
+        [
+          44,
+          55
+        ],
+        [
+          44,
+          55
+        ],
+        [
+          44,
+          55
+        ],
+        [
+          44,
+          55
+        ]
+      ]
+    },
+    {
+      "name": "[no-preference] hovering clef 1 shows the pointer cursor and tints the clef toward accent",
+      "ok": true,
+      "detail": {
+        "cursor": "pointer",
+        "tint": 0.55
+      }
+    },
+    {
+      "name": "[no-preference] a click on clef 1 schedules all 128 notes of the excerpt in score order",
+      "ok": true,
+      "detail": {
+        "played": 128,
+        "first": [
+          98,
+          146.83,
+          246.94,
+          220
+        ],
+        "last": [
+          196,
+          123.47
+        ]
+      }
+    },
+    {
+      "name": "[no-preference] the whole run's onsets are 208.3 +- 5 ms apart on the AudioContext clock",
+      "ok": true,
+      "detail": {
+        "min": 208.3,
+        "max": 208.3,
+        "spanS": 26.46
+      }
+    },
+    {
+      "name": "[no-preference] clef 1 is playing and stays accent",
+      "ok": true,
+      "detail": {
+        "clef": 0,
+        "staff": -1,
+        "tint": 1
+      }
+    },
+    {
+      "name": "[no-preference] a second click on clef 1 stops the run: no new notes, every future note cancelled at once",
+      "ok": true,
+      "detail": {
+        "newNotes": 0,
+        "future": 123,
+        "cancelled": 123,
+        "stopSpreadMs": 2
+      }
+    },
+    {
+      "name": "[no-preference] a click on clef 2 stops clef 1's run and plays bar 3 to the end (96 notes)",
+      "ok": true,
+      "detail": {
+        "played": 96,
+        "expected": 96,
+        "first": [
+          98,
+          185
+        ]
+      }
+    },
+    {
+      "name": "[no-preference] clef 2 plays through the portrait, and the portrait's bubble stays shut",
+      "ok": true,
+      "detail": {
+        "underPortrait": true
+      }
+    },
+    {
+      "name": "[no-preference] a second click on clef 2 stops it",
+      "ok": true,
+      "detail": {
+        "newNotes": 0
+      }
+    },
+    {
+      "name": "[no-preference] a click on clef 3 plays bar 5 to the end (64 notes)",
+      "ok": true,
+      "detail": {
+        "played": 64,
+        "expected": 64,
+        "at": {
+          "x": 110.47,
+          "y": 400.1205071058049
+        }
+      }
+    },
+    {
+      "name": "[no-preference] a second click on clef 3 stops it",
+      "ok": true
+    },
+    {
+      "name": "[no-preference] a click on clef 4 plays bar 7 to the end (32 notes)",
+      "ok": true,
+      "detail": {
+        "played": 32,
+        "expected": 32,
+        "at": {
+          "x": 110.47,
+          "y": 400.12
+        }
+      }
+    },
+    {
+      "name": "[no-preference] a second click on clef 4 stops it",
+      "ok": true
+    },
+    {
+      "name": "[no-preference] hovering staff 4's first four noteheads (behind the figures) plays them one at a time",
+      "ok": true,
+      "detail": [
+        185,
+        220,
+        293.66,
+        277.18
+      ]
+    },
+    {
+      "name": "[no-preference] a click on staff 4's band plays its 32 notes",
+      "ok": true,
+      "detail": {
+        "played": 32,
+        "at": {
+          "x": 6,
+          "y": 402.5,
+          "on": "figures-band"
+        }
+      }
+    },
+    {
+      "name": "[no-preference] a click on staff 2's band while the whole run plays takes over",
+      "ok": true,
+      "detail": {
+        "run": 128,
+        "band": 32,
+        "expected": 32
+      }
+    },
+    {
       "name": "[no-preference] turning sound off stops the line",
       "ok": true,
       "detail": {
@@ -154,7 +347,7 @@
       }
     },
     {
-      "name": "[no-preference] sound off: hover and a staff click play nothing",
+      "name": "[no-preference] sound off: hover, a staff click and a clef click play nothing",
       "ok": true,
       "detail": 0
     },
@@ -166,11 +359,12 @@
       }
     },
     {
-      "name": "[reduce] sound off: nothing is created or played by hover or a staff click",
+      "name": "[reduce] sound off: nothing is created or played by hover, a staff click or a clef click, and no pointer over a clef",
       "ok": true,
       "detail": {
         "contexts": 0,
-        "notes": 0
+        "notes": 0,
+        "cursor": ""
       }
     },
     {
@@ -208,15 +402,15 @@
           220
         ],
         "onsetGapsMs": [
-          211,
-          186,
-          177.6
+          214,
+          180.6,
+          180.6
         ],
         "clock": [
-          805,
-          1008,
-          1189,
-          1371
+          816,
+          1019,
+          1200,
+          1381
         ]
       }
     },
@@ -297,6 +491,192 @@
       }
     },
     {
+      "name": "[reduce] four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8",
+      "ok": true,
+      "detail": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    {
+      "name": "[reduce] every clef's hit box is at least 44 x 44",
+      "ok": true,
+      "detail": [
+        [
+          44,
+          55
+        ],
+        [
+          44,
+          55
+        ],
+        [
+          44,
+          55
+        ],
+        [
+          44,
+          55
+        ]
+      ]
+    },
+    {
+      "name": "[reduce] hovering clef 1 shows the pointer cursor and tints the clef toward accent",
+      "ok": true,
+      "detail": {
+        "cursor": "pointer",
+        "tint": 0.55
+      }
+    },
+    {
+      "name": "[reduce] a click on clef 1 schedules all 128 notes of the excerpt in score order",
+      "ok": true,
+      "detail": {
+        "played": 128,
+        "first": [
+          98,
+          146.83,
+          246.94,
+          220
+        ],
+        "last": [
+          196,
+          123.47
+        ]
+      }
+    },
+    {
+      "name": "[reduce] the whole run's onsets are 208.3 +- 5 ms apart on the AudioContext clock",
+      "ok": true,
+      "detail": {
+        "min": 208.3,
+        "max": 208.3,
+        "spanS": 26.46
+      }
+    },
+    {
+      "name": "[reduce] clef 1 is playing and stays accent",
+      "ok": true,
+      "detail": {
+        "clef": 0,
+        "staff": -1,
+        "tint": 1
+      }
+    },
+    {
+      "name": "[reduce] a second click on clef 1 stops the run: no new notes, every future note cancelled at once",
+      "ok": true,
+      "detail": {
+        "newNotes": 0,
+        "future": 123,
+        "cancelled": 123,
+        "stopSpreadMs": 5
+      }
+    },
+    {
+      "name": "[reduce] a click on clef 2 stops clef 1's run and plays bar 3 to the end (96 notes)",
+      "ok": true,
+      "detail": {
+        "played": 96,
+        "expected": 96,
+        "first": [
+          98,
+          185
+        ]
+      }
+    },
+    {
+      "name": "[reduce] clef 2 plays through the portrait, and the portrait's bubble stays shut",
+      "ok": true,
+      "detail": {
+        "underPortrait": true
+      }
+    },
+    {
+      "name": "[reduce] a second click on clef 2 stops it",
+      "ok": true,
+      "detail": {
+        "newNotes": 0
+      }
+    },
+    {
+      "name": "[reduce] a click on clef 3 plays bar 5 to the end (64 notes)",
+      "ok": true,
+      "detail": {
+        "played": 64,
+        "expected": 64,
+        "at": {
+          "x": 110.47,
+          "y": 400.12
+        }
+      }
+    },
+    {
+      "name": "[reduce] a second click on clef 3 stops it",
+      "ok": true
+    },
+    {
+      "name": "[reduce] a click on clef 4 plays bar 7 to the end (32 notes)",
+      "ok": true,
+      "detail": {
+        "played": 32,
+        "expected": 32,
+        "at": {
+          "x": 110.47,
+          "y": 400.12
+        }
+      }
+    },
+    {
+      "name": "[reduce] a second click on clef 4 stops it",
+      "ok": true
+    },
+    {
+      "name": "[reduce] hovering staff 4's first four noteheads (behind the figures) plays them one at a time",
+      "ok": true,
+      "detail": [
+        185,
+        220,
+        293.66,
+        277.18
+      ]
+    },
+    {
+      "name": "[reduce] a click on staff 4's band plays its 32 notes",
+      "ok": true,
+      "detail": {
+        "played": 32,
+        "at": {
+          "x": 6,
+          "y": 402.5,
+          "on": "figures-band"
+        }
+      }
+    },
+    {
+      "name": "[reduce] a click on staff 2's band while the whole run plays takes over",
+      "ok": true,
+      "detail": {
+        "run": 128,
+        "band": 32,
+        "expected": 32
+      }
+    },
+    {
       "name": "[reduce] turning sound off stops the line",
       "ok": true,
       "detail": {
@@ -304,7 +684,7 @@
       }
     },
     {
-      "name": "[reduce] sound off: hover and a staff click play nothing",
+      "name": "[reduce] sound off: hover, a staff click and a clef click play nothing",
       "ok": true,
       "detail": 0
     },
@@ -357,10 +737,80 @@
           220
         ],
         "gaps": [
-          100.4,
-          269.9,
-          162.7
+          149.1,
+          235.7,
+          179.5
         ]
+      }
+    },
+    {
+      "name": "390: four staves, one bar each: bars 1 to 4",
+      "ok": true,
+      "detail": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "390 touch: a tap on clef 1 plays all 8 bars (128 notes) in score order, a sixteenth apart",
+      "ok": true,
+      "detail": {
+        "played": 128,
+        "gaps": [
+          208.3,
+          208.3
+        ],
+        "at": {
+          "x": 34.445,
+          "y": 144.78276311963796
+        }
+      }
+    },
+    {
+      "name": "390 touch: the tap on clef 1 does not open the portrait's bubble",
+      "ok": true,
+      "detail": {
+        "underPortrait": true
+      }
+    },
+    {
+      "name": "390 touch: a second tap on clef 1 stops it",
+      "ok": true,
+      "detail": {
+        "newNotes": 0
+      }
+    },
+    {
+      "name": "390 touch: a tap on clef 4, behind the figures, plays bar 4 to the end (80 notes)",
+      "ok": true,
+      "detail": {
+        "played": 80
+      }
+    },
+    {
+      "name": "390 touch: a tap on staff 4's band takes over from nothing and plays bar 4",
+      "ok": true,
+      "detail": {
+        "played": 16,
+        "at": {
+          "x": 6,
+          "y": 423.5,
+          "on": "page-container"
+        }
       }
     },
     {
@@ -373,17 +823,32 @@
       "detail": "true"
     },
     {
-      "name": "Shift and Enter plays staff 1's line, a sixteenth apart, without toggling",
+      "name": "Shift and Enter plays the whole excerpt (128 notes, as clef 1 does), a sixteenth apart, without toggling",
       "ok": true,
       "detail": {
-        "notes": 32,
-        "expected": 32,
+        "notes": 128,
         "pressed": "true"
       }
     },
     {
-      "name": "Shift and Enter again stops it",
-      "ok": true
+      "name": "the ?audiodebug=1 overlay says playing all",
+      "ok": true,
+      "detail": "playing all"
+    },
+    {
+      "name": "Shift and Enter again stops it, cancelling every future note",
+      "ok": true,
+      "detail": {
+        "newNotes": 0
+      }
+    },
+    {
+      "name": "the ?audiodebug=1 overlay says playing none, then playing from staff 2",
+      "ok": true,
+      "detail": {
+        "stopped": "playing none",
+        "clef2": "playing from staff 2"
+      }
     },
     {
       "name": "44px target",

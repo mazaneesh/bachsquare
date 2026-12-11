@@ -23,6 +23,10 @@ c["note-quiet"] = mix(c.ink, c.paper, 0.075);
 c["paper-60"] = mix(c.paper, c.ink, 0.6);
 c["accent-dark"] = "#E0A196";
 c["glass-over-ink"] = mix(c.paper, c.ink, 0.88);
+// v4. Staff 4 of the score runs behind the figures band: its lines are the same 14% strings, its glyphs
+// the same 7.5% as behind the hero copy. A clef behind text, tinted while it is hovered or plays, is
+// accent at 20% at most.
+c["clef-quiet-accent"] = mix(c.accent, c.paper, 0.2);
 const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = (h) => {
   const n = parseInt(h.slice(1), 16);
@@ -56,6 +60,12 @@ const pairs = [
   ["accent-dark", "ink", "timeline rail, the 1829 year and dot"],
   ["accent", "paper", "text call to action"],
   ["ink", "glass-over-ink", "speech bubble remark, worst case over the headline"],
+  ["ink", "string-line", "figure values where they cross a line of staff 4 at rest"],
+  ["ink-soft", "string-line", "figure labels where they cross a line of staff 4 at rest"],
+  ["ink", "note-quiet", "figure values where they cross a notehead or beam of staff 4"],
+  ["ink-soft", "note-quiet", "figure labels where they cross a notehead or beam of staff 4"],
+  ["ink", "clef-quiet-accent", "hero headline over a clef tinted for hover or a run"],
+  ["ink-soft", "clef-quiet-accent", "hero footnote, figure labels over a clef tinted for hover or a run"],
   ["ink", "accent", "none, reference"],
 ].filter((p) => p[2] !== "none, reference");
 const results = pairs.map(([fg, bg, use, min = 4.5]) => {
