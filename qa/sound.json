@@ -1,6 +1,6 @@
 {
-  "passed": 20,
-  "total": 20,
+  "passed": 30,
+  "total": 30,
   "checks": [
     {
       "name": "[no-preference] nothing is created or played before the toggle",
@@ -15,44 +15,102 @@
       "ok": true,
       "detail": {
         "pressed": "true",
-        "label": "Sound on"
+        "label": "Sound on",
+        "ctorInClick": [
+          true
+        ],
+        "resumeInClick": true
       }
     },
     {
-      "name": "[no-preference] sweep through bar 1 plays G2 D3 B3 A3 B3 D3 B3 D3",
+      "name": "[no-preference] the AudioContext is made and resumed synchronously inside the click",
       "ok": true,
       "detail": {
-        "played": [
-          98,
-          146.83,
-          246.94,
-          220,
-          246.94,
-          146.83,
-          246.94,
-          146.83
+        "pressed": "true",
+        "label": "Sound on",
+        "ctorInClick": [
+          true
+        ],
+        "resumeInClick": true
+      }
+    },
+    {
+      "name": "[no-preference] first group box holds G2 D3 B3 A3",
+      "ok": true,
+      "detail": [
+        97.99885899543733,
+        146.8323839587038,
+        246.94165062806206,
+        220
+      ]
+    },
+    {
+      "name": "[no-preference] crossing the first group plays G2 D3 B3 A3 as one chord",
+      "ok": true,
+      "detail": {
+        "chords": [
+          [
+            98,
+            146.83,
+            220,
+            246.94
+          ]
         ],
         "expected": [
           98,
           146.83,
           246.94,
-          220,
-          246.94,
-          146.83,
-          246.94,
-          146.83
+          220
         ]
       }
     },
     {
-      "name": "[no-preference] G2 is 98.00 Hz",
+      "name": "[no-preference] the chord is rolled low to high, onsets 25 to 35 ms apart",
       "ok": true,
-      "detail": 98
+      "detail": [
+        30,
+        30,
+        30
+      ]
     },
     {
-      "name": "[no-preference] a note does not repeat while the pointer stays on it",
+      "name": "[no-preference] all four sound within about 120 ms of the crossing",
+      "ok": true,
+      "detail": {
+        "fromMove": 104,
+        "span": 90
+      }
+    },
+    {
+      "name": "[no-preference] a group does not repeat while the pointer stays inside it",
       "ok": true,
       "detail": 0
+    },
+    {
+      "name": "[no-preference] a sweep across bar 1 plays four chords, the last two the same as the first two",
+      "ok": true,
+      "detail": [
+        [
+          98,
+          146.83,
+          220,
+          246.94
+        ],
+        [
+          146.83,
+          246.94
+        ],
+        [
+          98,
+          146.83,
+          220,
+          246.94
+        ],
+        [
+          146.83,
+          246.94
+        ]
+      ]
     },
     {
       "name": "[no-preference] toggle off: nothing plays",
@@ -72,44 +130,102 @@
       "ok": true,
       "detail": {
         "pressed": "true",
-        "label": "Sound on"
+        "label": "Sound on",
+        "ctorInClick": [
+          true
+        ],
+        "resumeInClick": true
       }
     },
     {
-      "name": "[reduce] sweep through bar 1 plays G2 D3 B3 A3 B3 D3 B3 D3",
+      "name": "[reduce] the AudioContext is made and resumed synchronously inside the click",
       "ok": true,
       "detail": {
-        "played": [
-          98,
-          146.83,
-          246.94,
-          220,
-          246.94,
-          146.83,
-          246.94,
-          146.83
+        "pressed": "true",
+        "label": "Sound on",
+        "ctorInClick": [
+          true
+        ],
+        "resumeInClick": true
+      }
+    },
+    {
+      "name": "[reduce] first group box holds G2 D3 B3 A3",
+      "ok": true,
+      "detail": [
+        97.99885899543733,
+        146.8323839587038,
+        246.94165062806206,
+        220
+      ]
+    },
+    {
+      "name": "[reduce] crossing the first group plays G2 D3 B3 A3 as one chord",
+      "ok": true,
+      "detail": {
+        "chords": [
+          [
+            98,
+            146.83,
+            220,
+            246.94
+          ]
         ],
         "expected": [
           98,
           146.83,
           246.94,
-          220,
-          246.94,
-          146.83,
-          246.94,
-          146.83
+          220
         ]
       }
     },
     {
-      "name": "[reduce] G2 is 98.00 Hz",
+      "name": "[reduce] the chord is rolled low to high, onsets 25 to 35 ms apart",
       "ok": true,
-      "detail": 98
+      "detail": [
+        30,
+        30,
+        30
+      ]
     },
     {
-      "name": "[reduce] a note does not repeat while the pointer stays on it",
+      "name": "[reduce] all four sound within about 120 ms of the crossing",
+      "ok": true,
+      "detail": {
+        "fromMove": 91,
+        "span": 85
+      }
+    },
+    {
+      "name": "[reduce] a group does not repeat while the pointer stays inside it",
       "ok": true,
       "detail": 0
+    },
+    {
+      "name": "[reduce] a sweep across bar 1 plays four chords, the last two the same as the first two",
+      "ok": true,
+      "detail": [
+        [
+          98,
+          146.83,
+          220,
+          246.94
+        ],
+        [
+          146.83,
+          246.94
+        ],
+        [
+          98,
+          146.83,
+          220,
+          246.94
+        ],
+        [
+          146.83,
+          246.94
+        ]
+      ]
     },
     {
       "name": "[reduce] toggle off: nothing plays",
@@ -117,10 +233,34 @@
       "detail": 0
     },
     {
-      "name": "390 touch: a tap on the first notehead plays G2",
+      "name": "390 touch: the AudioContext is made synchronously inside the tap's click",
       "ok": true,
       "detail": [
-        98
+        true
+      ]
+    },
+    {
+      "name": "390 touch: a tap on the first group plays G2 D3 A3 B3",
+      "ok": true,
+      "detail": [
+        [
+          98,
+          146.83,
+          220,
+          246.94
+        ]
+      ]
+    },
+    {
+      "name": "390 touch: a second tap on the same group plays it again",
+      "ok": true,
+      "detail": [
+        [
+          98,
+          146.83,
+          220,
+          246.94
+        ]
       ]
     },
     {
@@ -133,9 +273,37 @@
       "detail": "true"
     },
     {
-      "name": "Shift and Enter plays bar 1 (16 notes) without toggling",
+      "name": "Shift and Enter plays bar 1 group by group (four chords) without toggling",
       "ok": true,
-      "detail": 16
+      "detail": {
+        "chords": [
+          [
+            98,
+            146.83,
+            220,
+            246.94
+          ],
+          [
+            146.83,
+            246.94
+          ],
+          [
+            98,
+            146.83,
+            220,
+            246.94
+          ],
+          [
+            146.83,
+            246.94
+          ]
+        ],
+        "steps": [
+          640,
+          640,
+          641
+        ]
+      }
     },
     {
       "name": "44px target",

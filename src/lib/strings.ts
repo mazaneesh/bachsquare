@@ -11,12 +11,15 @@
  * clef: clef, key signature, noteheads, stems, beams in groups, ledger lines, accidentals and bar
  * lines. Every glyph rides the displacement of the line it sits on, so a pluck moves the notes too.
  *
- * Notes that sound: when the page passes onNote (Hero.tsx, once the visitor turns sound on), a
- * pointer within 10 px of a notehead's drawn centre, or a finger that taps or crosses it, calls
- * onNote with the note's true pitch. A note sounds again only after the pointer has left it, and
- * never twice within 150 ms. Moves are tested as segments, so a fast sweep across a bar still
- * plays its notes in order. A sounding note flashes accent and plucks its line a little, except
- * under reduced motion, where only the sound remains.
+ * Groups that sound: the unit is a beamed group of four. Once the visitor turns sound on (Hero.tsx),
+ * a pointer that enters a group's box, or a finger that taps or crosses it, calls onChord with the
+ * true pitches of its four notes, which sound.ts plays as a lightly rolled chord. The box covers the
+ * group's noteheads, accidentals, stems and beams, padded GROUP_PAD px (less where two groups would
+ * meet, so a point is never in two boxes), and it rides the live displacement of the strings. A
+ * group sounds again only after the pointer has left it, and never twice within 250 ms. Moves are
+ * tested as segments, so a fast sweep across a staff still plays its groups in order, the harmony of
+ * the Prelude one beat at a time. A sounding group flashes all its noteheads accent and plucks their
+ * lines together, except under reduced motion, where only the sound remains.
  */
 import { score } from "../content/score.ts";
 
@@ -36,9 +39,8 @@ const BASE_ALPHA = 0.14;
 const HOT_ALPHA = 0.62;
 const NOTE_ALPHA = 0.18; // noteheads and beams, a touch stronger than the lines
 const QUIET_ALPHA = 0.075; // behind the hero copy, so the headline stays the focus and small text keeps its contrast
-const HIT_RADIUS = 10; // css px from a notehead's centre, for a mouse or pen
-const TOUCH_RADIUS = 14; // a fingertip is less precise
-const RETRIGGER_MS = 150;
+const GROUP_PAD = 8; // css px around a beamed group's drawn extent, for its hit box
+const RETRIGGER_MS = 250;
 const FLASH_DECAY = 0.93; // per step, about a third of a second
 
 type Wave = {
@@ -54,8 +56,8 @@ type Pluck = { wave: Wave; at: number; amp: number; left: number; delay: number 
 export type StringsOptions = {
   /** Draw one static frame and attach no pluck listeners (reduced motion, save data). Notes still sound. */
   still: boolean;
-  /** Called with a note's pitch in Hz and a delay in seconds when a notehead is played. */
-  onNote?: (hz: number, delay: number) => void;
+  /** Called with the pitches of a beamed group in Hz and a delay in seconds when the group is played. */
+  onChord?: (hzs: number[], delay: number) => void;
   /** Whether notes play now (the sound toggle). Nothing is tested, flashed or plucked while false. */
   notesOn?: () => boolean;
 };
@@ -68,8 +70,9 @@ const SHARP = 1;
 const NATURAL = 2;
 const FLAT = 3;
 type Note = { s: number; acc: number; hz: number };
-type Placed = Note & { x: number; flash: number; last: number };
-type Group = { notes: Placed[]; up: boolean; xs: number[]; y0: number; slope: number };
+type Placed = Note & { x: number; flash: number };
+/** l and r: the hit box's rest x extent, padding included. last: when it last sounded, in ms. */
+type Group = { notes: Placed[]; up: boolean; xs: number[]; y0: number; slope: number; l: number; r: number; last: number };
 type System = { staff: number; left: number; notes: Placed[]; groups: Group[]; bars: number[] };
 
 const LETTERS = "CDEFGAB";
@@ -140,7 +143,7 @@ const COMMON = path(
     "M1.36 -0.5 A0.2 0.2 0 1 1 0.96 -0.5 A0.2 0.2 0 1 1 1.36 -0.5 Z",
 );
 
-export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still, onNote, notesOn }: StringsOptions): () => void {
+export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still, onChord, notesOn }: StringsOptions): () => void {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return () => {};
 
@@ -223,7 +226,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         const start = sys.notes.length;
         notes.forEach((n) => {
           if (n.acc !== NONE) k += 0.6 * u;
-          sys.notes.push({ ...n, x: k, flash: 0, last: -Infinity });
+          sys.notes.push({ ...n, x: k, flash: 0 });
           k += u;
         });
         x += (16.6 + 0.6 * notes.filter((n) => n.acc !== NONE).length) * u;
@@ -232,9 +235,37 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
           sys.groups.push(beam(staff, sys.notes.slice(g, g + score.beatsPerGroup)));
         }
       });
+      pad(sys.groups);
       systems.push(sys);
       bar += take.length;
     }
+  }
+
+  /* Hit boxes along x: the drawn extent of each group (heads, ledger lines, accidentals, stems and
+     beams), padded GROUP_PAD px, but only up to halfway to the next group. */
+  function pad(groups: Group[]) {
+    const hw = 0.6 * gap;
+    const ext = groups.map((g) => {
+      let l = Infinity;
+      let r = -Infinity;
+      for (const p of g.notes) {
+        const head = p.s <= -2 || p.s >= 10 ? hw * 1.55 : hw;
+        l = Math.min(l, p.x - head, p.acc !== NONE ? p.x - hw - 1.3 * gap : Infinity);
+        r = Math.max(r, p.x + head);
+      }
+      for (const sx of g.xs) {
+        l = Math.min(l, sx - 0.55);
+        r = Math.max(r, sx + 0.55);
+      }
+      return { l, r };
+    });
+    groups.forEach((g, i) => {
+      const e = ext[i]!;
+      const before = ext[i - 1];
+      const after = ext[i + 1];
+      g.l = e.l - (before ? clamp((e.l - before.r) / 2, 0, GROUP_PAD) : GROUP_PAD);
+      g.r = e.r + (after ? clamp((after.l - e.r) / 2, 0, GROUP_PAD) : GROUP_PAD);
+    });
   }
 
   /* Stem direction from the note furthest from the middle line, beam slope from the outer notes. */
@@ -257,7 +288,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       const at = y - slope * ((xs[i] ?? 0) - (xs[0] ?? 0)) + dir * len;
       edge = up ? Math.min(edge, at) : Math.max(edge, at);
     });
-    return { notes, up, xs, y0: edge, slope };
+    return { notes, up, xs, y0: edge, slope, l: 0, r: 0, last: -Infinity };
   }
 
   /* Simulation */
@@ -493,7 +524,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
           c.fill();
         }
 
-        // A note that just sounded flashes accent over its head.
+        // The heads of a group that just sounded flash accent.
         for (const p of g.notes) {
           if (p.flash <= 0) continue;
           const y = restY(st, p.s) + shift(st, p.s, p.x);
@@ -584,48 +615,106 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     return { x: cx - r.left, y: cy - r.top, inside: cy >= r.top && cy <= r.bottom };
   };
 
-  /* Notes that sound. Each move is a segment; every head within the radius of it that the pointer
-     was not already over plays, in the order the segment reaches them. */
-  let over = new Set<Placed>();
+  /* Groups that sound. Each move is a segment; every group box the segment enters, that the same
+     pointer or finger was not already inside, plays, in the order the segment reaches them. */
   const headY = (st: number, p: Placed) => restY(st, p.s) + (still ? 0 : shift(st, p.s, p.x));
-  function playNotes(x0: number, y0: number, x1: number, y1: number, ms: number, radius: number, now: number) {
-    if (!onNote || !notesOn?.() || !onscreen) {
-      over = new Set();
-      return;
+  type Box = { l: number; t: number; r: number; b: number };
+  /** A group's hit box now: rest x extent, and y from the live heads, accidentals and beam ends. */
+  function box(st: number, g: Group): Box {
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const p of g.notes) {
+      const y = headY(st, p);
+      const reach = p.acc !== NONE ? 1.4 * gap : 0.5 * gap;
+      top = Math.min(top, y - reach);
+      bottom = Math.max(bottom, y + reach);
     }
+    const first = g.notes[0];
+    const lastN = g.notes[g.notes.length - 1];
+    if (first && lastN) {
+      const x0 = g.xs[0] ?? first.x;
+      const x1 = g.xs[g.notes.length - 1] ?? x0;
+      const b0 = g.y0 + (still ? 0 : shift(st, first.s, first.x));
+      const b1 = g.y0 + g.slope * (x1 - x0) + (still ? 0 : shift(st, lastN.s, lastN.x));
+      top = Math.min(top, b0, b1);
+      bottom = Math.max(bottom, b0, b1);
+    }
+    return { l: g.l, t: top - GROUP_PAD, r: g.r, b: bottom + GROUP_PAD };
+  }
+  /** Where the segment from (x0, y0) to (x1, y1) first enters the box, as a fraction 0 to 1, or -1. */
+  function entry(x0: number, y0: number, x1: number, y1: number, b: Box): number {
     const dx = x1 - x0;
     const dy = y1 - y0;
-    const len2 = dx * dx + dy * dy;
-    const hits: { t: number; p: Placed; st: number }[] = [];
-    const next = new Set<Placed>();
-    const r2 = radius * radius;
-    for (const sys of systems) {
-      for (const p of sys.notes) {
-        const hy = headY(sys.staff, p);
-        const t = len2 ? clamp(((p.x - x0) * dx + (hy - y0) * dy) / len2, 0, 1) : 1;
-        const ex = x0 + dx * t - p.x;
-        const ey = y0 + dy * t - hy;
-        if (ex * ex + ey * ey <= r2 && !over.has(p)) hits.push({ t, p, st: sys.staff });
-        if ((x1 - p.x) ** 2 + (y1 - hy) ** 2 <= r2) next.add(p);
+    let t0 = 0;
+    let t1 = 1;
+    // Liang and Barsky: clip the segment against each edge in turn.
+    const edges: [number, number][] = [
+      [-dx, x0 - b.l],
+      [dx, b.r - x0],
+      [-dy, y0 - b.t],
+      [dy, b.b - y0],
+    ];
+    for (const [p, q] of edges) {
+      if (p === 0) {
+        if (q < 0) return -1;
+        continue;
+      }
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return -1;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return -1;
+        if (r < t1) t1 = r;
       }
     }
-    over = next;
+    return t0;
+  }
+  // The groups each pointer or finger is inside now, by source: "m" for a mouse or pen, then touches.
+  const overBy = new Map<string, Set<Group>>();
+  function playGroups(key: string, x0: number, y0: number, x1: number, y1: number, ms: number, now: number) {
+    if (!onChord || !notesOn?.() || !onscreen) {
+      overBy.delete(key);
+      return;
+    }
+    const was = overBy.get(key);
+    const next = new Set<Group>();
+    const hits: { t: number; g: Group; st: number }[] = [];
+    for (const sys of systems) {
+      for (const g of sys.groups) {
+        const b = box(sys.staff, g);
+        const t = entry(x0, y0, x1, y1, b);
+        if (t < 0) continue;
+        if (x1 >= b.l && x1 <= b.r && y1 >= b.t && y1 <= b.b) next.add(g);
+        if (!was?.has(g)) hits.push({ t, g, st: sys.staff });
+      }
+    }
+    overBy.set(key, next);
     hits.sort((a, b) => a.t - b.t);
+    // The first group a move reaches sounds at once; any after it in the same move follow at their
+    // place along it, so a fast sweep keeps its order without lagging behind the pointer.
     const spread = Math.min(Math.max(0, ms), 120);
-    for (const { t, p, st } of hits) {
-      if (now - p.last < RETRIGGER_MS) continue;
-      p.last = now;
-      const delay = (t * spread) / 1000;
-      onNote(p.hz, delay);
+    const t0 = hits[0]?.t ?? 0;
+    for (const { t, g, st } of hits) {
+      if (now - g.last < RETRIGGER_MS) continue;
+      g.last = now;
+      const delay = ((t - t0) * spread) / 1000;
+      onChord(
+        g.notes.map((p) => p.hz),
+        delay,
+      );
       if (!still) {
-        p.flash = 1;
-        const w = lineOf(st, p.s);
-        if (w) pluck(w, p.x, maxAmp() * 0.3, Math.round(delay / STEP));
+        for (const p of g.notes) {
+          p.flash = 1;
+          const w = lineOf(st, p.s);
+          if (w) pluck(w, p.x, maxAmp() * 0.25, Math.round(delay / STEP));
+        }
         wake();
       }
     }
   }
-  // For QA (qa/sound.mjs): the noteheads' centres in viewport coordinates, with their pitches.
+  // For QA (qa/sound.mjs): the noteheads' centres and the groups' hit boxes in viewport coordinates,
+  // with their pitches.
   Object.defineProperty(canvas, "notePositions", {
     configurable: true,
     value: () => {
@@ -633,6 +722,43 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       return systems.flatMap((sys) => sys.notes.map((p) => ({ x: r.left + p.x, y: r.top + headY(sys.staff, p), hz: p.hz })));
     },
   });
+  Object.defineProperty(canvas, "groupBoxes", {
+    configurable: true,
+    value: () => {
+      const r = canvas.getBoundingClientRect();
+      return systems.flatMap((sys) =>
+        sys.groups.map((g) => {
+          const b = box(sys.staff, g);
+          return { staff: sys.staff, l: r.left + b.l, t: r.top + b.t, r: r.left + b.r, b: r.top + b.b, hz: g.notes.map((p) => p.hz) };
+        }),
+      );
+    },
+  });
+
+  // Touch, shared by both modes: a finger that taps or crosses a group plays it, and lifting the
+  // finger counts as leaving, so a second tap on the same group plays it again.
+  const fingers = new Map<number, { x: number; y: number; t: number; slide: number }>();
+  const tapGroups = (e: TouchEvent) => {
+    if (!onscreen) return;
+    for (const t of Array.from(e.changedTouches)) {
+      const { x, y, inside } = toLocal(t.clientX, t.clientY);
+      if (!inside) continue;
+      fingers.set(t.identifier, { x, y, t: e.timeStamp, slide: 0 });
+      playGroups(`t${t.identifier}`, x, y, x, y, 0, e.timeStamp);
+    }
+  };
+  const crossGroups = (t: Touch, ms: number, now: number) => {
+    const prev = fingers.get(t.identifier);
+    if (!prev) return;
+    const { x, y } = toLocal(t.clientX, t.clientY);
+    playGroups(`t${t.identifier}`, prev.x, prev.y, x, y, ms, now);
+  };
+  const liftFingers = (e: TouchEvent) => {
+    for (const t of Array.from(e.changedTouches)) {
+      fingers.delete(t.identifier);
+      overBy.delete(`t${t.identifier}`);
+    }
+  };
 
   let mouse: { x: number; y: number; t: number } | null = null;
   const onPointerMove = (e: PointerEvent) => {
@@ -644,33 +770,43 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     const { x, y, inside } = toLocal(e.clientX, e.clientY);
     const near = mouse && (inside || (mouse.y >= 0 && mouse.y <= height));
     if (near && mouse && !still) sweep(mouse.x, mouse.y, x, y, e.timeStamp - mouse.t);
-    if (inside || near) playNotes(mouse?.x ?? x, mouse?.y ?? y, x, y, mouse ? e.timeStamp - mouse.t : 0, HIT_RADIUS, e.timeStamp);
+    if (inside || near) playGroups("m", mouse?.x ?? x, mouse?.y ?? y, x, y, mouse ? e.timeStamp - mouse.t : 0, e.timeStamp);
+    else overBy.delete("m");
     mouse = { x, y, t: e.timeStamp };
   };
   const onPointerOut = (e: PointerEvent) => {
     if (!e.relatedTarget) {
       mouse = null;
-      over = new Set();
+      overBy.delete("m");
     }
   };
 
   if (still) {
-    // Reduced motion or save data: no plucks and no flash, but notes still sound when turned on.
-    const onTouch = (e: TouchEvent) => {
+    // Reduced motion or save data: no plucks and no flash, but groups still sound when turned on.
+    const onTouchMoveStill = (e: TouchEvent) => {
       for (const t of Array.from(e.changedTouches)) {
-        const { x, y, inside } = toLocal(t.clientX, t.clientY);
-        if (inside) playNotes(x, y, x, y, 0, TOUCH_RADIUS, e.timeStamp);
+        const prev = fingers.get(t.identifier);
+        if (!prev) continue;
+        crossGroups(t, e.timeStamp - prev.t, e.timeStamp);
+        const { x, y } = toLocal(t.clientX, t.clientY);
+        fingers.set(t.identifier, { x, y, t: e.timeStamp, slide: 0 });
       }
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerout", onPointerOut, { passive: true });
-    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchstart", tapGroups, { passive: true });
+    window.addEventListener("touchmove", onTouchMoveStill, { passive: true });
+    window.addEventListener("touchend", liftFingers, { passive: true });
+    window.addEventListener("touchcancel", liftFingers, { passive: true });
     return () => {
       ro.disconnect();
       dprQuery?.removeEventListener("change", onDpr);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerout", onPointerOut);
-      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchstart", tapGroups);
+      window.removeEventListener("touchmove", onTouchMoveStill);
+      window.removeEventListener("touchend", liftFingers);
+      window.removeEventListener("touchcancel", liftFingers);
     };
   }
 
@@ -701,7 +837,6 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
 
   // Touch: a tap plucks the nearest string, a drag strums whatever it crosses, and a sideways
   // drag along a staff keeps exciting the line under the finger.
-  const touches = new Map<number, { x: number; y: number; t: number; slide: number }>();
   const nearest = (y: number) => {
     let best: Wave | null = null;
     let d = Infinity;
@@ -716,11 +851,10 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   };
   const onTouchStart = (e: TouchEvent) => {
     if (!onscreen) return;
+    tapGroups(e);
     for (const t of Array.from(e.changedTouches)) {
       const { x, y, inside } = toLocal(t.clientX, t.clientY);
       if (!inside) continue;
-      touches.set(t.identifier, { x, y, t: e.timeStamp, slide: 0 });
-      playNotes(x, y, x, y, 0, TOUCH_RADIUS, e.timeStamp);
       const { w, d } = nearest(y);
       const reach = Math.max(14, gap * 1.2);
       if (w && d < reach) pluck(w, x, maxAmp() * 0.7 * (1 - d / (reach * 1.5)) * (y >= w.y ? 1 : -1));
@@ -728,12 +862,12 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   };
   const onTouchMove = (e: TouchEvent) => {
     for (const t of Array.from(e.changedTouches)) {
-      const prev = touches.get(t.identifier);
+      const prev = fingers.get(t.identifier);
       if (!prev) continue;
       const { x, y } = toLocal(t.clientX, t.clientY);
       const ms = e.timeStamp - prev.t;
       sweep(prev.x, prev.y, x, y, ms);
-      playNotes(prev.x, prev.y, x, y, ms, TOUCH_RADIUS, e.timeStamp);
+      crossGroups(t, ms, e.timeStamp);
       const dx = x - prev.x;
       if (Math.abs(dx) > 3) {
         const { w, d } = nearest(y);
@@ -748,16 +882,13 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       prev.t = e.timeStamp;
     }
   };
-  const onTouchEnd = (e: TouchEvent) => {
-    for (const t of Array.from(e.changedTouches)) touches.delete(t.identifier);
-  };
 
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerout", onPointerOut, { passive: true });
   window.addEventListener("touchstart", onTouchStart, { passive: true });
   window.addEventListener("touchmove", onTouchMove, { passive: true });
-  window.addEventListener("touchend", onTouchEnd, { passive: true });
-  window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+  window.addEventListener("touchend", liftFingers, { passive: true });
+  window.addEventListener("touchcancel", liftFingers, { passive: true });
 
   const io = new IntersectionObserver(([entry]) => {
     onscreen = !!entry?.isIntersecting;
@@ -780,7 +911,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     window.removeEventListener("pointerout", onPointerOut);
     window.removeEventListener("touchstart", onTouchStart);
     window.removeEventListener("touchmove", onTouchMove);
-    window.removeEventListener("touchend", onTouchEnd);
-    window.removeEventListener("touchcancel", onTouchEnd);
+    window.removeEventListener("touchend", liftFingers);
+    window.removeEventListener("touchcancel", liftFingers);
   };
 }

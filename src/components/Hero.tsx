@@ -35,7 +35,7 @@ function useStrings(
 
     const start = () => {
       void import("../lib/strings.ts").then((m) => {
-        if (!cancelled) stop = m.startStrings(canvas, host, { still, onNote: sound.play, notesOn: sound.isOn });
+        if (!cancelled) stop = m.startStrings(canvas, host, { still, onChord: sound.chord, notesOn: sound.isOn });
       });
     };
     const whenIdle = () => {
@@ -57,16 +57,111 @@ function useStrings(
 
 /* ------------------------------------------------------------------ */
 /* Sound for the staves. Off by default and never remembered. The synth (src/lib/sound.ts) is its
-   own chunk, fetched when the toggle is hovered, focused or touched, and created on the press that
-   turns sound on, because browsers start audio only from a user gesture. */
+   own chunk, fetched when the toggle is hovered, focused or touched. The AudioContext itself is made
+   here, synchronously inside the press that turns sound on, and handed to the synth once its chunk
+   is in: iOS Safari starts Web Audio only from inside a user gesture, before any await. */
 
 type SoundModule = typeof import("../lib/sound.ts");
-type SoundControl = { play: (hz: number, delay: number) => void; isOn: () => boolean };
+type SoundControl = { chord: (hzs: number[], delay: number) => void; isOn: () => boolean };
+type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+type SessionNavigator = Navigator & { audioSession?: { type: string } };
 
 const soundLabels = { on: "Sound on", off: "Sound off" } as const;
 
 let soundModule: Promise<SoundModule> | null = null;
 const loadSound = () => (soundModule ??= import("../lib/sound.ts"));
+
+type Primed = { ctx: AudioContext; media: HTMLAudioElement | null };
+let primed: Primed | null = null;
+/** The last chord sent to the synth, for the ?audiodebug=1 overlay. */
+const lastChord: { hzs: number[] } = { hzs: [] };
+
+/** A looping silent WAV, 50 ms of 8 kHz 8 bit mono, as a data URL. */
+function silentWav(): string {
+  const n = 400;
+  const bytes = new Uint8Array(44 + n).fill(128);
+  const v = new DataView(bytes.buffer);
+  const tag = (at: number, s: string) => {
+    for (let i = 0; i < 4; i++) bytes[at + i] = s.charCodeAt(i);
+  };
+  tag(0, "RIFF");
+  v.setUint32(4, 36 + n, true);
+  tag(8, "WAVE");
+  tag(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); // PCM
+  v.setUint16(22, 1, true); // mono
+  v.setUint32(24, 8000, true);
+  v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);
+  tag(36, "data");
+  v.setUint32(40, n, true);
+  return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`;
+}
+
+/** iOS before Safari 17 has no navigator.audioSession, and mutes Web Audio with the silent switch. */
+const olderIos = () =>
+  !("audioSession" in navigator) && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
+const setSession = (type: string) => {
+  const nav = navigator as SessionNavigator;
+  try {
+    if (nav.audioSession) nav.audioSession.type = type;
+  } catch {
+    /* not settable in this browser */
+  }
+};
+
+/**
+ * Call synchronously inside a user gesture. Makes the context once (or reuses it), resumes it and
+ * plays one silent sample through it, which is what iOS needs to let it run. Asks for the playback
+ * audio session, so the notes play like media and the silent switch does not mute them (Safari 17
+ * and later). On older iOS it also starts a looping silent media element, which has the same effect
+ * there. The element is never added to the page, so it stays out of the accessibility tree.
+ */
+function primeAudio(): Primed | null {
+  setSession("playback");
+  if (!primed) {
+    const Ctor = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
+    if (!Ctor) return null;
+    let ctx: AudioContext;
+    try {
+      ctx = new Ctor({ latencyHint: "interactive" });
+    } catch {
+      ctx = new Ctor();
+    }
+    let media: HTMLAudioElement | null = null;
+    if (olderIos()) {
+      media = new Audio(silentWav());
+      media.loop = true;
+      media.muted = false;
+      media.volume = 0.01;
+      media.setAttribute("playsinline", "");
+    }
+    primed = { ctx, media };
+  }
+  const { ctx, media } = primed;
+  void ctx.resume().catch(() => {});
+  try {
+    const blip = ctx.createBufferSource();
+    blip.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    blip.connect(ctx.destination);
+    blip.start(0);
+  } catch {
+    /* a closed context */
+  }
+  void media?.play().catch(() => {});
+  return primed;
+}
+
+/** Sound off: stop the context and the silent element, and give other apps their audio back. */
+function quietAudio() {
+  if (!primed) return;
+  void primed.ctx.suspend().catch(() => {});
+  primed.media?.pause();
+  setSession("auto");
+}
 
 function useSound() {
   const [on, setOn] = useState(false);
@@ -74,13 +169,37 @@ function useSound() {
   const engine = useRef<import("../lib/sound.ts").Sound | null>(null);
   const mod = useRef<SoundModule | null>(null);
 
-  // One object for the life of the hero. The strings engine calls it on every note.
+  // One object for the life of the hero. The strings engine calls it on every group.
   const [control] = useState<SoundControl>(() => ({
-    play: (hz, delay) => {
-      if (onRef.current) engine.current?.play(hz, delay);
+    chord: (hzs, delay) => {
+      if (!onRef.current || !engine.current) return;
+      engine.current.chord(hzs, delay);
+      lastChord.hzs = hzs;
     },
     isOn: () => onRef.current,
   }));
+
+  // While sound is on, bring audio back after an iOS interruption (a call, Siri, a tab switch): on
+  // the return to the tab, and inside the next touch or press, which runs before the staves' own
+  // touch listener, so the tap that follows an interruption already sounds.
+  useEffect(() => {
+    if (!on) return;
+    const wake = () => {
+      if (primed && (primed.ctx.state !== "running" || primed.media?.paused)) primeAudio();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") wake();
+    };
+    const opts = { capture: true, passive: true } as const;
+    window.addEventListener("touchstart", wake, opts);
+    window.addEventListener("pointerdown", wake, opts);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("touchstart", wake, opts);
+      window.removeEventListener("pointerdown", wake, opts);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [on]);
 
   const preload = () => {
     void loadSound().then((m) => {
@@ -88,10 +207,8 @@ function useSound() {
     });
   };
 
-  const turnOn = (m: SoundModule) => {
-    engine.current ??= m.createSound();
-    if (!engine.current) return;
-    void engine.current.resume();
+  const turnOn = (m: SoundModule, ctx: AudioContext) => {
+    engine.current ??= m.createSound(ctx);
     onRef.current = true;
     setOn(true);
   };
@@ -100,27 +217,78 @@ function useSound() {
     if (onRef.current) {
       onRef.current = false;
       setOn(false);
-      void engine.current?.suspend();
+      quietAudio();
       return;
     }
-    // Create the context inside the press when the chunk is already here (Safari needs that).
-    if (mod.current) turnOn(mod.current);
-    else void loadSound().then((m) => {
-      mod.current = m;
-      turnOn(m);
-    });
+    // Inside the press, before anything is awaited.
+    const p = primeAudio();
+    if (!p) return;
+    if (mod.current) turnOn(mod.current, p.ctx);
+    else
+      void loadSound().then((m) => {
+        mod.current = m;
+        turnOn(m, p.ctx);
+      });
   };
 
-  // Shift and Enter on the toggle, with sound on, plays bar 1 for keyboard users.
+  // Shift and Enter on the toggle, with sound on, plays bar 1 group by group for keyboard users.
   const preview = () => {
     const m = mod.current;
     if (!onRef.current || !m || !engine.current) return;
-    m.firstBar.forEach((hz, i) => engine.current?.play(hz, i * 0.16));
+    primeAudio();
+    m.firstBarGroups.forEach((hzs, i) => control.chord(hzs, i * 0.64));
   };
 
   return { on, control, toggle, preload, preview };
 }
 
+/** With ?audiodebug=1 only: the context state, sample rate, audio session and last chord, for testing on iOS. */
+function AudioDebug() {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("audiodebug") !== "1") return;
+    const show = () => {
+      const c = primed?.ctx;
+      const media = primed?.media;
+      setText(
+        [
+          `context ${c?.state ?? "none"}`,
+          `sampleRate ${c?.sampleRate ?? "none"}`,
+          `audioSession ${(navigator as SessionNavigator).audioSession?.type ?? "unsupported"}`,
+          `silent media ${media ? (media.paused ? "paused" : "playing") : "none"}`,
+          `last chord ${lastChord.hzs.map((h) => h.toFixed(2)).join(" ") || "none"}`,
+        ].join("\n"),
+      );
+    };
+    show();
+    const id = window.setInterval(show, 250);
+    return () => clearInterval(id);
+  }, []);
+  if (text === null) return null;
+  return (
+    <pre
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        left: 8,
+        bottom: 8,
+        zIndex: 9999,
+        margin: 0,
+        padding: "8px 10px",
+        borderRadius: 8,
+        background: "rgba(22,19,16,0.88)",
+        color: "#f4efe6",
+        font: "12px/1.4 ui-monospace, Menlo, monospace",
+        whiteSpace: "pre",
+        pointerEvents: "none",
+      }}
+    >
+      {text}
+    </pre>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /** A speaker drawn on a 20 px grid: the cone, and sound waves when on or a cross when off. */
 function SpeakerIcon({ on }: { on: boolean }) {
   return (
@@ -401,6 +569,7 @@ export default function Hero() {
           </div>
         </div>
         <SoundToggle sound={sound} />
+        <AudioDebug />
       </div>
     </section>
   );

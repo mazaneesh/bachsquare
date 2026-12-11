@@ -5,14 +5,30 @@
  * Each note is one oscillator with a warm, cello-like harmonic spectrum (a sawtooth with its upper
  * partials rolled off faster), through a low-pass filter that closes after the attack, so a note
  * starts bright and settles dark, as a plucked or briefly bowed string does. Fast attack, then an
- * exponential decay of 0.7 to 1.2 s (low notes ring longer). At most six notes sound at once; the
- * oldest is released early when a seventh starts. A master gain of 0.25 feeds a gentle compressor,
- * so a fast sweep across a bar never clips.
+ * exponential decay of 0.7 to 1.2 s (low notes ring longer).
+ *
+ * The staves play a beamed group of four at a time, as a lightly rolled chord: the distinct pitches
+ * of the group, low to high, ROLL seconds apart, so it is heard as one harmony and not as a flam.
+ * The bass voice is a little stronger than the upper ones. Every voice of a chord is scaled so the
+ * summed envelopes never rise above the peak of one single note, so a chord is never louder than a
+ * note was and meets the compressor no harder. At most eight voices sound at once, enough for two
+ * overlapping chords; the oldest is released early when a ninth starts. A master gain of 0.25
+ * feeds a gentle compressor, so a fast sweep across a bar never clips.
+ *
+ * The AudioContext is made by Hero.tsx inside the press that turns sound on (iOS Safari leaves a
+ * context made after an await suspended for good) and handed in here.
  */
 import { score } from "../content/score.ts";
 
-const MAX_VOICES = 6;
+const MAX_VOICES = 8;
 const MASTER = 0.25;
+const PEAK = 0.55; // envelope peak of one single note
+const ROLL = 0.03; // seconds between the onsets of a chord, low to high
+const BASS = 1; // relative weight of the lowest voice of a chord
+const UPPER = 0.8; // and of the voices above it
+const ATTACK = 0.008;
+const KNEE = 0.12; // the fast first decay ends here, at SETTLE of the peak
+const SETTLE = 0.45;
 
 const SEMITONE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -25,26 +41,49 @@ export function hzOf(name: string): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-/** The pitches of bar 1, for the keyboard preview (Shift and Enter on the sound toggle). */
-export const firstBar = (score.bars[0] ?? []).map(hzOf);
+/** Bar 1 in its beamed groups, for the keyboard preview (Shift and Enter on the sound toggle). */
+export const firstBarGroups: number[][] = [];
+{
+  const bar = (score.bars[0] ?? []).map(hzOf);
+  for (let i = 0; i < bar.length; i += score.beatsPerGroup) firstBarGroups.push(bar.slice(i, i + score.beatsPerGroup));
+}
 
 export type Sound = {
-  /** Plays one note of the given pitch, after an optional delay in seconds. */
-  play: (hz: number, delay?: number, velocity?: number) => void;
+  /** Plays the distinct pitches given as a rolled chord, low to high, after an optional delay in seconds. */
+  chord: (hzs: readonly number[], delay?: number) => void;
   resume: () => Promise<void>;
   suspend: () => Promise<void>;
 };
 
 type Voice = { osc: OscillatorNode; env: GainNode; end: number };
 
-type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+const durOf = (hz: number) => Math.min(1.2, Math.max(0.7, 1.35 - hz / 700));
 
-/** Must be called from a user gesture (the sound toggle), or the browser keeps the context suspended. */
-export function createSound(): Sound | null {
-  const Ctor = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
-  if (!Ctor) return null;
-  const ctx = new Ctor({ latencyHint: "interactive" });
+/** One note's envelope at time t after its onset, relative to its peak (the curve play schedules). */
+function envelope(t: number, dur: number): number {
+  if (t <= 0) return 0;
+  if (t < ATTACK) return t / ATTACK;
+  if (t < KNEE) return SETTLE ** ((t - ATTACK) / (KNEE - ATTACK));
+  if (t < dur) return SETTLE * (0.0005 / (PEAK * SETTLE)) ** ((t - KNEE) / (dur - KNEE));
+  return 0;
+}
 
+/** The gain for each voice of a chord, so the summed envelopes peak no higher than one note. */
+function voicing(hzs: readonly number[]): number[] {
+  const w = hzs.map((_, i) => (i === 0 ? BASS : UPPER));
+  let top = 0;
+  const span = ROLL * (hzs.length - 1) + KNEE;
+  for (let t = 0; t <= span; t += 0.001) {
+    let sum = 0;
+    hzs.forEach((hz, i) => (sum += (w[i] ?? 0) * envelope(t - i * ROLL, durOf(hz))));
+    top = Math.max(top, sum);
+  }
+  const k = top > 1 ? 1 / top : 1;
+  return w.map((x) => x * k);
+}
+
+/** Must be given a context made inside a user gesture (Hero.tsx), or the browser keeps it suspended. */
+export function createSound(ctx: AudioContext): Sound {
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -18;
   comp.knee.value = 12;
@@ -76,17 +115,15 @@ export function createSound(): Sound | null {
     v.end = at + 0.1;
   }
 
-  function play(hz: number, delay = 0, velocity = 1) {
-    if (!(hz > 0) || ctx.state !== "running") return;
-    const t = ctx.currentTime + Math.max(0, delay);
+  function play(hz: number, t: number, gain: number) {
     for (let i = voices.length - 1; i >= 0; i--) if ((voices[i]?.end ?? 0) <= ctx.currentTime) voices.splice(i, 1);
     while (voices.length >= MAX_VOICES) {
       const oldest = voices.shift();
       if (oldest) release(oldest, t);
     }
 
-    const dur = Math.min(1.2, Math.max(0.7, 1.35 - hz / 700));
-    const peak = 0.55 * Math.min(1, Math.max(0.2, velocity));
+    const dur = durOf(hz);
+    const peak = PEAK * gain;
 
     const osc = ctx.createOscillator();
     osc.setPeriodicWave(wave);
@@ -100,8 +137,8 @@ export function createSound(): Sound | null {
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(peak, t + 0.008);
-    env.gain.exponentialRampToValueAtTime(peak * 0.45, t + 0.12);
+    env.gain.linearRampToValueAtTime(peak, t + ATTACK);
+    env.gain.exponentialRampToValueAtTime(peak * SETTLE, t + KNEE);
     env.gain.exponentialRampToValueAtTime(0.0005, t + dur);
 
     osc.connect(lp);
@@ -120,8 +157,23 @@ export function createSound(): Sound | null {
     };
   }
 
+  function chord(hzs: readonly number[], delay = 0) {
+    if (ctx.state === "closed") return;
+    // iOS moves a context to "interrupted" or "suspended" after a call, Siri or a tab switch. Ask
+    // for it back; what is scheduled now sounds as soon as it runs again.
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
+    // A unison in the group (B3 D3 B3 D3) sounds once: two copies of one pitch only comb-filter.
+    const distinct = new Map<number, number>();
+    for (const hz of hzs) if (hz > 0) distinct.set(Math.round(hz * 100), hz);
+    const notes = [...distinct.values()].sort((a, b) => a - b);
+    if (!notes.length) return;
+    const gains = voicing(notes);
+    const t = ctx.currentTime + Math.max(0, delay);
+    notes.forEach((hz, i) => play(hz, t + i * ROLL, gains[i] ?? 0));
+  }
+
   return {
-    play,
+    chord,
     resume: () => ctx.resume(),
     suspend: () => ctx.suspend(),
   };

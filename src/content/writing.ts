@@ -212,7 +212,7 @@ const shankara: Post = {
   title: "A post at twilight",
   dek: "Adi Shankara on errors of perception, and why a partner comes to see the work in person.",
   date: "2026-12-07",
-  authors: ["Krishna Rajagopal"],
+  authors: ["Aneesh Mazumder", "Krishna Rajagopal"],
   cover: "shankara",
   readingMinutes: 2,
   body: [
@@ -270,7 +270,7 @@ const vivekananda: Post = {
   title: "Six weeks early in Chicago",
   dek: "Swami Vivekananda came to the Parliament of Religions without credentials or a prepared speech. We have reviewed our application form with his case in mind.",
   date: "2026-11-16",
-  authors: ["Aneesh Mazumder"],
+  authors: ["Aneesh Mazumder", "Krishna Rajagopal"],
   cover: "vivekananda",
   readingMinutes: 2,
   body: [
@@ -329,7 +329,7 @@ const veracini: Post = {
   title: "The soloist",
   dek: "Francesco Maria Veracini, a contemporary of Bach, was regarded as the greatest violinist in Europe. We have reviewed his file under our rules.",
   date: "2026-10-26",
-  authors: ["Krishna Rajagopal"],
+  authors: ["Aneesh Mazumder", "Krishna Rajagopal"],
   cover: "veracini",
   readingMinutes: 2,
   body: [
@@ -383,7 +383,7 @@ const seneca: Post = {
   title: "Life is long enough",
   dek: "Seneca on the use of time, and why Bach Square keeps no fund clock.",
   date: "2026-10-05",
-  authors: ["Aneesh Mazumder"],
+  authors: ["Aneesh Mazumder", "Krishna Rajagopal"],
   cover: "seneca",
   readingMinutes: 2,
   body: [
