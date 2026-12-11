@@ -10,7 +10,7 @@
 // staff's first drawn bar to the end of the excerpt and its coda (clef 1: all 8 bars, 128 notes, then
 // Bach's closing bars 41 and 42: 16 sixteenths over the D pedal and the final chord of three notes, 147
 // in all), in one run on the same clock. The same clef or staff again stops it, another clef or staff
-// takes over, and turning sound off or scrolling the score away stops it.
+// takes over, and turning sound off stops it. Scrolling the score away does not stop it.
 // The cadence: the last four sixteenths before the chord broaden (by at most 15 percent), a breath of
 // about one sixteenth follows, and the chord is rolled from its lowest note up, 40 to 60 ms apart, its
 // envelope peaks together no higher than one hovered note's. The final chord is drawn at the end of
@@ -20,7 +20,7 @@
 // repeat while the pointer rests on it; a click on staff 1's band schedules exactly staff 1's notes in
 // score order, onsets 208 +- 5 ms apart; a second click cancels or fades every note; a click on
 // another staff takes over; a click on the headline text or the Apply button plays nothing; turning
-// sound off and scrolling away stop a line; with sound off nothing plays. Clefs, at 1280: four bands of
+// sound off stops a line, scrolling away does not; with sound off nothing plays. Clefs, at 1280: four bands of
 // two bars; hovering a clef shows the pointer and tints it; clef 1 schedules all 147 notes in score
 // order, 208 +- 5 ms apart up to the cadence, and its clef stays accent; a second click cancels every
 // future note, the coda's included; while it plays, a sweep across staff 2's noteheads schedules no
@@ -584,19 +584,24 @@ for (const motion of ["no-preference", "reduce"]) {
   offNotes += (await audio(page)).notes.length;
   check(`${tag} sound off: hover, a staff click and a clef click play nothing`, offNotes === 0 && (await playingClef(page)) === -1, offNotes);
 
-  // Scrolling the hero away stops a line.
+  // Scrolling the hero away keeps a line playing: no note is cancelled, it is still the playing staff,
+  // and its playhead picks up the note sounding now on the way back.
   await toggle.click();
   await page.waitForTimeout(300);
   await stillClick(page, s0);
   await page.waitForTimeout(400);
-  const scrolled = (await audio(page)).notes;
+  const preScroll = await audio(page);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(500);
-  const scrollAudio = await audio(page);
+  await page.waitForTimeout(800);
+  const away = await audio(page);
+  const awayStaff = await playingStaff(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  const backStaff = await playingStaff(page);
   check(
-    `${tag} scrolling the hero offscreen stops the line`,
-    scrolled.length > 0 && silenced(scrolled, scrollAudio.stops, Math.max(...scrollAudio.stops.map((s) => s.now))) && (await playingStaff(page)) === -1,
-    { notes: scrolled.length },
+    `${tag} scrolling the hero offscreen keeps the line playing`,
+    preScroll.notes.length > 0 && away.stops.length === preScroll.stops.length && awayStaff === 0 && backStaff === 0,
+    { notes: preScroll.notes.length, stops: away.stops.length - preScroll.stops.length, awayStaff, backStaff },
   );
   await page.context().close();
 }

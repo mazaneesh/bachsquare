@@ -1463,8 +1463,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     onscreen = !!entry?.isIntersecting;
     if (onscreen) wake();
     else {
-      // Scrolled away: the line stops, and no pointer is over anything any more.
-      stopLine();
+      // Scrolled away: a line keeps playing (it is scheduled on the audio clock, and advance() catches
+      // the playhead up on return), but no pointer is over anything any more.
       overBy.clear();
       point(false);
       hover(-1);
