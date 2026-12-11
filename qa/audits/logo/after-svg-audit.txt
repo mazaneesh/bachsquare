@@ -1,0 +1,13 @@
+SVG audit, after the logo fixes (2026-12-10). Anchors = path segment end points. Min segment = shortest segment in units (arcs excluded).
+
+bach/mark.svg (before): 1628 bytes, viewBox 0 0 64 64 (integer: True), paths 1, groups 0, other elements none, transforms 0, anchors 83, min segment 0.04, title False, ids [], colours ['#161310']
+bach/mark.svg: 1666 bytes, viewBox 0 0 64 64 (integer: True), paths 1, groups 0, other elements none, transforms 0, anchors 77, min segment 0.4, title True, ids ['bsv-mark-title'], colours ['#161310']
+bach/mark-reversed.svg: 2248 bytes, viewBox 0 0 64 64 (integer: True), paths 1, groups 0, other elements none, transforms 0, anchors 92, min segment None, title True, ids ['bsv-mark-reversed-title'], colours ['#F4EFE6']
+bach/mark-tile.svg: 2333 bytes, viewBox 0 0 64 64 (integer: True), paths 2, groups 0, other elements none, transforms 0, anchors 86, min segment 0.32, title True, ids ['bsv-mark-tile-title', 'tile', 'symbol'], colours ['#161310', '#F4EFE6']
+bach/mark-small.svg (before): 529 bytes, viewBox 0 0 16 16 (integer: True), paths 1, groups 0, other elements none, transforms 0, anchors 40, min segment 0.5, title False, ids [], colours ['#161310']
+bach/mark-small.svg: 811 bytes, viewBox 0 0 16 16 (integer: True), paths 1, groups 0, other elements none, transforms 0, anchors 44, min segment 0.5, title True, ids ['bsv-mark-small-title'], colours ['#161310']
+bach/lockup.svg (before): 6050 bytes, viewBox 0 0 181.33 64 (integer: False), paths 3, groups 0, other elements none, transforms 0, anchors 304, min segment 0.04, title False, ids [], colours ['#161310', '#7A2E2B']
+bach/lockup.svg: 6526 bytes, viewBox 0 0 182 64 (integer: True), paths 3, groups 2, other elements none, transforms 0, anchors 304, min segment 0.05, title True, ids ['bsv-lockup-title', 'symbol', 'wordmark', 'bach', 'superscript'], colours ['#161310', '#7A2E2B']
+bach/lockup-reversed.svg: 6913 bytes, viewBox 0 0 182 64 (integer: True), paths 3, groups 2, other elements none, transforms 0, anchors 319, min segment 0.05, title True, ids ['bsv-lockup-reversed-title', 'symbol', 'wordmark', 'bach', 'superscript'], colours ['#E0A196', '#F4EFE6']
+icons/favicon.svg (before): 663 bytes, viewBox 0 0 16 16 (integer: True), paths 1, groups 1, other elements {'rect': 2, 'clipPath': 1}, transforms 0, anchors 40, min segment 0.5, title False, ids ['r'], colours ['#161310', '#F4EFE6']
+icons/favicon.svg: 811 bytes, viewBox 0 0 16 16 (integer: True), paths 2, groups 0, other elements none, transforms 0, anchors 53, min segment None, title True, ids ['bsv-favicon-title'], colours ['#161310', '#F4EFE6']

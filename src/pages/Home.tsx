@@ -3,7 +3,7 @@ import FiguresBand from "../components/FiguresBand.tsx";
 import Thesis from "../components/Thesis.tsx";
 import Programs from "../components/Programs.tsx";
 import Process from "../components/Process.tsx";
-import Catalogue from "../components/Catalogue.tsx";
+import WritingTeaser from "../components/WritingTeaser.tsx";
 import Team from "../components/Team.tsx";
 import Voices from "../components/Voices.tsx";
 import Questions from "../components/Questions.tsx";
@@ -17,7 +17,7 @@ export default function Home() {
       <Thesis />
       <Programs />
       <Process />
-      <Catalogue />
+      <WritingTeaser />
       <Team />
       <Voices />
       <Questions />

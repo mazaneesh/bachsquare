@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "total": 114,
+  "total": 186,
   "failed": 0,
   "checks": [
     {
@@ -39,6 +39,13 @@
       "detail": "28px 24px 28px 24px"
     },
     {
+      "name": "cards .post-grid-3 article padding equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
       "name": "gutter top equal",
       "route": "home",
       "width": 390,
@@ -47,6 +54,13 @@
     },
     {
       "name": "gutter page equal",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter thesis equal",
       "route": "home",
       "width": 390,
       "pass": true,
@@ -81,7 +95,7 @@
       "detail": "20.0 / 20.0"
     },
     {
-      "name": "gutter catalogue equal",
+      "name": "gutter writing equal",
       "route": "home",
       "width": 390,
       "pass": true,
@@ -134,7 +148,7 @@
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0"
+      "detail": "20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0"
     },
     {
       "name": "no element wider than viewport",
@@ -342,6 +356,160 @@
     {
       "name": "body text at least 17px",
       "route": "portfolio",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cards .post-grid-2 article padding equal",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter page equal",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0, 20.0, 20.0, 20.0, 20.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "scrollWidth 390 vs 390 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "body text at least 17px",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cards .post-grid-3 article padding equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter page equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0 / 20.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "20.0, 20.0, 20.0, 20.0, 20.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "scrollWidth 390 vs 390 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "body text at least 17px",
+      "route": "writing-underwriting-to-the-revival",
       "width": 390,
       "pass": true,
       "detail": ""
@@ -393,7 +561,7 @@
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "643.6, 643.6, 643.6"
+      "detail": "418.2, 418.2, 418.2"
     },
     {
       "name": "cards #process li padding equal",
@@ -410,6 +578,20 @@
       "detail": "349.7, 349.7, 349.7, 349.7"
     },
     {
+      "name": "cards .post-grid-3 article padding equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "cards .post-grid-3 article height equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "850.5, 850.5, 850.5"
+    },
+    {
       "name": "gutter top equal",
       "route": "home",
       "width": 1280,
@@ -418,6 +600,13 @@
     },
     {
       "name": "gutter page equal",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter thesis equal",
       "route": "home",
       "width": 1280,
       "pass": true,
@@ -452,7 +641,7 @@
       "detail": "88.0 / 88.0"
     },
     {
-      "name": "gutter catalogue equal",
+      "name": "gutter writing equal",
       "route": "home",
       "width": 1280,
       "pass": true,
@@ -505,7 +694,7 @@
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0"
+      "detail": "88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0, 88.0"
     },
     {
       "name": "no element wider than viewport",
@@ -690,6 +879,153 @@
       "detail": "16px"
     },
     {
+      "name": "cards .post-grid-2 article padding equal",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter page equal",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0, 88.0, 88.0, 88.0, 88.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "scrollWidth 1280 vs 1280 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
+      "name": "cards .post-grid-3 article padding equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "0px 0px 0px 0px"
+    },
+    {
+      "name": "cards .post-grid-3 article height equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "850.5, 850.5, 850.5"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter main equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter page equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter FOOTER equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "gutter nav equal",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0 / 88.0"
+    },
+    {
+      "name": "section left edges align",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "88.0, 88.0, 88.0, 88.0, 88.0"
+    },
+    {
+      "name": "no element wider than viewport",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "scrollWidth 1280 vs 1280 "
+    },
+    {
+      "name": "tap targets at least 44x44",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "inputs at least 16px",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "16px"
+    },
+    {
       "name": "hero sizes matches rendered width",
       "route": "home",
       "width": 360,
@@ -701,7 +1037,7 @@
       "route": "home",
       "width": 360,
       "pass": true,
-      "detail": "bottom 587 of 740"
+      "detail": "bottom 571 of 740"
     },
     {
       "name": "hero sizes matches rendered width",
@@ -746,6 +1082,174 @@
       "detail": "sizes 336.0 rendered 336.0"
     },
     {
+      "name": "art image sizes match rendered widths",
+      "route": "home",
+      "width": 360,
+      "pass": true,
+      "detail": "3 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing",
+      "width": 360,
+      "pass": true,
+      "detail": "5 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 360,
+      "pass": true,
+      "detail": "6 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "home",
+      "width": 390,
+      "pass": true,
+      "detail": "3 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing",
+      "width": 390,
+      "pass": true,
+      "detail": "5 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "pass": true,
+      "detail": "6 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "home",
+      "width": 430,
+      "pass": true,
+      "detail": "3 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing",
+      "width": 430,
+      "pass": true,
+      "detail": "5 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 430,
+      "pass": true,
+      "detail": "6 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "home",
+      "width": 768,
+      "pass": true,
+      "detail": "3 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing",
+      "width": 768,
+      "pass": true,
+      "detail": "5 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 768,
+      "pass": true,
+      "detail": "6 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "home",
+      "width": 1024,
+      "pass": true,
+      "detail": "3 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing",
+      "width": 1024,
+      "pass": true,
+      "detail": "5 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1024,
+      "pass": true,
+      "detail": "6 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "3 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing",
+      "width": 1280,
+      "pass": true,
+      "detail": "5 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1280,
+      "pass": true,
+      "detail": "6 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "home",
+      "width": 1536,
+      "pass": true,
+      "detail": "3 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing",
+      "width": 1536,
+      "pass": true,
+      "detail": "5 images"
+    },
+    {
+      "name": "art image sizes match rendered widths",
+      "route": "writing-underwriting-to-the-revival",
+      "width": 1536,
+      "pass": true,
+      "detail": "6 images"
+    },
+    {
+      "name": "nav fits on one line at 768",
+      "route": "home",
+      "width": 768,
+      "pass": true,
+      "detail": "{\"lines\":1,\"overflow\":0,\"room\":20,\"n\":7}"
+    },
+    {
+      "name": "nav fits on one line at 1024",
+      "route": "home",
+      "width": 1024,
+      "pass": true,
+      "detail": "{\"lines\":1,\"overflow\":0,\"room\":20,\"n\":7}"
+    },
+    {
+      "name": "nav fits on one line at 1280",
+      "route": "home",
+      "width": 1280,
+      "pass": true,
+      "detail": "{\"lines\":1,\"overflow\":0,\"room\":20,\"n\":7}"
+    },
+    {
       "name": "pillar cards fit below their sticky offset at 390x844",
       "route": "home",
       "width": 390,
@@ -764,21 +1268,21 @@
       "route": "home",
       "width": 768,
       "pass": true,
-      "detail": "deepest card bottom 627 of 660"
+      "detail": "deepest card bottom 624 of 660"
     },
     {
       "name": "pillar cards fit below their sticky offset at 768x1024",
       "route": "home",
       "width": 768,
       "pass": true,
-      "detail": "deepest card bottom 627 of 1024"
+      "detail": "deepest card bottom 624 of 1024"
     },
     {
       "name": "pillar cards fit below their sticky offset at 1024x660",
       "route": "home",
       "width": 1024,
       "pass": true,
-      "detail": "deepest card bottom 577 of 660"
+      "detail": "deepest card bottom 617 of 660"
     },
     {
       "name": "pillar cards fit below their sticky offset at 1280x660",

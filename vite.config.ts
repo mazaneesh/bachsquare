@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { site } from "./site.config.ts";
 import { heroFiles, heroSizes, heroSrcSet } from "./src/lib/hero.ts";
+import { posts, writingIndex } from "./src/content/writing.ts";
+import { artPath, artSrcSet, coverSizes, featureSizes, pageTitle, pickWidth, postPath } from "./src/lib/writing.ts";
 
 const owner = site.github.replace(/^https?:\/\/github\.com\//, "").split("/")[0] ?? "";
 const siteUrl = site.customDomain
@@ -107,8 +109,60 @@ function siteHead(): Plugin {
   };
 }
 
-export default defineConfig({
+/**
+ * Writing. Serves virtual:writing-summaries (every post without its body, so the home teaser and the
+ * Writing index stay small) and writes .vite/writing-routes.json, the route meta that
+ * scripts/build-404.mjs prerenders for /writing and each post. Paths in it are relative to the base.
+ */
+function writing(): Plugin {
+  const id = "virtual:writing-summaries";
+  const resolved = `\0${id}`;
+  return {
+    name: "bsv-writing",
+    resolveId(source) {
+      return source === id ? resolved : null;
+    },
+    load(source) {
+      if (source !== resolved) return null;
+      const summaries = posts.map(({ body: _body, ...rest }) => rest);
+      return `export const writingIndex = ${JSON.stringify(writingIndex)};\nexport const summaries = ${JSON.stringify(summaries)};\n`;
+    },
+    generateBundle() {
+      const essay = posts.find((p) => p.kind === "essay");
+      const routes: Record<string, object> = {
+        "/writing": {
+          title: pageTitle(writingIndex.heading),
+          description: writingIndex.intro,
+          page: "src/pages/WritingIndex.tsx",
+          // The essay card's cover is the largest element on first paint.
+          ...(essay ? { preload: { srcset: artSrcSet("", essay.cover, "3x2", "avif"), sizes: featureSizes } } : {}),
+        },
+      };
+      for (const post of posts) {
+        routes[postPath(post.slug)] = {
+          title: pageTitle(post.title),
+          description: post.dek,
+          page: "src/pages/WritingPost.tsx",
+          type: "article",
+          published: post.date,
+          image: artPath(post.cover, "3x2", pickWidth(post.cover, "3x2", 1200), "jpg"),
+          preload: { srcset: artSrcSet("", post.cover, "3x2", "avif"), sizes: coverSizes },
+        };
+      }
+      this.emitFile({ type: "asset", fileName: ".vite/writing-routes.json", source: JSON.stringify(routes, null, 2) });
+    },
+  };
+}
+
+/*
+ * Two builds. The client build writes dist/. The SSR build (vite build --ssr src/entry-server.tsx)
+ * writes the prerender bundle that scripts/build-404.mjs runs in Node to fill each route's HTML.
+ * It needs no public files, manifest or CSS, and react, react-dom and react-router stay external.
+ */
+export default defineConfig(({ isSsrBuild }) => ({
   base: site.basePath,
-  plugins: [react(), tailwindcss(), siteHead()],
-  build: { target: "es2022", assetsInlineLimit: 0, manifest: true },
-});
+  plugins: [react(), tailwindcss(), siteHead(), writing()],
+  build: isSsrBuild
+    ? { target: "node20", assetsInlineLimit: 0, copyPublicDir: false, emptyOutDir: true, cssCodeSplit: false }
+    : { target: "es2022", assetsInlineLimit: 0, manifest: true },
+}));

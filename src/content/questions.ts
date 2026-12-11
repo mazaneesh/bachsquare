@@ -2,7 +2,7 @@ import type { QuestionsContent } from "./types";
 
 export const questions: QuestionsContent = {
   heading: "Questions",
-  intro: "The terms are short. So are the answers.",
+  intro: "Short answers about the terms of both programs.",
   items: [
     {
       question: "Is the sandwich negotiable?",

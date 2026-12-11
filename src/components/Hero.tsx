@@ -16,7 +16,11 @@ type IdleWindow = Window & {
  * Starts the strings background after load, when the browser is idle, so it never competes with
  * the portrait for the first paint. The engine is its own chunk.
  */
-function useStrings(hostRef: React.RefObject<HTMLElement | null>, canvasRef: React.RefObject<HTMLCanvasElement | null>) {
+function useStrings(
+  hostRef: React.RefObject<HTMLElement | null>,
+  canvasRef: React.RefObject<HTMLCanvasElement | null>,
+  sound: SoundControl,
+) {
   useEffect(() => {
     const host = hostRef.current;
     const canvas = canvasRef.current;
@@ -31,7 +35,7 @@ function useStrings(hostRef: React.RefObject<HTMLElement | null>, canvasRef: Rea
 
     const start = () => {
       void import("../lib/strings.ts").then((m) => {
-        if (!cancelled) stop = m.startStrings(canvas, host, { still });
+        if (!cancelled) stop = m.startStrings(canvas, host, { still, onNote: sound.play, notesOn: sound.isOn });
       });
     };
     const whenIdle = () => {
@@ -48,7 +52,111 @@ function useStrings(hostRef: React.RefObject<HTMLElement | null>, canvasRef: Rea
       clearTimeout(timer);
       stop?.();
     };
-  }, [hostRef, canvasRef]);
+  }, [hostRef, canvasRef, sound]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sound for the staves. Off by default and never remembered. The synth (src/lib/sound.ts) is its
+   own chunk, fetched when the toggle is hovered, focused or touched, and created on the press that
+   turns sound on, because browsers start audio only from a user gesture. */
+
+type SoundModule = typeof import("../lib/sound.ts");
+type SoundControl = { play: (hz: number, delay: number) => void; isOn: () => boolean };
+
+const soundLabels = { on: "Sound on", off: "Sound off" } as const;
+
+let soundModule: Promise<SoundModule> | null = null;
+const loadSound = () => (soundModule ??= import("../lib/sound.ts"));
+
+function useSound() {
+  const [on, setOn] = useState(false);
+  const onRef = useRef(false);
+  const engine = useRef<import("../lib/sound.ts").Sound | null>(null);
+  const mod = useRef<SoundModule | null>(null);
+
+  // One object for the life of the hero. The strings engine calls it on every note.
+  const [control] = useState<SoundControl>(() => ({
+    play: (hz, delay) => {
+      if (onRef.current) engine.current?.play(hz, delay);
+    },
+    isOn: () => onRef.current,
+  }));
+
+  const preload = () => {
+    void loadSound().then((m) => {
+      mod.current = m;
+    });
+  };
+
+  const turnOn = (m: SoundModule) => {
+    engine.current ??= m.createSound();
+    if (!engine.current) return;
+    void engine.current.resume();
+    onRef.current = true;
+    setOn(true);
+  };
+
+  const toggle = () => {
+    if (onRef.current) {
+      onRef.current = false;
+      setOn(false);
+      void engine.current?.suspend();
+      return;
+    }
+    // Create the context inside the press when the chunk is already here (Safari needs that).
+    if (mod.current) turnOn(mod.current);
+    else void loadSound().then((m) => {
+      mod.current = m;
+      turnOn(m);
+    });
+  };
+
+  // Shift and Enter on the toggle, with sound on, plays bar 1 for keyboard users.
+  const preview = () => {
+    const m = mod.current;
+    if (!onRef.current || !m || !engine.current) return;
+    m.firstBar.forEach((hz, i) => engine.current?.play(hz, i * 0.16));
+  };
+
+  return { on, control, toggle, preload, preview };
+}
+
+/** A speaker drawn on a 20 px grid: the cone, and sound waves when on or a cross when off. */
+function SpeakerIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false" className="sound-icon">
+      <path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor" />
+      {on ? (
+        <path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      ) : (
+        <path d="M13.2 7.8l4 4.4M17.2 7.8l-4 4.4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}
+
+/** Placed by CSS on the staves: top right beside the portrait on phones, under it from 768px. */
+function SoundToggle({ sound }: { sound: ReturnType<typeof useSound> }) {
+  return (
+    <button
+      type="button"
+      className="sound-toggle"
+      aria-pressed={sound.on}
+      onPointerEnter={sound.preload}
+      onFocus={sound.preload}
+      onTouchStart={sound.preload}
+      onClick={sound.toggle}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.shiftKey) {
+          e.preventDefault();
+          sound.preview();
+        }
+      }}
+    >
+      <SpeakerIcon on={sound.on} />
+      <span>{sound.on ? soundLabels.on : soundLabels.off}</span>
+    </button>
+  );
 }
 
 /** A pen loop around one word: slightly irregular, open-ended, overlapping where it started. */
@@ -65,7 +173,8 @@ function Ring() {
 
 /** Sets the Greek program letters in the display serif, the rest of the line in the body face. */
 function ProgramLine({ text }: { text: string }) {
-  // Each sentence stays on one line, so a narrow screen breaks between them, never inside one.
+  // Each sentence is an inline-block, so a narrow screen breaks between them first. At large text
+  // sizes a sentence wider than the line wraps inside itself.
   const sentences = text.split(/(?<=\.)\s+/);
   return (
     <>
@@ -90,7 +199,8 @@ function ProgramLine({ text }: { text: string }) {
 }
 
 /**
- * The portrait is a button. Each press shows the next remark from Bach in a glass speech bubble.
+ * The portrait is a button. Each press shows the next remark from Bach in a glass speech bubble,
+ * the quotation alone (his name is read to screen readers only).
  * The bubble is absolutely placed, so it never moves layout, and it is a polite live region, so
  * the remark is announced while focus stays on the button. Escape or a press outside closes it.
  */
@@ -188,7 +298,8 @@ function placeBubble(fig: HTMLElement, btn: HTMLElement, bub: HTMLElement) {
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useStrings(ref, canvasRef);
+  const sound = useSound();
+  useStrings(ref, canvasRef, sound.control);
   const jpg = "jpg" as const;
   const bubble = useBubble();
   const bubbleId = useId();
@@ -246,9 +357,13 @@ export default function Hero() {
             data-open={bubble.open ? "" : undefined}
           >
             {quote && (
+              // Only the remark, in curly marks with the opening one hung in the margin. The speaker is
+              // the portrait itself, so his name is for screen readers only.
               <p key={bubble.index} className="bach-quote">
-                <span className="bach-quote-text">{quote.text}</span>
-                <span className="bach-quote-source">{quote.source}</span>
+                <span className="quote-open">{"\u201C"}</span>
+                {quote.text}
+                {"\u201D"}
+                <span className="sr-only"> {quote.author}</span>
               </p>
             )}
           </div>
@@ -280,11 +395,12 @@ export default function Hero() {
           <p className="rise hero-note" style={{ "--i": 3 } as React.CSSProperties}>
             <ProgramLine text={hero.note} />
           </p>
+          {/* The staff credit (hero.staffCredit) is in the footer's credits line, not under the hero. */}
           <div className="rise hero-footnote text-small" style={{ "--i": 4 } as React.CSSProperties}>
             <p>{hero.footnote}</p>
-            <p className="hero-credit">{hero.staffCredit}</p>
           </div>
         </div>
+        <SoundToggle sound={sound} />
       </div>
     </section>
   );

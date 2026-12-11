@@ -26,7 +26,7 @@ const summary = { base, https, generated: new Date().toISOString(), routes: {} }
 const httpOnly = new Set(["is-on-https", "redirects-http", "uses-http2"]);
 
 for (const route of routes) {
-  const url = base + (route === "/" ? "" : route.slice(1));
+  const url = base + (route === "/" ? "" : `${route.slice(1)}/`); // the prerendered route HTML, see lib.mjs urlFor
   const results = [];
   for (let i = 0; i < runs; i++) {
     const chrome = await launchChrome({ chromePath, chromeFlags: ["--headless=new", "--no-sandbox"] });

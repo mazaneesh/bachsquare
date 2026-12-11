@@ -18,7 +18,11 @@ Vite 6, React 19, TypeScript strict, Tailwind CSS 4 (via @tailwindcss/vite, toke
 | /apply | Phi Beta Jeta application | React.lazy |
 | /scouts | Beta Lambda Tau application | React.lazy |
 | /portfolio | Coming soon | React.lazy |
+| /writing | Writing index (the essay card, then the notes) | React.lazy |
+| /writing/:slug | One post from src/content/writing.ts; an unknown slug shows a not found page | React.lazy |
 | anything else | redirect to / | |
+
+Every route above except "anything else" is prerendered to static HTML at build time (see Build), so each page has its content before any script runs. GitHub Pages answers an unknown path with 404.html, which has an empty root and renders on the client.
 
 Home sections and anchor ids, in order: hero (#top), thesis (#thesis), programs (#programs), process (#process), team (#team), about the name (#name), then the footer. Nav items Thesis, Programs, Team go to /#thesis, /#programs, /#team. A ScrollToHash helper in the layout scrolls to the hash after navigation (instant under reduced motion) and scrolls to top on a route change without a hash. Section scroll-margin-top equals the nav height.
 
@@ -32,7 +36,8 @@ public/bach/                   portrait source, treated hero outputs, vector mar
 public/icons/                  favicon set, web manifest icons
 public/team/                   operator photos; public/team/web/ holds prepared variants
 public/og.jpg                  1200 by 630
-src/main.tsx  src/App.tsx
+src/main.tsx  src/App.tsx      client entry (hydrates a prerendered page, else renders) and routes
+src/entry-server.tsx           prerender entry, StaticRouter plus react-dom/static prerenderToNodeStream
 src/content/                   every visible string, plus meta.json and team-photos.json
 src/components/                shared and home components
 src/components/forms/          form field components
@@ -40,10 +45,24 @@ src/pages/                     Home.tsx Apply.tsx Scouts.tsx Portfolio.tsx
 src/lib/motion.ts              springs and helpers
 src/styles/index.css           tailwind import, @theme tokens, base layer
 scripts/lint-copy.mjs          copy lint (section 10 of the brief)
-scripts/build-404.mjs          404.html plus per route index.html copies with route meta
+scripts/build-404.mjs          404.html plus per route index.html copies with route meta, then the prerender
 scripts/prepare-team.mjs       converts and grades photos in public/team, writes src/content/team-photos.json
 qa/                            QA scripts, reports, screenshots
 ```
+
+## Build
+
+npm run build runs four steps:
+1. tsc -b, the type check.
+2. vite build, the client bundle in dist/.
+3. vite build --ssr src/entry-server.tsx --outDir node_modules/.bsv-ssr, the prerender bundle. vite.config.ts gives SSR builds no public files and no manifest. The bundle sits inside the repo so its imports of react, react-dom and react-router resolve to node_modules.
+4. node scripts/build-404.mjs, which writes 404.html (empty root), writes one index.html per route with that route's title, description, canonical URL, Open Graph tags and preloads, and then prerenders each route (home, /apply, /scouts, /portfolio, /writing and every post) into its page. The Writing routes come from dist/.vite/writing-routes.json, which the bsv-writing plugin in vite.config.ts writes.
+
+The prerender renders the same tree as the client (StrictMode, a router with the base path, App) at the URL with a trailing slash, as GitHub Pages redirects to it. prerenderToNodeStream waits for every lazy route, so the markup is complete, and an unlimited progressiveChunkSize keeps every resolved Suspense boundary in place with no inline script. The script fails the build if a page is empty or keeps a pending boundary. The root of each prerendered page carries data-path with its URL, and src/main.tsx hydrates (hydrateRoot) only when that matches the address, so a server that answers one path with another page renders afresh instead of hydrating the wrong markup.
+
+Rules for prerendered code: nothing touches window, document, matchMedia, IntersectionObserver or a canvas during render. Browser state goes in effects, or in useSyncExternalStore with a server snapshot (src/lib/useReducedMotion.ts assumes no motion preference until hydration ends, and useNavLocation in src/lib/current.ts leaves the hash empty until then, because the prerendered HTML cannot know it). Every page head keeps meta name="color-scheme" content="only light", and build-404.mjs adds it if index.html ever drops it.
+
+build-404.mjs always starts from dist/index.html with its root emptied, so running it twice gives the same output (the Pages workflow runs it again after npm run build). It takes --outDir and --ssrDir to build somewhere other than dist/ and node_modules/.bsv-ssr.
 
 ## Content contract (src/content)
 

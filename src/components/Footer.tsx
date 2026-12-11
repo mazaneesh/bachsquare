@@ -1,9 +1,9 @@
-import { NavLink, useLocation } from "react-router";
+import { NavLink } from "react-router";
 import { site } from "../../site.config.ts";
-import { footer, nav } from "../content/site.ts";
+import { footer, hero, nav } from "../content/site.ts";
 import { team } from "../content/team.ts";
 import Wordmark from "./Wordmark.tsx";
-import { currentFor } from "../lib/current.ts";
+import { currentFor, useNavLocation } from "../lib/current.ts";
 
 const base = import.meta.env.BASE_URL;
 
@@ -22,7 +22,7 @@ function Correspondence() {
 }
 
 export default function Footer() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash } = useNavLocation();
   const profiles = team.members.filter((m) => m.profileUrl && m.profileLabel);
   return (
     <footer className="border-t border-rule pb-[calc(40px+env(safe-area-inset-bottom))] pt-12 md:pt-16">
@@ -50,12 +50,13 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
-          <ul aria-label={footer.profilesLabel}>
+          <ul aria-label={footer.profilesLabel} className="min-w-0">
             {profiles.map((m) => (
-              <li key={m.slug}>
+              <li key={m.slug} className="min-w-0">
+                {/* A profile URL has no break opportunities. At large text sizes it must wrap anywhere, or it widens the page. */}
                 <a
                   href={m.profileUrl}
-                  className="inline-flex min-h-11 min-w-11 items-center text-ui text-accent underline underline-offset-4"
+                  className="inline-flex min-h-11 min-w-11 max-w-full items-center text-ui text-accent underline underline-offset-4 [overflow-wrap:anywhere]"
                 >
                   {m.profileLabel}
                 </a>
@@ -66,6 +67,8 @@ export default function Footer() {
         <div className="mt-10 flex flex-col gap-3 border-t border-rule pt-8">
           <Correspondence />
           <p className="text-small text-ink-soft">{footer.legal}</p>
+          {/* The credits line. The staff credit names the piece on the hero's background staves. */}
+          <p className="text-small text-ink-soft">{hero.staffCredit}</p>
           <p className="text-small text-ink-soft">{footer.copyright}</p>
         </div>
       </div>

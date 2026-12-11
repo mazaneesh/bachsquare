@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { nav } from "../content/site.ts";
 import Button from "./Button.tsx";
 import Wordmark from "./Wordmark.tsx";
-import { currentFor } from "../lib/current.ts";
+import { currentFor, useNavLocation } from "../lib/current.ts";
 import LazySheet, { preloadSheet } from "./LazySheet.tsx";
 
 const base = import.meta.env.BASE_URL;
@@ -14,7 +14,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
-  const { pathname, hash } = useLocation();
+  const { pathname, hash } = useNavLocation();
 
   const choose = (to: string) => (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -27,7 +27,16 @@ export default function Nav() {
     <header className="nav-shell">
       <nav aria-label={nav.ariaLabel} className="nav-capsule">
         <NavLink to="/" className="wordmark">
-          <img src={`${base}bach/mark.svg`} alt="" width={28} height={28} className="size-7" />
+          <span className="wordmark-mark">
+            <img src={`${base}bach/mark.svg`} alt="" width={28} height={28} className="size-7" />
+            <img
+              src={`${base}bach/mark-reversed.svg`}
+              alt=""
+              width={28}
+              height={28}
+              className="size-7 wordmark-mark-dark"
+            />
+          </span>
           <Wordmark />
         </NavLink>
 

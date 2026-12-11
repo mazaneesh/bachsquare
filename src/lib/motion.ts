@@ -10,9 +10,16 @@ export const ease = [0.22, 1, 0.36, 1] as const;
 /** Reduced motion equivalent for sheets and dialogs: opacity only, 150ms linear. */
 export const reducedFade: Transition = { duration: 0.15, ease: "linear" };
 
-/** Where a drag would end if it kept going, from release offset and velocity (px per second). */
-export function projectedOffset(offset: number, velocity: number): number {
-  return offset + velocity * 0.2;
+/** UIScrollView.DecelerationRate.normal: the share of velocity kept each millisecond. */
+export const decelerationRate = 0.998;
+
+/**
+ * Where a drag would end if it kept going, from release offset and velocity (px per second).
+ * Sum of the geometric decay (Designing Fluid Interfaces, WWDC 2018): v / 1000 x d / (1 - d),
+ * which is velocity x 0.499 s at the normal rate.
+ */
+export function projectedOffset(offset: number, velocity: number, rate: number = decelerationRate): number {
+  return offset + ((velocity / 1000) * rate) / (1 - rate);
 }
 
 export function prefersReducedMotion(): boolean {

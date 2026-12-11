@@ -23,6 +23,16 @@
       "cls": 0
     },
     {
+      "route": "writing",
+      "width": 390,
+      "cls": 0
+    },
+    {
+      "route": "writing-underwriting-to-the-revival",
+      "width": 390,
+      "cls": 0
+    },
+    {
       "route": "home",
       "width": 1280,
       "cls": 0
@@ -39,6 +49,16 @@
     },
     {
       "route": "portfolio",
+      "width": 1280,
+      "cls": 0
+    },
+    {
+      "route": "writing",
+      "width": 1280,
+      "cls": 0
+    },
+    {
+      "route": "writing-underwriting-to-the-revival",
       "width": 1280,
       "cls": 0
     }

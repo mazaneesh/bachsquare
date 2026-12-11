@@ -1,0 +1,80 @@
+Philosopher images (ink plate)
+
+Every source file comes from Wikimedia Commons. The licence of each was checked on 2026-12-10 in three places: the Commons API (imageinfo extmetadata), the file page categories, and the licence templates in the file page wikitext. Only public domain (PD-self, PD-US, PD-Art) and CC0 files were used. Several popular photographs are tagged "Public domain" in extmetadata because the sculpture is old, while the photograph itself is CC BY or CC BY-SA (for example File:Socrates_Louvre.jpg, File:Plato_Silanion_Musei_Capitolini_MC1377_(cropped).jpg and File:Marcus_Aurelius_Louvre_MR561_n01.jpg). Those were rejected, because the photographer's licence is what counts for a photograph of a three-dimensional object.
+
+Derived works in this folder ({key}-{ratio}-{width}.avif, .webp, .jpg) carry the "ink plate" treatment of DESIGN.md v4, made by one script for every image:
+- converted to monochrome, then tone mapped from ink #161310 (shadows) through a slight brass #D9C7A3 midtone to paper #F4EFE6 (highlights), with lifted blacks and no pure black or white;
+- film grain of the same strength and shape as the pillar images and the hero portrait;
+- sculptures and the photograph: the original museum or studio backdrop is replaced by a smooth near-ink ground with a soft glow behind the subject on the light side and a vignette. The subject was separated with a colour and edge based flood fill from the frame edges (no machine learning). Where the source frame cuts through the subject (the base of a bust, a cropped shoulder) the subject fades into the ground. A gentle light gradient from the upper left and a mild local contrast lift were applied;
+- the painting and the engraving keep their own background, darkened toward ink outside a soft oval around the figures.
+Crops are 3:2 (subject placed right of centre, with dark space on the left) and 4:5. Where a crop is wider than the source photograph, the extra area is the generated ink ground, not stretched image. Nothing is upscaled: widths larger than the crop's source pixels are not exported. Nothing was drawn, painted or generated on the subjects.
+
+
+socrates
+Title: Head of Socrates, marble, Roman (Commons categories give 4th century and Ancient Roman marble busts of men)
+Holding: Ephesus Museum, Selçuk, Turkey
+Photograph: Yalgin, 31 July 2024
+Source file: https://commons.wikimedia.org/wiki/File:Bust_of_Socrates_in_Ephesus_Museum,_Selçuk,_Turkey.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/5/56/Bust_of_Socrates_in_Ephesus_Museum%2C_Sel%C3%A7uk%2C_Turkey.jpg (3060 x 4080 px)
+Licence: CC0. Wikitext {{self|cc-zero}}. extmetadata LicenseShortName "CC0", AttributionRequired "false". Category CC-Zero.
+Note: chosen over the Louvre and Vatican copies because every Louvre Socrates photograph on Commons is CC BY or CC BY-SA, and the public domain Vatican photograph (File:Socrates_Pio-Clementino_Inv314.jpg, Jastrow) is set against speckled granite that could not be separated cleanly from the shadowed side of the face. The museum label date is not given on the file page, so the credit gives no century.
+
+plato
+Title: Head of Plato, Roman copy after the portrait by Silanion (the original was set up in the Academy after Plato's death in 348/347 BC)
+Holding: Glyptothek, Munich, Inv. 548 (Boehringer Collection, bought in 1930 at Tusculum)
+Photograph: Bibi Saint-Pol, 8 February 2007
+Source file: https://commons.wikimedia.org/wiki/File:Head_Platon_Glyptothek_Munich_548.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/7/7d/Head_Platon_Glyptothek_Munich_548.jpg (1619 x 2251 px)
+Licence: Public domain. Wikitext {{PD-self}}. extmetadata License "pd", Copyrighted "False", AttributionRequired "false".
+Note: this is a head, not a bust. The Writing caption "Marble bust of Plato" should read "Marble head of Plato".
+
+aristotle
+Title: Bust of Aristotle, marble, Roman copy after a Greek bronze by Lysippos (about 330 BC). The alabaster mantle is a modern addition.
+Holding: Palazzo Altemps (Museo Nazionale Romano), Rome, Inv. 8575 (Ludovisi collection)
+Photograph: Jastrow, 2006
+Source file: https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/a/ae/Aristotle_Altemps_Inv8575.jpg (1700 x 2275 px)
+Licence: Public domain. Wikitext {{PD-self}}, {{PD-art-70-3d}}, {{PD-old-auto}}. extmetadata License "pd", Copyrighted "False".
+
+seneca (the Pseudo-Seneca)
+Title: The "Pseudo-Seneca", marble head, Roman copy of a lost Hellenistic original (2nd century BC). Long identified as Seneca until an inscribed portrait of Seneca was found in 1813. It may represent Hesiod.
+Holding: British Museum, London, GR 1962.8-24.1
+Photograph: Marie-Lan Nguyen (Jastrow), 2011
+Source file: https://commons.wikimedia.org/wiki/File:Pseudo-Seneca_BM_GR1962.8-24.1.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/3/36/Pseudo-Seneca_BM_GR1962.8-24.1.jpg (2533 x 3800 px)
+Licence: Public domain. Wikitext |permission = {{PD-self}}. extmetadata License "pd", Copyrighted "False".
+Note: every Commons photograph of the inscribed Berlin double herm of Socrates and Seneca is CC BY or CC BY-SA (Marcus Cyron, Calidius, Carole Raddato, Mark Landon), as is the Prado Seneca (Jean-Pol Grandmont). So no public domain photograph of an authentic Seneca portrait was available, and the Pseudo-Seneca is used and labelled as such.
+
+marcus-aurelius
+Title: Bust of Marcus Aurelius, marble, Roman, Antonine period, about AD 161 to 169
+Holding: Musée du Louvre, MR 561. Photographed while on loan to the Metropolitan Museum of Art, New York (L.2008.49)
+Photograph: PierreSelim
+Source file: https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_-_MET_-_MR_561_-_L.2008.49.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/1/13/Marcus_Aurelius_-_MET_-_MR_561_-_L.2008.49.jpg (3263 x 4894 px)
+Licence: CC0. Wikitext |permission={{self|cc0}}. extmetadata LicenseShortName "CC0", AttributionRequired "false".
+
+vivekananda
+Title: Swami Vivekananda, the "Chicago pose"
+Photographer: Thomas Harrison, Harrison Studio, Central Music Hall, Chicago, September 1893
+Source file: https://commons.wikimedia.org/wiki/File:Swami_Vivekananda_1893_Scanned_Image.jpg
+Original download: https://upload.wikimedia.org/wikipedia/commons/8/80/Swami_Vivekananda_1893_Scanned_Image.jpg (1312 x 1910 px)
+Licence: Public domain in the United States. Wikitext {{PD-US}} (published before 1931). extmetadata License "pd", Copyrighted "False".
+Note: the file is a scan of a later hand tinted print of the Harrison photograph (orange turban, red robe), so the colour is not original. The ink plate treatment removes it. The file's date field says 1893-01, but its description gives September 1893, which matches the Parliament of Religions. The 4:5 crop is 1253 px wide, the largest the source allows, so it is exported at 640 and 1253.
+
+shankara
+Title: Adi Shankaracharya with disciples (Srimad Guru Adi Shankaracharya)
+Artist: Raja Ravi Varma (1848 to 1906)
+Date: about 1904
+Medium: oleograph print (Commons categories: Lithograph or Oleograph prints by Raja Ravi Varma, Chitrashala Press)
+Source file: https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma_-_Sankaracharya.jpg (from Google Arts and Culture, adi-shankaracharya/WgFvX3x6i0ckfQ)
+Original download: https://upload.wikimedia.org/wikipedia/commons/e/e3/Raja_Ravi_Varma_-_Sankaracharya.jpg (5146 x 7262 px)
+Licence: Public domain. Wikitext {{PD-Art|PD-old-auto-expired|deathyear=1906}}. Categories PD-Art (PD-old-auto-expired), PD-old-100-expired.
+
+veracini
+Title: Francesco Maria Veracini ("Francesco Mª Veracini Fiorentino"), engraved portrait with violin
+Artist: engraved by J. June after a painting by Franz Ferdinand Richter
+Date: 1744 (dated on the plate)
+Source file: https://commons.wikimedia.org/wiki/File:Veracini.jpg (scan from meisterdrucke.de)
+Original download: https://upload.wikimedia.org/wikipedia/commons/b/b6/Veracini.jpg (878 x 1024 px)
+Licence: Public domain. Wikitext {{PD-Art|PD-old-100-expired}}. extmetadata License "pd", Copyrighted "False".
+Note: the operator's reference was an oil portrait of Veracini seated beside music books and a scroll, usually attributed to Frans van der Mijn. No copy of that painting exists on Wikimedia Commons (searched by name, artist and the Wikidata item Q713268, whose image is this engraving). This 1744 engraving is the best public domain portrait of Veracini available. The source is small, so both crops are exported at 640 px only. The plate border and the lettering are cropped out.

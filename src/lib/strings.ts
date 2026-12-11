@@ -10,6 +10,13 @@
  * The staves carry the opening bars of a score (src/content/score.ts), engraved by hand in bass
  * clef: clef, key signature, noteheads, stems, beams in groups, ledger lines, accidentals and bar
  * lines. Every glyph rides the displacement of the line it sits on, so a pluck moves the notes too.
+ *
+ * Notes that sound: when the page passes onNote (Hero.tsx, once the visitor turns sound on), a
+ * pointer within 10 px of a notehead's drawn centre, or a finger that taps or crosses it, calls
+ * onNote with the note's true pitch. A note sounds again only after the pointer has left it, and
+ * never twice within 150 ms. Moves are tested as segments, so a fast sweep across a bar still
+ * plays its notes in order. A sounding note flashes accent and plucks its line a little, except
+ * under reduced motion, where only the sound remains.
  */
 import { score } from "../content/score.ts";
 
@@ -29,6 +36,10 @@ const BASE_ALPHA = 0.14;
 const HOT_ALPHA = 0.62;
 const NOTE_ALPHA = 0.18; // noteheads and beams, a touch stronger than the lines
 const QUIET_ALPHA = 0.075; // behind the hero copy, so the headline stays the focus and small text keeps its contrast
+const HIT_RADIUS = 10; // css px from a notehead's centre, for a mouse or pen
+const TOUCH_RADIUS = 14; // a fingertip is less precise
+const RETRIGGER_MS = 150;
+const FLASH_DECAY = 0.93; // per step, about a third of a second
 
 type Wave = {
   y: number; // rest position in css px
@@ -41,8 +52,12 @@ type Wave = {
 type Pluck = { wave: Wave; at: number; amp: number; left: number; delay: number };
 
 export type StringsOptions = {
-  /** Draw one static frame and attach no input listeners (reduced motion, save data). */
+  /** Draw one static frame and attach no pluck listeners (reduced motion, save data). Notes still sound. */
   still: boolean;
+  /** Called with a note's pitch in Hz and a delay in seconds when a notehead is played. */
+  onNote?: (hz: number, delay: number) => void;
+  /** Whether notes play now (the sound toggle). Nothing is tested, flashed or plucked while false. */
+  notesOn?: () => boolean;
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -52,21 +67,25 @@ const NONE = 0;
 const SHARP = 1;
 const NATURAL = 2;
 const FLAT = 3;
-type Note = { s: number; acc: number };
-type Placed = Note & { x: number };
+type Note = { s: number; acc: number; hz: number };
+type Placed = Note & { x: number; flash: number; last: number };
 type Group = { notes: Placed[]; up: boolean; xs: number[]; y0: number; slope: number };
 type System = { staff: number; left: number; notes: Placed[]; groups: Group[]; bars: number[] };
 
 const LETTERS = "CDEFGAB";
 const SHARP_ORDER = "FCGDAEB";
-type Pitch = { letter: string; alter: number; s: number };
+const SEMITONE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+type Pitch = { letter: string; alter: number; s: number; hz: number };
 function pitch(name: string): Pitch | null {
   const m = /^([A-G])(#|b)?(-?\d)$/.exec(name.trim());
   if (!m) return null;
   const letter = m[1] ?? "C";
+  const alter = m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0;
   // Diatonic steps above G2, the bottom line of the bass staff.
   const s = LETTERS.indexOf(letter) + 7 * Number(m[3]) - (4 + 14);
-  return { letter, alter: m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0, s };
+  // Equal temperament, A4 = 440 Hz, so G2 is 98.00 Hz.
+  const midi = 12 * (Number(m[3]) + 1) + (SEMITONE[letter] ?? 0) + alter;
+  return { letter, alter, s, hz: 440 * 2 ** ((midi - 69) / 12) };
 }
 const pitches = score.bars.map((bar) => bar.map(pitch).filter((p): p is Pitch => p !== null));
 
@@ -90,7 +109,7 @@ const parsed: Note[][] = pitches.map((bar) => {
     const now = held.get(p.s) ?? keyAlter;
     held.set(p.s, p.alter);
     const acc = p.alter === now ? NONE : p.alter === 1 ? SHARP : p.alter === -1 ? FLAT : NATURAL;
-    return { s: p.s, acc };
+    return { s: p.s, acc, hz: p.hz };
   });
 });
 
@@ -121,7 +140,7 @@ const COMMON = path(
     "M1.36 -0.5 A0.2 0.2 0 1 1 0.96 -0.5 A0.2 0.2 0 1 1 1.36 -0.5 Z",
 );
 
-export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still }: StringsOptions): () => void {
+export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still, onNote, notesOn }: StringsOptions): () => void {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return () => {};
 
@@ -149,7 +168,6 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   let frame = 0;
   let last = 0;
   let carry = 0;
-  let lastInput = 0;
 
   /* Layout: staves at fixed fractions of the hero height, line gap from the viewport width. */
   function layout() {
@@ -205,7 +223,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         const start = sys.notes.length;
         notes.forEach((n) => {
           if (n.acc !== NONE) k += 0.6 * u;
-          sys.notes.push({ ...n, x: k });
+          sys.notes.push({ ...n, x: k, flash: 0, last: -Infinity });
           k += u;
         });
         x += (16.6 + 0.6 * notes.filter((n) => n.acc !== NONE).length) * u;
@@ -285,10 +303,14 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         heat[i] = e > h ? e : h;
       }
     }
+    for (const sys of systems) {
+      for (const n of sys.notes) if (n.flash > 0) n.flash = n.flash < 0.02 ? 0 : n.flash * FLASH_DECAY;
+    }
   }
 
   function energetic(): boolean {
     if (queue.length) return true;
+    for (const sys of systems) for (const n of sys.notes) if (n.flash > 0) return true;
     for (const w of waves) {
       for (let i = 1; i < POINTS - 1; i++) {
         if (Math.abs(w.u[i] ?? 0) > SLEEP_EPSILON || Math.abs((w.u[i] ?? 0) - (w.p[i] ?? 0)) > SLEEP_EPSILON * 0.5) return true;
@@ -304,6 +326,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       w.p.fill(0);
       w.heat.fill(0);
     }
+    for (const sys of systems) for (const n of sys.notes) n.flash = 0;
   }
 
   /* Sampling the live strings for the score. Lines of a staff from the top are 0 to 4, and staff
@@ -469,6 +492,17 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
           c.closePath();
           c.fill();
         }
+
+        // A note that just sounded flashes accent over its head.
+        for (const p of g.notes) {
+          if (p.flash <= 0) continue;
+          const y = restY(st, p.s) + shift(st, p.s, p.x);
+          const a = (inQuiet(p.x, y) ? 0.4 : 0.8) * p.flash;
+          c.fillStyle = `rgba(${ACCENT[0]},${ACCENT[1]},${ACCENT[2]},${a.toFixed(3)})`;
+          c.beginPath();
+          c.ellipse(p.x, y, hw * 1.08, 0.5 * gap, -0.36, 0, Math.PI * 2);
+          c.fill();
+        }
       }
     }
   }
@@ -543,15 +577,102 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   }
   watchDpr();
 
+  /* Input. Listeners sit on window so the content above the canvas keeps every event. */
+  const maxAmp = () => Math.min(gap * 1.4, 18);
+  const toLocal = (cx: number, cy: number) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: cx - r.left, y: cy - r.top, inside: cy >= r.top && cy <= r.bottom };
+  };
+
+  /* Notes that sound. Each move is a segment; every head within the radius of it that the pointer
+     was not already over plays, in the order the segment reaches them. */
+  let over = new Set<Placed>();
+  const headY = (st: number, p: Placed) => restY(st, p.s) + (still ? 0 : shift(st, p.s, p.x));
+  function playNotes(x0: number, y0: number, x1: number, y1: number, ms: number, radius: number, now: number) {
+    if (!onNote || !notesOn?.() || !onscreen) {
+      over = new Set();
+      return;
+    }
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len2 = dx * dx + dy * dy;
+    const hits: { t: number; p: Placed; st: number }[] = [];
+    const next = new Set<Placed>();
+    const r2 = radius * radius;
+    for (const sys of systems) {
+      for (const p of sys.notes) {
+        const hy = headY(sys.staff, p);
+        const t = len2 ? clamp(((p.x - x0) * dx + (hy - y0) * dy) / len2, 0, 1) : 1;
+        const ex = x0 + dx * t - p.x;
+        const ey = y0 + dy * t - hy;
+        if (ex * ex + ey * ey <= r2 && !over.has(p)) hits.push({ t, p, st: sys.staff });
+        if ((x1 - p.x) ** 2 + (y1 - hy) ** 2 <= r2) next.add(p);
+      }
+    }
+    over = next;
+    hits.sort((a, b) => a.t - b.t);
+    const spread = Math.min(Math.max(0, ms), 120);
+    for (const { t, p, st } of hits) {
+      if (now - p.last < RETRIGGER_MS) continue;
+      p.last = now;
+      const delay = (t * spread) / 1000;
+      onNote(p.hz, delay);
+      if (!still) {
+        p.flash = 1;
+        const w = lineOf(st, p.s);
+        if (w) pluck(w, p.x, maxAmp() * 0.3, Math.round(delay / STEP));
+        wake();
+      }
+    }
+  }
+  // For QA (qa/sound.mjs): the noteheads' centres in viewport coordinates, with their pitches.
+  Object.defineProperty(canvas, "notePositions", {
+    configurable: true,
+    value: () => {
+      const r = canvas.getBoundingClientRect();
+      return systems.flatMap((sys) => sys.notes.map((p) => ({ x: r.left + p.x, y: r.top + headY(sys.staff, p), hz: p.hz })));
+    },
+  });
+
+  let mouse: { x: number; y: number; t: number } | null = null;
+  const onPointerMove = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    if (!onscreen) {
+      mouse = null;
+      return;
+    }
+    const { x, y, inside } = toLocal(e.clientX, e.clientY);
+    const near = mouse && (inside || (mouse.y >= 0 && mouse.y <= height));
+    if (near && mouse && !still) sweep(mouse.x, mouse.y, x, y, e.timeStamp - mouse.t);
+    if (inside || near) playNotes(mouse?.x ?? x, mouse?.y ?? y, x, y, mouse ? e.timeStamp - mouse.t : 0, HIT_RADIUS, e.timeStamp);
+    mouse = { x, y, t: e.timeStamp };
+  };
+  const onPointerOut = (e: PointerEvent) => {
+    if (!e.relatedTarget) {
+      mouse = null;
+      over = new Set();
+    }
+  };
+
   if (still) {
+    // Reduced motion or save data: no plucks and no flash, but notes still sound when turned on.
+    const onTouch = (e: TouchEvent) => {
+      for (const t of Array.from(e.changedTouches)) {
+        const { x, y, inside } = toLocal(t.clientX, t.clientY);
+        if (inside) playNotes(x, y, x, y, 0, TOUCH_RADIUS, e.timeStamp);
+      }
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerout", onPointerOut, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
     return () => {
       ro.disconnect();
       dprQuery?.removeEventListener("change", onDpr);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerout", onPointerOut);
+      window.removeEventListener("touchstart", onTouch);
     };
   }
-
-  /* Input. Listeners sit on window so the content above the canvas keeps every event. */
-  const maxAmp = () => Math.min(gap * 1.4, 18);
 
   // Crossing test between two points in canvas space. Plucks every string the segment crosses,
   // later crossings slightly later, so a fast sweep strums instead of striking all at once.
@@ -577,26 +698,6 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     }
   }
 
-  const toLocal = (cx: number, cy: number) => {
-    const r = canvas.getBoundingClientRect();
-    return { x: cx - r.left, y: cy - r.top, inside: cy >= r.top && cy <= r.bottom };
-  };
-
-  let mouse: { x: number; y: number; t: number } | null = null;
-  const onPointerMove = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
-    if (!onscreen) {
-      mouse = null;
-      return;
-    }
-    const { x, y, inside } = toLocal(e.clientX, e.clientY);
-    lastInput = e.timeStamp;
-    if (mouse && (inside || (mouse.y >= 0 && mouse.y <= height))) sweep(mouse.x, mouse.y, x, y, e.timeStamp - mouse.t);
-    mouse = { x, y, t: e.timeStamp };
-  };
-  const onPointerOut = (e: PointerEvent) => {
-    if (!e.relatedTarget) mouse = null;
-  };
 
   // Touch: a tap plucks the nearest string, a drag strums whatever it crosses, and a sideways
   // drag along a staff keeps exciting the line under the finger.
@@ -618,8 +719,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     for (const t of Array.from(e.changedTouches)) {
       const { x, y, inside } = toLocal(t.clientX, t.clientY);
       if (!inside) continue;
-      lastInput = e.timeStamp;
       touches.set(t.identifier, { x, y, t: e.timeStamp, slide: 0 });
+      playNotes(x, y, x, y, 0, TOUCH_RADIUS, e.timeStamp);
       const { w, d } = nearest(y);
       const reach = Math.max(14, gap * 1.2);
       if (w && d < reach) pluck(w, x, maxAmp() * 0.7 * (1 - d / (reach * 1.5)) * (y >= w.y ? 1 : -1));
@@ -631,8 +732,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       if (!prev) continue;
       const { x, y } = toLocal(t.clientX, t.clientY);
       const ms = e.timeStamp - prev.t;
-      lastInput = e.timeStamp;
       sweep(prev.x, prev.y, x, y, ms);
+      playNotes(prev.x, prev.y, x, y, ms, TOUCH_RADIUS, e.timeStamp);
       const dx = x - prev.x;
       if (Math.abs(dx) > 3) {
         const { w, d } = nearest(y);
@@ -658,22 +759,6 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   window.addEventListener("touchend", onTouchEnd, { passive: true });
   window.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
-  /* A faint sympathetic pluck now and then, so the staff is alive before anyone touches it. */
-  let ambient = 0;
-  const scheduleAmbient = () => {
-    ambient = window.setTimeout(
-      () => {
-        if (onscreen && visible && performance.now() - lastInput > 2500) {
-          const w = waves[Math.floor(Math.random() * waves.length)];
-          if (w) pluck(w, width * (0.15 + Math.random() * 0.7), (1.2 + Math.random() * 1.1) * (Math.random() < 0.5 ? -1 : 1));
-        }
-        scheduleAmbient();
-      },
-      2800 + Math.random() * 2600,
-    );
-  };
-  scheduleAmbient();
-
   const io = new IntersectionObserver(([entry]) => {
     onscreen = !!entry?.isIntersecting;
     if (onscreen) wake();
@@ -687,7 +772,6 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
 
   return () => {
     cancelAnimationFrame(frame);
-    clearTimeout(ambient);
     ro.disconnect();
     dprQuery?.removeEventListener("change", onDpr);
     io.disconnect();

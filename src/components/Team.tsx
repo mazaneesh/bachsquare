@@ -106,7 +106,6 @@ function Card({ m }: { m: CardMember }) {
   return (
     <article
       aria-labelledby={headingId}
-      data-glow=""
       className="reveal surface-card flex flex-col overflow-hidden"
     >
       <Portrait slug={m.slug} name={m.name} />

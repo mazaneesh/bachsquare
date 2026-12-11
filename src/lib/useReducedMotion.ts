@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const query = "(prefers-reduced-motion: reduce)";
 
+function subscribe(onChange: () => void): () => void {
+  const mq = window.matchMedia(query);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+const current = () => window.matchMedia(query).matches;
+// The prerendered HTML assumes no preference, and hydration starts from the same value.
+const prerendered = () => false;
+
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
+  return useSyncExternalStore(subscribe, current, prerendered);
 }

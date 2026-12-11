@@ -163,17 +163,9 @@
       "pass": true
     },
     {
-      "fg": "ink-50",
-      "bg": "paper",
-      "use": "catalogue titles stepped back while another is hovered (large text)",
-      "minimum": 3,
-      "ratio": 3.38,
-      "pass": true
-    },
-    {
       "fg": "accent",
       "bg": "paper",
-      "use": "catalogue notes, text call to action",
+      "use": "text call to action",
       "minimum": 4.5,
       "ratio": 8.14,
       "pass": true
@@ -184,14 +176,6 @@
       "use": "speech bubble remark, worst case over the headline",
       "minimum": 4.5,
       "ratio": 12.64,
-      "pass": true
-    },
-    {
-      "fg": "ink-soft",
-      "bg": "glass-over-ink",
-      "use": "speech bubble source line, worst case over the headline",
-      "minimum": 4.5,
-      "ratio": 5.03,
       "pass": true
     }
   ],

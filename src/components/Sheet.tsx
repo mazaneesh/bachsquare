@@ -81,9 +81,12 @@ function Panel({ onClose, labelledBy, children, initialFocusRef, returnFocusRef,
     entered.current = true;
 
     if (mode === "sheet") {
-      if (first) y.set(travel);
+      /* First open: y starts parked at OFFSCREEN. set() would record that 10000 to travel step as
+         velocity (hundreds of thousands of px/s) and launch the sheet off the top of the screen.
+         jump() moves it without velocity, so the first present starts from rest like every later one. */
+      if (first) y.jump(travel);
       progress.set(1);
-      const velocity = releaseVelocity.current ?? y.getVelocity();
+      const velocity = first ? 0 : (releaseVelocity.current ?? y.getVelocity());
       releaseVelocity.current = null;
       const controls = animate(y, isPresent ? 0 : travel, {
         ...sheet,
@@ -231,7 +234,7 @@ function Panel({ onClose, labelledBy, children, initialFocusRef, returnFocusRef,
           {isBottom && (
             <span
               aria-hidden="true"
-              className="absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-rule"
+              className="sheet-grabber absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-rule"
             />
           )}
           <div

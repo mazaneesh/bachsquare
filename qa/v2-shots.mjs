@@ -163,19 +163,6 @@ for (const [w, h] of [
     await shot(page, `pillarimg-b-${tag}`);
     await page.context().close();
   }
-  if (want(`catalogue-${tag}`)) {
-    const page = await open(w, h);
-    await toSection(page, "#catalogue", 40);
-    await shot(page, `catalogue-${tag}`);
-    await toSection(page, ".works", w < 768 ? 120 : 160);
-    if (w >= 768) {
-      const box = await page.locator(".work").nth(2).boundingBox();
-      await page.mouse.move(box.x + 200, box.y + box.height / 2);
-      await page.waitForTimeout(600);
-    }
-    await shot(page, `catalogue-hover-${tag}`);
-    await page.context().close();
-  }
   if (want(`voices-${tag}`)) {
     const page = await open(w, h);
     await toSection(page, "#voices", 20);

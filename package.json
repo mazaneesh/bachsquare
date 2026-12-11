@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/build-404.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.bsv-ssr && node scripts/build-404.mjs",
     "preview": "vite preview",
     "lint": "node scripts/lint-copy.mjs",
     "typecheck": "tsc -b --noEmit",
-    "team": "node scripts/prepare-team.mjs"
+    "team": "node scripts/prepare-team.mjs && node scripts/prepare-avatars.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

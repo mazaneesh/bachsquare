@@ -18,12 +18,10 @@ c["paper-72"] = mix(c.paper, c.ink, 0.72);
 c["paper-38"] = mix(c.paper, c.ink, 0.38);
 // v3. Score glyphs behind the hero copy are ink at 7.5%, elsewhere 18% (no text sits there). The thesis act
 // adds paper at 60% for timeline labels and dimmed events, and a lifted accent for the rail and 1829. The
-// catalogue steps unhovered titles back to ink at 50%. The speech bubble is paper glass at 88% over the
-// hero; the worst case is ink directly behind it.
+// speech bubble is paper glass at 88% over the hero; the worst case is ink directly behind it.
 c["note-quiet"] = mix(c.ink, c.paper, 0.075);
 c["paper-60"] = mix(c.paper, c.ink, 0.6);
 c["accent-dark"] = "#E0A196";
-c["ink-50"] = mix(c.ink, c.paper, 0.5);
 c["glass-over-ink"] = mix(c.paper, c.ink, 0.88);
 const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = (h) => {
@@ -56,10 +54,8 @@ const pairs = [
   ["ink-soft", "note-quiet", "hero subhead, program line and footnote where they cross a notehead or beam"],
   ["paper-60", "ink", "timeline stage labels, and years and events before the rail reaches them"],
   ["accent-dark", "ink", "timeline rail, the 1829 year and dot"],
-  ["ink-50", "paper", "catalogue titles stepped back while another is hovered (large text)", 3],
-  ["accent", "paper", "catalogue notes, text call to action"],
+  ["accent", "paper", "text call to action"],
   ["ink", "glass-over-ink", "speech bubble remark, worst case over the headline"],
-  ["ink-soft", "glass-over-ink", "speech bubble source line, worst case over the headline"],
   ["ink", "accent", "none, reference"],
 ].filter((p) => p[2] !== "none, reference");
 const results = pairs.map(([fg, bg, use, min = 4.5]) => {

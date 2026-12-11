@@ -8,7 +8,6 @@ function Card({ program, primary }: { program: Program; primary: boolean }) {
   return (
     <article
       aria-labelledby={headingId}
-      data-glow=""
       className="reveal surface-card program-card grid grid-cols-1 content-start lg:row-span-7 lg:grid-rows-subgrid"
     >
       <p aria-hidden="true" className="program-greek">

@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { NavLink } from "react-router";
+import { nav } from "../../content/site.ts";
 import type { FormContent } from "../../content/types.ts";
 import LazySheet, { preloadSheet } from "../LazySheet.tsx";
 import { animateScrollTo } from "../../lib/motion.ts";
@@ -21,6 +22,7 @@ export default function FormPage({ content }: { content: FormContent }) {
   const [open, setOpen] = useState(false);
   const [number, setNumber] = useState(0);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const actionRef = useRef<HTMLAnchorElement>(null);
   const preloaded = useRef(false);
   const headingId = `${uid}-sheet-heading`;
   const fieldId = (name: string) => `${uid}-${name}`;
@@ -111,11 +113,19 @@ export default function FormPage({ content }: { content: FormContent }) {
         onClose={() => setOpen(false)}
         presentation="adaptive"
         labelledBy={headingId}
+        initialFocusRef={actionRef}
         returnFocusRef={submitRef}
       >
-        <h2 id={headingId} className="text-h2">
-          {content.sheet.heading}
-        </h2>
+        {/* A visible way out besides the action that leaves the page. Focus starts on the action, Close is
+            one Tab away (the sheet traps Tab), and closing returns focus to Submit. */}
+        <div className="flex items-start justify-between gap-4">
+          <h2 id={headingId} className="text-h2">
+            {content.sheet.heading}
+          </h2>
+          <button type="button" className="nav-item -mr-3 shrink-0" onClick={() => setOpen(false)}>
+            {nav.close}
+          </button>
+        </div>
         <p className="mt-4 text-body">
           {parts.map((part, i) => (
             <span key={i}>
@@ -125,7 +135,7 @@ export default function FormPage({ content }: { content: FormContent }) {
           ))}
         </p>
         <div className="mt-8">
-          <NavLink to={content.sheet.button.to} className="form-button">
+          <NavLink ref={actionRef} to={content.sheet.button.to} className="form-button">
             {content.sheet.button.label}
           </NavLink>
         </div>

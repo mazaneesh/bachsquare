@@ -41,11 +41,23 @@
   .section {
     padding-block: var(--section-pad);
   }
+  /* Two plain-paper sections in a row (programs through about on the home page) share one gap
+     instead of stacking two full paddings: the later one keeps 40 percent of its top padding, so
+     each boundary is 1.4 paddings, 30 percent less. The hero, the dark act and the pillars are not
+     .section and keep theirs. */
+  .section + .section {
+    padding-top: calc(var(--section-pad) * 0.4);
+  }
+  /* About, the last block before the footer, closes the page without a full padding under it. */
+  #name.section {
+    padding-bottom: calc(var(--section-pad) * 0.6);
+  }
 
   /* ------------------------------------------------------------------ */
   /* Surface card. The v2 card: 24px radius, a near-white surface, a 1px rule ring and the floating
-     shadow. Add data-glow for a soft highlight that follows a mouse (installed in Layout.tsx, fine
-     hovering pointers only). Padding is the consumer's; nested radius is 24px minus that padding. */
+     shadow. Padding is the consumer's; nested radius is 24px minus that padding. Only cards that
+     open a page (the Writing cards, PostCard.tsx) add data-glow, a soft highlight that follows a mouse
+     (installed in Layout.tsx, fine hovering pointers only). Any other card does nothing on hover. */
   .surface-card {
     position: relative;
     isolation: isolate;
@@ -125,6 +137,15 @@
   .btn-secondary:hover {
     background: color-mix(in srgb, var(--color-ink) 6%, var(--color-paper));
   }
+  /* Greek program letters inside buttons, in the display serif like the cards and the hero line.
+     Same size step as .hero-greek. The colour is inherited, so the letters stay paper or ink, never
+     the accent. */
+  .btn-greek {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-size: 1.12em;
+    line-height: 1;
+  }
   @media (prefers-reduced-motion: reduce) {
     .btn:hover,
     .btn:active {
@@ -141,15 +162,40 @@
     top: 0;
     z-index: 50;
     padding-top: calc(env(safe-area-inset-top) + var(--nav-gap));
+    /* Landscape phones: the capsule never runs under the sensor housing or the rounded corners. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     pointer-events: none;
   }
+  /* The scroll edge: a gradient band from the top of the screen to the capsule's midline, so content
+     fades where it meets the bar instead of colliding with it in the gap above it (and under the
+     status bar in standalone mode). Gradient only, no blur, so there is no glass on glass. Over the
+     dark act --nav-edge turns to ink with the capsule (nav-edge-over-dark below). */
+  .nav-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: calc(env(safe-area-inset-top) + var(--nav-gap) + var(--nav-capsule) / 2);
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--nav-edge, rgba(244, 239, 230, 0.9)), transparent);
+  }
+  /* The capsule's content box lines up with the page container. min-height, not height, so the
+     wordmark and the pills stay inside the glass at 200 percent text. The width falls back to the
+     safe area when the insets are wider than the gutter's own clamp. */
   .nav-capsule {
     pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: var(--nav-capsule);
-    width: calc(min(100%, var(--container-page)) - 2 * var(--gutter) + 2 * var(--capsule-pad));
+    min-height: var(--nav-capsule);
+    padding-block: 4px;
+    width: min(
+      100%,
+      calc(
+        min(100% + env(safe-area-inset-left) + env(safe-area-inset-right), var(--container-page)) - 2 * var(--gutter) +
+          2 * var(--capsule-pad)
+      )
+    );
     margin-inline: auto;
     padding-inline: var(--capsule-pad);
     border-radius: 9999px;
@@ -167,11 +213,8 @@
       backdrop-filter: saturate(180%) blur(20px);
     }
   }
-  /* The pill controls at the ends sit 6px inside the capsule, concentric with it. */
-  .nav-apply,
-  .nav-menu {
-    margin-right: calc(6px - var(--capsule-pad));
-  }
+  /* The pill controls at the right end finish on the page's right content line, as every section
+     does. The capsule keeps its padding beyond it. */
   .nav-capsule .wordmark {
     margin-left: -2px;
   }
@@ -208,6 +251,7 @@
     0%,
     100% {
       --nav-ring: var(--color-accent);
+      --wordmark-sup: var(--color-accent);
       background-color: rgba(244, 239, 230, 0.66);
       color: var(--color-ink);
       box-shadow:
@@ -218,6 +262,7 @@
     1%,
     99% {
       --nav-ring: var(--color-paper);
+      --wordmark-sup: var(--color-accent-dark); /* the accent lifted for dark grounds, 8.6 to 1 on ink */
       background-color: rgba(22, 19, 16, 0.62);
       color: var(--color-paper);
       box-shadow:
@@ -226,18 +271,54 @@
         0 8px 24px rgba(0, 0, 0, 0.2);
     }
   }
+  /* The scroll-edge band's colour. --nav-edge-solid is the opaque pair a11y.css uses under Reduce
+     Transparency and Increase Contrast. */
+  @keyframes nav-edge-over-dark {
+    0%,
+    100% {
+      --nav-edge: rgba(244, 239, 230, 0.9);
+      --nav-edge-solid: var(--color-paper);
+    }
+    1%,
+    99% {
+      --nav-edge: rgba(22, 19, 16, 0.9);
+      --nav-edge-solid: var(--color-ink);
+    }
+  }
   /* The accent focus ring is under 2 to 1 on dark glass, so the keyframes above switch it to paper. */
   .nav-capsule :focus-visible {
     outline-color: var(--nav-ring, var(--color-accent));
   }
+  /* The nav mark: the positive mark on light glass, mark-reversed.svg on dark glass. Both share one
+     grid cell, so the swap never moves layout. */
+  .wordmark-mark {
+    display: grid;
+    flex: none;
+  }
+  .wordmark-mark > img {
+    grid-area: 1 / 1;
+  }
+  .wordmark-mark-dark {
+    opacity: 0;
+  }
   @keyframes nav-mark-over-dark {
     0%,
     100% {
-      filter: none;
+      opacity: 0;
     }
     1%,
     99% {
-      filter: invert(0.93) sepia(0.15);
+      opacity: 1;
+    }
+  }
+  @keyframes nav-mark-over-light {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    1%,
+    99% {
+      opacity: 0;
     }
   }
   @supports (animation-timeline: view()) and ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -253,7 +334,20 @@
       animation-timeline: --act;
       animation-range: exit-crossing 0% exit-crossing 100%;
     }
-    .nav-capsule .wordmark img {
+    /* The band flips when the act's edge crosses the band's middle, half way up from the capsule's. */
+    .nav-shell::before {
+      animation: nav-edge-over-dark linear;
+      animation-timeline: --act;
+      animation-range:
+        exit-crossing calc((var(--nav-gap) + var(--nav-capsule) / 2) / 2)
+        exit-crossing calc(100% + (var(--nav-gap) + var(--nav-capsule) / 2) / 2);
+    }
+    .nav-capsule .wordmark-mark > img:first-child {
+      animation: nav-mark-over-light linear;
+      animation-timeline: --act;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+    .nav-capsule .wordmark-mark-dark {
       animation: nav-mark-over-dark linear;
       animation-timeline: --act;
       animation-range: exit-crossing 0% exit-crossing 100%;
@@ -274,15 +368,19 @@
     letter-spacing: -0.01em;
     color: var(--color-ink);
   }
+  /* The superscript rule (qa/identity/usage.md). Em values here are the sup's own em, 0.612 of the
+     wordmark: 0.612em makes the figure 0.60 of the cap height, 0.551em puts its top on the h
+     ascender, and -0.048em leaves a 0.08em gap from the h stem. */
   .wordmark sup {
-    position: relative;
-    top: -0.1em;
-    margin-left: 1px;
-    font-size: 0.55em;
+    position: static;
+    margin-left: -0.048em;
+    font-size: 0.612em;
     line-height: 0;
-    vertical-align: super;
-    color: var(--color-accent);
-    font-weight: 500;
+    vertical-align: 0.551em;
+    font-weight: 600;
+    font-variation-settings: "opsz" 16;
+    font-synthesis-weight: none;
+    color: var(--wordmark-sup, var(--color-accent));
   }
   .wordmark-text {
     display: inline-block;
@@ -327,9 +425,9 @@
     }
     .hero-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: 48px;
+      column-gap: var(--grid-gap);
       padding-top: 24px;
-      padding-bottom: 64px;
+      padding-bottom: 48px;
     }
   }
 
@@ -354,9 +452,13 @@
     }
   }
   @media (min-width: 768px) {
+    /* Four columns of the shared grid, so the copy starts on column 5. The 16px pad gives the
+       portrait 40px of air and keeps it the width the sizes attribute in src/lib/hero.ts expects
+       (one third of the viewport less 64px from 960px, 336px from 1200px). */
     .hero-figure {
       grid-column: span 4 / span 4;
       width: 100%;
+      padding-right: 16px;
     }
     .hero-copy {
       grid-column: span 8 / span 8;
@@ -439,8 +541,87 @@
     line-height: var(--text-lead--line-height);
     color: var(--color-ink-soft);
   }
+  /* Each sentence is an inline-block, so a narrow line breaks between the sentences first. A sentence
+     wider than the line (text at 200 percent) still wraps inside itself instead of widening the page. */
   .hero-note-part {
-    white-space: nowrap;
+    display: inline-block;
+  }
+  /* The sound toggle for the staves: a small pill, absolutely placed so it never moves the hero's
+     layout. Phones: top right of the grid, beside the portrait and over the first staff. From 768px:
+     bottom left, under the portrait by the last staff. 44px tall, the site's minimum target. */
+  .hero-grid {
+    position: relative;
+  }
+  .sound-toggle {
+    position: absolute;
+    top: 12px;
+    right: var(--gutter);
+    /* Never over the portrait (11rem, 12rem from 400px, 7.5rem on short phones), even at large text. */
+    max-width: calc(100% - 2 * var(--gutter) - 11rem - 16px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--color-ink-soft) 70%, var(--color-paper));
+    background: rgba(244, 239, 230, 0.7);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    line-height: 1.2;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 160ms linear,
+      color 160ms linear,
+      border-color 160ms linear,
+      transform 420ms var(--ease-spring);
+  }
+  .sound-toggle:hover {
+    background: color-mix(in srgb, var(--color-ink) 6%, var(--color-paper));
+  }
+  .sound-toggle:active {
+    transform: scale(0.97);
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .sound-toggle[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .sound-icon {
+    flex: none;
+  }
+  @media (min-width: 400px) {
+    .sound-toggle {
+      max-width: calc(100% - 2 * var(--gutter) - 12rem - 16px);
+    }
+  }
+  @media (max-width: 767px) and (max-height: 800px) {
+    .sound-toggle {
+      top: 8px;
+      max-width: calc(100% - 2 * var(--gutter) - 7.5rem - 16px);
+    }
+  }
+  @media (min-width: 768px) {
+    .sound-toggle {
+      top: auto;
+      right: auto;
+      left: var(--gutter);
+      bottom: 48px;
+      max-width: none;
+    }
+  }
+  @media (min-width: 768px) and (max-height: 860px) {
+    .sound-toggle {
+      bottom: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sound-toggle:active {
+      transform: none;
+    }
   }
   .hero-greek {
     font-family: var(--font-display);
@@ -448,9 +629,6 @@
     font-size: 1.12em;
     line-height: 1;
     color: var(--color-ink);
-  }
-  .hero-footnote > p + p {
-    margin-top: 8px;
   }
   .hero-footnote {
     margin-top: 32px;
@@ -466,13 +644,48 @@
   }
   @media (min-width: 768px) {
     .hero-subhead {
-      margin-top: 28px;
+      margin-top: 24px;
     }
     .hero-actions {
       margin-top: 32px;
     }
     .hero-footnote {
-      margin-top: 40px;
+      margin-top: 24px;
+    }
+  }
+  /* The hero fits the first screen: headline, subhead, buttons and the program line on every size,
+     and the footnote too on desktop (checked at 1440x900 and 1280x800). Short screens take the
+     smaller steps of the 4px scale. */
+  @media (min-width: 768px) and (max-height: 860px) {
+    .hero-grid {
+      padding-top: 8px;
+      padding-bottom: 24px;
+    }
+    .hero-subhead {
+      margin-top: 20px;
+    }
+    .hero-actions {
+      margin-top: 24px;
+    }
+    .hero-note {
+      margin-top: 16px;
+    }
+    .hero-footnote {
+      margin-top: 20px;
+      padding-top: 12px;
+    }
+  }
+  @media (max-width: 767px) and (max-height: 800px) {
+    .hero-grid {
+      gap: 16px;
+      padding-top: 8px;
+    }
+    .hero-subhead,
+    .hero-note {
+      margin-top: 16px;
+    }
+    .hero-actions {
+      margin-top: 20px;
     }
   }
 
@@ -529,7 +742,7 @@
     --act-inset: 8px;
     --paper-60: #9b9790; /* paper at 60 percent on ink, 6.4 to 1 */
     --paper-72: #b3afa8; /* paper at 72 percent on ink */
-    --accent-dark: #e0a196; /* the accent, lifted for the dark act, 8.6 to 1 on ink */
+    --accent-dark: var(--color-accent-dark); /* the accent, lifted for the dark act, 8.6 to 1 on ink */
     margin-inline: var(--act-inset);
     border-radius: 28px;
     background: var(--color-ink);
@@ -550,10 +763,19 @@
     display: grid;
     timeline-scope: --statement;
   }
+  /* The split sits on the shared 12-column grid (--grid-gap): seven columns of statement, padded by
+     one gap, and five of timeline. */
   @media (min-width: 1024px) {
     .thesis-grid {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      column-gap: 64px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+    }
+    .thesis-track {
+      grid-column: span 7;
+      padding-right: var(--grid-gap);
+    }
+    .thesis-grid > .tl-col {
+      grid-column: span 5;
     }
   }
   .thesis-stage {
@@ -692,6 +914,7 @@
     display: flex;
     flex-direction: column;
     padding-top: 3px;
+    overflow-wrap: break-word; /* a long name at 200 percent text breaks instead of widening the page */
   }
   .tl-event {
     font-size: var(--text-body);
@@ -947,6 +1170,14 @@
       padding: 12px 0 0;
     }
   }
+  /* Tablet widths: a little less padding, so the tallest card (its image credit wraps here) still
+     fits below its sticky offset on a 660px screen (qa/consistency.mjs). */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .pillar-card {
+      column-gap: 32px;
+      padding: 32px;
+    }
+  }
   @media (min-width: 1024px) {
     .pillar-card {
       column-gap: 48px;
@@ -1180,9 +1411,10 @@
       transform 420ms var(--ease-spring),
       visibility 0s linear 420ms;
   }
+  /* The tail is not in this rule: a backdrop-filter on it would nest glass inside the bubble's own
+     backdrop root. At 18 by 12 px it needs no blur, only the body's fill. */
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .bach-bubble,
-    .bach-bubble::before {
+    .bach-bubble {
       background: rgba(244, 239, 230, 0.88);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       backdrop-filter: saturate(180%) blur(20px);
@@ -1205,7 +1437,8 @@
     top: -11px;
     width: 18px;
     height: 12px;
-    background: rgba(244, 239, 230, 0.97);
+    /* The body's fill: rgba(244, 239, 230, 0.88) on glass, 0.97 where there is no backdrop-filter. */
+    background: inherit;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
   /* From 768px, Hero.tsx measures the free space and sets data-place, the width and the offsets.
@@ -1230,27 +1463,36 @@
       transform: none;
     }
   }
+  /* The remark alone, in the italic serif, with the opening mark hung in the bubble's padding. */
   .bach-quote {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .bach-quote-text {
     font-family: var(--font-display);
     font-optical-sizing: auto;
     font-style: italic;
     font-size: 1.1875rem;
     line-height: 1.4;
+    text-wrap: pretty;
   }
-  .bach-quote-source {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
+
+  /* Set quotations (the bubble and the voices): curly marks around the text, the opening one hung
+     outside the text edge so the first letters line up with the lines below. */
+  .quote-open {
+    margin-inline-start: -0.4em;
+  }
+  /* The speaker: smaller, in the sans, after a dash. The name wraps under itself, not under the dash. */
+  .quote-attribution {
+    display: flex;
+    gap: 0.4em;
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .quote-dash {
+    flex: none;
     color: var(--color-ink-soft);
+    font-weight: 400;
   }
 
   /* ------------------------------------------------------------------ */
@@ -1263,7 +1505,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     border-top: 1px solid var(--color-rule);
   }
+  /* Each figure is a size container, so the value can never outgrow its cell (text at 200 percent). */
   .figure {
+    container-type: inline-size;
     padding-block: 24px;
     border-bottom: 1px solid var(--color-rule);
   }
@@ -1277,7 +1521,9 @@
   .figure-value {
     font-family: var(--font-display);
     font-optical-sizing: auto;
-    font-size: clamp(2.5rem, 1.4rem + 4.2vw, 5.25rem);
+    /* The widest value ("$1,685") is about 2.5em, so 38cqi keeps it inside the cell. The cap only
+       acts when the cell is too narrow for the clamp (text at 200 percent, or about 768px wide). */
+    font-size: min(clamp(2.5rem, 1.4rem + 4.2vw, 5.25rem), 38cqi);
     line-height: 1;
     letter-spacing: -0.025em;
     font-variant-numeric: lining-nums tabular-nums;
@@ -1312,99 +1558,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Catalogue: prior work as very large lines. */
-  .works {
-    margin-top: 48px;
-    border-top: 1px solid var(--color-rule);
-  }
-  .work {
-    position: relative;
-    display: grid;
-    gap: 8px;
-    padding-block: 24px 20px;
-    border-bottom: 1px solid var(--color-rule);
-    transition: opacity 220ms var(--ease-out);
-  }
-  .work:focus-visible {
-    outline-offset: 6px;
-    border-radius: 4px;
-  }
-  .work-title {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-size: clamp(2rem, 0.9rem + 4.6vw, 5.25rem);
-    line-height: 1.04;
-    letter-spacing: -0.022em;
-    text-wrap: balance;
-  }
-  .work-meta {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 16px;
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
-    color: var(--color-ink-soft);
-  }
-  .work-note {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-style: italic;
-    font-size: var(--text-lead);
-    line-height: 1.4;
-    color: var(--color-accent);
-  }
-  @media (min-width: 768px) {
-    .works {
-      margin-top: 64px;
-    }
-    .work {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: 40px;
-      align-items: end;
-      padding-block: 28px 24px;
-    }
-    .work-meta {
-      grid-column: 2;
-      grid-row: 1;
-      flex-direction: column;
-      align-items: flex-end;
-      padding-bottom: 0.6em;
-      text-align: right;
-    }
-    .work-note {
-      grid-column: 1 / -1;
-    }
-  }
-  /* Where a pointer can hover, the notes wait for hover or focus, and the other lines step back. */
-  @media (hover: hover) and (pointer: fine) {
-    .work-note {
-      opacity: 0;
-      transform: translate3d(0, -6px, 0);
-      transition:
-        opacity 180ms linear,
-        transform 420ms var(--ease-spring);
-    }
-    .work:hover .work-note,
-    .work:focus-visible .work-note {
-      opacity: 1;
-      transform: none;
-    }
-    /* Colour, not opacity: the rows carry the reveal animation, which owns their opacity. Ink at
-       half strength on paper stays above 3 to 1 for these large titles. */
-    .work-title {
-      transition: color 220ms var(--ease-out);
-    }
-    .works:has(.work:hover) .work:not(:hover) .work-title {
-      color: color-mix(in srgb, var(--color-ink) 50%, var(--color-paper));
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .work-note {
-      transform: none;
-    }
-  }
-
   /* A text call to action with a small arrow. */
   .text-cta {
     display: inline-flex;
@@ -1431,9 +1584,11 @@
 
   /* ------------------------------------------------------------------ */
   /* Voices */
+  /* minmax(0, 1fr), so one long word at 200 percent text cannot widen the column past the screen. */
   .voices {
     margin-top: 40px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
   .voices > li {
@@ -1452,11 +1607,11 @@
     .voices .voice-text {
       font-size: clamp(1.25rem, 0.9rem + 0.6vw, 1.5rem);
     }
-    /* Subgrid rows, so the bylines start on one line across the cards. */
+    /* Subgrid rows, so the attributions start on one line across the cards. */
     .voices > li,
     .voices .voice {
       display: grid;
-      grid-row: span 3;
+      grid-row: span 2;
       grid-template-rows: subgrid;
       row-gap: 0;
     }
@@ -1473,16 +1628,9 @@
       padding: 40px 40px 36px;
     }
   }
-  .voice-mark {
-    height: 0.42em;
-    font-family: var(--font-display);
-    font-size: 5rem;
-    line-height: 0.9;
-    color: var(--color-accent);
-  }
   .voice-text {
     flex: 1;
-    margin-top: 20px;
+    overflow-wrap: break-word;
     font-family: var(--font-display);
     font-optical-sizing: auto;
     font-style: italic;
@@ -1491,17 +1639,8 @@
     text-wrap: pretty;
   }
   .voice-by {
-    display: flex;
-    flex-direction: column;
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid var(--color-rule);
-  }
-  .voice-author {
-    font-weight: 500;
-  }
-  .voice-source {
-    color: var(--color-ink-soft);
+    margin-top: 24px;
+    overflow-wrap: break-word;
   }
 
   /* ------------------------------------------------------------------ */
@@ -1510,11 +1649,20 @@
     display: grid;
     gap: 40px;
   }
+  /* Four columns of heading (padded by one gap) and eight of answers, on the shared 12-column grid,
+     so the answers start on the hero copy's line. */
   @media (min-width: 1024px) {
     .questions-grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      column-gap: 64px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
       align-items: start;
+    }
+    .questions-head {
+      grid-column: span 4;
+      padding-right: var(--grid-gap);
+    }
+    .questions-grid > .faq {
+      grid-column: span 8;
     }
     .questions-head {
       position: sticky;

@@ -20,6 +20,9 @@ for (const [name, script] of [
   ["Contrast", "contrast.mjs"],
   ["Bundle", "bundle.mjs"],
   ["Glyphs", "glyphs.mjs"],
+  ["A11y states", "a11y-states.mjs"],
+  ["Sheet frames", "sheet-frames.mjs"],
+  ["Sound", "sound.mjs"],
 ]) {
   const r = run("node", [script]);
   const last = (r.stdout.trim().split("\n").pop() ?? "").trim() || r.stderr.trim().split("\n").pop();

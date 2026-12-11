@@ -1,0 +1,628 @@
+{
+  "failed": 0,
+  "checks": [
+    {
+      "state": "default",
+      "name": "capsule is glass by default (sanity)",
+      "ok": true,
+      "detail": "saturate(1.8) blur(20px)"
+    },
+    {
+      "state": "default",
+      "name": "capsule turns dark over the act (sanity for the scroll position)",
+      "ok": true,
+      "detail": "rgba(22, 19, 16, 0.62)"
+    },
+    {
+      "state": "default",
+      "name": "form control border at least 3:1 on paper (H4)",
+      "ok": true,
+      "detail": "color(srgb 0.536863 0.51451 0.479216) 3.28:1"
+    },
+    {
+      "state": "default",
+      "name": "color-scheme is light (L2)",
+      "ok": true,
+      "detail": "light"
+    },
+    {
+      "state": "reduced-transparency",
+      "name": "capsule opaque paper, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(244, 239, 230)",
+        "none"
+      ]
+    },
+    {
+      "state": "reduced-transparency",
+      "name": "capsule opaque ink over the act, paper text",
+      "ok": true,
+      "detail": [
+        "rgb(22, 19, 16)",
+        "rgb(244, 239, 230)"
+      ]
+    },
+    {
+      "state": "reduced-transparency",
+      "name": "sheet opaque, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(234, 227, 214)",
+        "none"
+      ]
+    },
+    {
+      "state": "reduced-transparency",
+      "name": "bubble and tail opaque, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(244, 239, 230)",
+        "rgb(244, 239, 230)"
+      ]
+    },
+    {
+      "state": "reduced-transparency",
+      "name": "submit bar opaque, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(244, 239, 230)",
+        "none"
+      ]
+    },
+    {
+      "state": "more-contrast",
+      "name": "capsule opaque paper, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(244, 239, 230)",
+        "none"
+      ]
+    },
+    {
+      "state": "more-contrast",
+      "name": "capsule opaque ink over the act, paper text",
+      "ok": true,
+      "detail": [
+        "rgb(22, 19, 16)",
+        "rgb(244, 239, 230)"
+      ]
+    },
+    {
+      "state": "more-contrast",
+      "name": "sheet opaque, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(244, 239, 230)",
+        "none"
+      ]
+    },
+    {
+      "state": "more-contrast",
+      "name": "bubble and tail opaque, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(244, 239, 230)",
+        "rgb(244, 239, 230)"
+      ]
+    },
+    {
+      "state": "more-contrast",
+      "name": "submit bar opaque, no blur",
+      "ok": true,
+      "detail": [
+        "rgb(244, 239, 230)",
+        "none"
+      ]
+    },
+    {
+      "state": "more-contrast",
+      "name": "--color-rule is #8C8478 (3.22:1 on paper)",
+      "ok": true,
+      "detail": "#8c8478"
+    },
+    {
+      "state": "more-contrast",
+      "name": "--color-ink-soft is #4A443C (8.40:1 on paper)",
+      "ok": true,
+      "detail": "#4a443c"
+    },
+    {
+      "state": "more-contrast",
+      "name": "capsule has a 1px ink edge",
+      "ok": true,
+      "detail": "rgb(22, 19, 16) 0px 0px 0px 1px, rgba(22, 19, 16, 0.08) 0px 8px 24px 0px"
+    },
+    {
+      "state": "more-contrast",
+      "name": "capsule has a 1px paper edge over the act",
+      "ok": true,
+      "detail": "rgb(244, 239, 230) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 8px 24px 0px"
+    },
+    {
+      "state": "more-contrast",
+      "name": "bubble has a 1px ink edge",
+      "ok": true,
+      "detail": "rgb(22, 19, 16) 0px 0px 0px 1px, rgba(22, 19, 16, 0.12) 0px 12px 32px 0px"
+    },
+    {
+      "state": "more-contrast",
+      "name": "sheet top edge is ink",
+      "ok": true,
+      "detail": "rgb(22, 19, 16)"
+    },
+    {
+      "state": "more-contrast",
+      "name": "grabber at least 3:1 on the sheet",
+      "ok": true,
+      "detail": "3.22:1"
+    },
+    {
+      "state": "more-contrast",
+      "name": "form control border at least 3:1 on paper",
+      "ok": true,
+      "detail": "color(srgb 0.490196 0.467843 0.435294) 3.87:1"
+    },
+    {
+      "state": "forced-colors",
+      "name": "capsule has a 1px solid border",
+      "ok": true,
+      "detail": [
+        "1px",
+        "solid",
+        "rgb(0, 0, 0)"
+      ]
+    },
+    {
+      "state": "forced-colors",
+      "name": "sheet has a 1px solid border",
+      "ok": true,
+      "detail": [
+        "1px",
+        "solid",
+        "rgb(0, 0, 0)"
+      ]
+    },
+    {
+      "state": "forced-colors",
+      "name": "bubble has a 1px solid border",
+      "ok": true,
+      "detail": [
+        "1px",
+        "solid",
+        "rgb(0, 0, 0)"
+      ]
+    },
+    {
+      "state": "forced-colors",
+      "name": "grabber is visible (forced-color-adjust none, CanvasText)",
+      "ok": true,
+      "detail": {
+        "background-color": "rgb(0, 0, 0)",
+        "forced-color-adjust": "none"
+      }
+    },
+    {
+      "state": "text-200",
+      "name": "/ footer profile links inside the viewport (H5 footer)",
+      "ok": true,
+      "detail": [
+        370,
+        370
+      ]
+    },
+    {
+      "state": "text-200",
+      "name": "/ no sideways scroll",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "vw": 390,
+        "offenders": [
+          "span. right 469"
+        ]
+      }
+    },
+    {
+      "state": "text-200",
+      "name": "/apply footer profile links inside the viewport (H5 footer)",
+      "ok": true,
+      "detail": [
+        370,
+        370
+      ]
+    },
+    {
+      "state": "text-200",
+      "name": "/apply no sideways scroll",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "state": "text-200",
+      "name": "/scouts footer profile links inside the viewport (H5 footer)",
+      "ok": true,
+      "detail": [
+        370,
+        370
+      ]
+    },
+    {
+      "state": "text-200",
+      "name": "/scouts no sideways scroll",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "state": "text-200",
+      "name": "/portfolio footer profile links inside the viewport (H5 footer)",
+      "ok": true,
+      "detail": [
+        370,
+        370
+      ]
+    },
+    {
+      "state": "text-200",
+      "name": "/portfolio no sideways scroll",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "vw": 390,
+        "offenders": []
+      }
+    },
+    {
+      "state": "default",
+      "name": "390 confirmation has Close, at least 44 x 44",
+      "ok": true,
+      "detail": {
+        "w": 71,
+        "h": 44
+      }
+    },
+    {
+      "state": "default",
+      "name": "390 initial focus on the action",
+      "ok": true,
+      "detail": {
+        "tag": "A",
+        "text": "Back to Bach Square"
+      }
+    },
+    {
+      "state": "default",
+      "name": "390 Tab wraps from the action to Close",
+      "ok": true,
+      "detail": "Close"
+    },
+    {
+      "state": "default",
+      "name": "390 Close dismisses and returns focus to Submit",
+      "ok": true,
+      "detail": {
+        "type": "submit",
+        "cls": "form-button"
+      }
+    },
+    {
+      "state": "default",
+      "name": "1280 confirmation has Close, at least 44 x 44",
+      "ok": true,
+      "detail": {
+        "w": 71,
+        "h": 44
+      }
+    },
+    {
+      "state": "default",
+      "name": "1280 initial focus on the action",
+      "ok": true,
+      "detail": {
+        "tag": "A",
+        "text": "Back to Bach Square"
+      }
+    },
+    {
+      "state": "default",
+      "name": "1280 Tab wraps from the action to Close",
+      "ok": true,
+      "detail": "Close"
+    },
+    {
+      "state": "default",
+      "name": "1280 Close dismisses and returns focus to Submit",
+      "ok": true,
+      "detail": {
+        "type": "submit",
+        "cls": "form-button"
+      }
+    }
+  ],
+  "computed": {
+    "default": {
+      "capsuleTop": {
+        "background-color": "rgba(244, 239, 230, 0.66)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(255, 255, 255, 0.7) 0px 1px 0px 0px inset, rgba(22, 19, 16, 0.07) 0px 0px 0px 1px, rgba(22, 19, 16, 0.08) 0px 8px 24px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      },
+      "capsuleDark": {
+        "background-color": "rgba(22, 19, 16, 0.62)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(244, 239, 230, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 8px 24px 0px",
+        "color": "rgb(244, 239, 230)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(244, 239, 230)",
+        "border-top-style": "solid"
+      },
+      "bubble": {
+        "background-color": "rgba(244, 239, 230, 0.88)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(255, 255, 255, 0.7) 0px 1px 0px 0px inset, rgba(22, 19, 16, 0.08) 0px 0px 0px 1px, rgba(22, 19, 16, 0.12) 0px 12px 32px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      },
+      "tail": {
+        "background-color": "rgba(244, 239, 230, 0.88)",
+        "backdrop-filter": "none"
+      },
+      "sheet": {
+        "background-color": "rgba(234, 227, 214, 0.88)",
+        "backdrop-filter": "saturate(1.8) blur(30px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(22, 19, 16, 0.06) 0px 8px 24px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(216, 208, 194)",
+        "border-top-style": "solid"
+      },
+      "grabber": {
+        "background-color": "rgb(216, 208, 194)",
+        "forced-color-adjust": "auto"
+      },
+      "tokens": {
+        "rule": "#d8d0c2",
+        "inkSoft": "#5b554c",
+        "scheme": "light"
+      },
+      "control": {
+        "border-top-color": "color(srgb 0.536863 0.51451 0.479216)",
+        "border-top-width": "1px"
+      },
+      "bar": {
+        "background-color": "rgba(244, 239, 230, 0.72)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(216, 208, 194)",
+        "border-top-style": "solid"
+      }
+    },
+    "reduced-transparency": {
+      "capsuleTop": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(255, 255, 255, 0.7) 0px 1px 0px 0px inset, rgba(22, 19, 16, 0.07) 0px 0px 0px 1px, rgba(22, 19, 16, 0.08) 0px 8px 24px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      },
+      "capsuleDark": {
+        "background-color": "rgb(22, 19, 16)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(244, 239, 230, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 8px 24px 0px",
+        "color": "rgb(244, 239, 230)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(244, 239, 230)",
+        "border-top-style": "solid"
+      },
+      "bubble": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(255, 255, 255, 0.7) 0px 1px 0px 0px inset, rgba(22, 19, 16, 0.08) 0px 0px 0px 1px, rgba(22, 19, 16, 0.12) 0px 12px 32px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      },
+      "tail": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none"
+      },
+      "sheet": {
+        "background-color": "rgb(234, 227, 214)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(22, 19, 16, 0.06) 0px 8px 24px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(216, 208, 194)",
+        "border-top-style": "solid"
+      },
+      "grabber": {
+        "background-color": "rgb(216, 208, 194)",
+        "forced-color-adjust": "auto"
+      },
+      "tokens": {
+        "rule": "#d8d0c2",
+        "inkSoft": "#5b554c",
+        "scheme": "light"
+      },
+      "control": {
+        "border-top-color": "color(srgb 0.536863 0.51451 0.479216)",
+        "border-top-width": "1px"
+      },
+      "bar": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(216, 208, 194)",
+        "border-top-style": "solid"
+      }
+    },
+    "more-contrast": {
+      "capsuleTop": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgb(22, 19, 16) 0px 0px 0px 1px, rgba(22, 19, 16, 0.08) 0px 8px 24px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      },
+      "capsuleDark": {
+        "background-color": "rgb(22, 19, 16)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgb(244, 239, 230) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 8px 24px 0px",
+        "color": "rgb(244, 239, 230)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(244, 239, 230)",
+        "border-top-style": "solid"
+      },
+      "bubble": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgb(22, 19, 16) 0px 0px 0px 1px, rgba(22, 19, 16, 0.12) 0px 12px 32px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "0px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      },
+      "tail": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none"
+      },
+      "sheet": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "rgba(22, 19, 16, 0.06) 0px 8px 24px 0px",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      },
+      "grabber": {
+        "background-color": "rgb(140, 132, 120)",
+        "forced-color-adjust": "auto"
+      },
+      "tokens": {
+        "rule": "#8c8478",
+        "inkSoft": "#4a443c",
+        "scheme": "light"
+      },
+      "control": {
+        "border-top-color": "color(srgb 0.490196 0.467843 0.435294)",
+        "border-top-width": "1px"
+      },
+      "bar": {
+        "background-color": "rgb(244, 239, 230)",
+        "backdrop-filter": "none",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(22, 19, 16)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(22, 19, 16)",
+        "border-top-style": "solid"
+      }
+    },
+    "forced-colors": {
+      "capsuleTop": {
+        "background-color": "rgba(255, 255, 255, 0.66)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(0, 0, 0)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-top-style": "solid"
+      },
+      "capsuleDark": {
+        "background-color": "rgba(255, 255, 255, 0.62)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(0, 0, 0)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-top-style": "solid"
+      },
+      "bubble": {
+        "background-color": "rgba(255, 255, 255, 0.88)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(0, 0, 0)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-top-style": "solid"
+      },
+      "tail": {
+        "background-color": "rgba(255, 255, 255, 0.88)",
+        "backdrop-filter": "none"
+      },
+      "sheet": {
+        "background-color": "rgba(255, 255, 255, 0.88)",
+        "backdrop-filter": "saturate(1.8) blur(30px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(0, 0, 0)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-top-style": "solid"
+      },
+      "grabber": {
+        "background-color": "rgb(0, 0, 0)",
+        "forced-color-adjust": "none"
+      },
+      "tokens": {
+        "rule": "#d8d0c2",
+        "inkSoft": "#5b554c",
+        "scheme": "light dark"
+      },
+      "control": {
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-top-width": "1px"
+      },
+      "bar": {
+        "background-color": "rgba(255, 255, 255, 0.72)",
+        "backdrop-filter": "saturate(1.8) blur(20px)",
+        "-webkit-backdrop-filter": "",
+        "box-shadow": "none",
+        "color": "rgb(0, 0, 0)",
+        "border-top-width": "1px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-top-style": "solid"
+      }
+    }
+  }
+}

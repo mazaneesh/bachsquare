@@ -1,7 +1,7 @@
 // Stand-in for the taste-skill consistency gate, at 390 and 1280.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ensureServer, gotoRoute, here, launch, newPage, routeName, routes } from "./lib.mjs";
+import { ensureServer, essayRoute, gotoRoute, here, launch, newPage, routeName, routes } from "./lib.mjs";
 
 const stop = await ensureServer();
 const browser = await launch();
@@ -25,6 +25,8 @@ function inPage() {
     "#voices figure",
     "#process li",
     "main form fieldset",
+    ".post-grid-2 article",
+    ".post-grid-3 article",
   ];
   for (const sel of groups) {
     const els = [...document.querySelectorAll(sel)].filter(vis);
@@ -142,6 +144,65 @@ for (const width of [360, 390, 430, 768, 1024, 1280, 1536]) {
   });
   add("hero sizes matches rendered width", "home", width, Math.abs(r.slot - r.rendered) <= 1.5, `sizes ${r.slot?.toFixed(1)} rendered ${r.rendered.toFixed(1)}`);
   if (width === 360) add("hero secondary button above fold at 360x740", "home", width, r.btnBottom <= r.vh, `bottom ${Math.round(r.btnBottom)} of ${r.vh}`);
+  await page.context().close();
+}
+
+// Writing: every ink plate image's sizes attribute matches its rendered width, so the browser picks
+// the right file. Checked on the home teaser, the index and the essay (cover, figures, cards).
+function slotWidths() {
+  const probe = (len) => {
+    const d = document.createElement("div");
+    d.style.cssText = `position:absolute;visibility:hidden;width:${len}`;
+    document.body.appendChild(d);
+    const w = d.getBoundingClientRect().width;
+    d.remove();
+    return w;
+  };
+  return [...document.querySelectorAll("img.art-img")].map((img) => {
+    const entries = img.getAttribute("sizes").split(/,(?![^(]*\))/).map((x) => x.trim());
+    let slot = null;
+    for (const e of entries) {
+      const m = e.match(/^(\(.*\))\s+(\S.*)$/);
+      if (!m || matchMedia(m[1]).matches) {
+        slot = probe(m ? m[2] : e);
+        break;
+      }
+    }
+    return { where: img.closest("article, figure, section")?.className.split(" ").slice(-1)[0] ?? "", slot, rendered: img.getBoundingClientRect().width };
+  });
+}
+for (const width of [360, 390, 430, 768, 1024, 1280, 1536]) {
+  for (const route of ["/", "/writing", essayRoute]) {
+    const page = await newPage(browser, width);
+    await gotoRoute(page, route);
+    // Covers below the fold render when they come near the viewport, so pass over the whole page first.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 500) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 40));
+      }
+    });
+    await page.waitForTimeout(300);
+    const pending = await page.evaluate(() => document.querySelectorAll(".art-pending").length);
+    const imgs = await page.evaluate(slotWidths);
+    const bad = imgs.filter((i) => Math.abs(i.slot - i.rendered) > 2);
+    add("art image sizes match rendered widths", routeName(route), width, imgs.length > 0 && pending === 0 && bad.length === 0, bad.length ? bad.slice(0, 3).map((b) => `${b.where} sizes ${b.slot?.toFixed(1)} rendered ${b.rendered.toFixed(1)}`).join("; ") : `${imgs.length} images`);
+    await page.context().close();
+  }
+}
+
+// The nav capsule holds every item on one line from 768px, where the full nav appears.
+for (const width of [768, 1024, 1280]) {
+  const page = await newPage(browser, width);
+  await gotoRoute(page, "/");
+  const r = await page.evaluate(() => {
+    const cap = document.querySelector(".nav-capsule");
+    const items = [...cap.querySelectorAll("a")].filter((a) => a.getBoundingClientRect().width > 0);
+    const tops = new Set(items.map((a) => Math.round(a.getBoundingClientRect().top)));
+    const right = Math.max(...items.map((a) => a.getBoundingClientRect().right));
+    return { lines: tops.size, overflow: cap.scrollWidth - cap.clientWidth, room: cap.getBoundingClientRect().right - right, n: items.length };
+  });
+  add(`nav fits on one line at ${width}`, "home", width, r.lines === 1 && r.overflow <= 0 && r.room >= 0, JSON.stringify(r));
   await page.context().close();
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import Nav from "./Nav.tsx";
 import Footer from "./Footer.tsx";
@@ -6,14 +6,21 @@ import { ui } from "../content/site.ts";
 import { animateScrollTo, prefersReducedMotion } from "../lib/motion.ts";
 import { installGlow } from "../lib/glow.ts";
 
-/** After navigation, scroll to the hash target (instant under reduced motion) or to the top. */
+/**
+ * After navigation, scroll to the hash target (instant under reduced motion) or to the top. The
+ * first render of a prerendered page without a hash leaves the scroll alone, so the browser's own
+ * restoration on reload and back keeps its place.
+ */
 export function ScrollToHash() {
   const { pathname, hash, key } = useLocation();
+  const first = useRef(true);
 
   useEffect(() => {
+    const initial = first.current;
+    first.current = false;
     const reduced = prefersReducedMotion();
     if (!hash) {
-      window.scrollTo({ top: 0, behavior: "auto" });
+      if (!initial) window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
     const id = decodeURIComponent(hash.slice(1));

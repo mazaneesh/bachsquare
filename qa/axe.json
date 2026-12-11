@@ -26,7 +26,7 @@
     {
       "label": "apply sheet open 390",
       "violations": [],
-      "passes": 29,
+      "passes": 31,
       "incomplete": []
     },
     {
@@ -40,14 +40,34 @@
     {
       "label": "scouts sheet open 390",
       "violations": [],
-      "passes": 29,
-      "incomplete": []
+      "passes": 31,
+      "incomplete": [
+        "color-contrast"
+      ]
     },
     {
       "label": "portfolio 390",
       "violations": [],
       "passes": 39,
-      "incomplete": []
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "writing 390",
+      "violations": [],
+      "passes": 43,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "writing-underwriting-to-the-revival 390",
+      "violations": [],
+      "passes": 44,
+      "incomplete": [
+        "color-contrast"
+      ]
     },
     {
       "label": "home 1280",
@@ -68,10 +88,8 @@
     {
       "label": "apply sheet open 1280",
       "violations": [],
-      "passes": 29,
-      "incomplete": [
-        "color-contrast"
-      ]
+      "passes": 31,
+      "incomplete": []
     },
     {
       "label": "scouts 1280",
@@ -84,14 +102,34 @@
     {
       "label": "scouts sheet open 1280",
       "violations": [],
-      "passes": 29,
-      "incomplete": []
+      "passes": 31,
+      "incomplete": [
+        "color-contrast"
+      ]
     },
     {
       "label": "portfolio 1280",
       "violations": [],
       "passes": 37,
-      "incomplete": []
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "writing 1280",
+      "violations": [],
+      "passes": 41,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "writing-underwriting-to-the-revival 1280",
+      "violations": [],
+      "passes": 43,
+      "incomplete": [
+        "color-contrast"
+      ]
     }
   ]
 }

@@ -9,10 +9,13 @@ export const here = dirname(fileURLToPath(import.meta.url));
 export const root = join(here, "..");
 export const ORIGIN = (process.env.QA_ORIGIN ?? "http://localhost:4173").replace(/\/$/, "");
 export const BASE = process.env.QA_BASE ?? "/bachsquare/";
-export const routes = ["/", "/apply", "/scouts", "/portfolio"];
+export const essayRoute = "/writing/underwriting-to-the-revival";
+export const routes = ["/", "/apply", "/scouts", "/portfolio", "/writing", essayRoute];
 export const widths = [360, 390, 430, 768, 1280, 1536];
-export const routeName = (r) => (r === "/" ? "home" : r.slice(1));
-export const urlFor = (route) => `${ORIGIN}${BASE}${route === "/" ? "" : route.slice(1)}`;
+export const routeName = (r) => (r === "/" ? "home" : r.slice(1).replace(/\//g, "-"));
+// With the trailing slash, as GitHub Pages redirects to it, so the prerendered route HTML is what loads.
+// Without it, vite preview answers with the SPA fallback, which is the home page's HTML.
+export const urlFor = (route) => `${ORIGIN}${BASE}${route === "/" ? "" : `${route.slice(1)}/`}`;
 export const ensureDir = (d) => mkdirSync(d, { recursive: true });
 
 export function arg(name, fallback) {

@@ -30,6 +30,18 @@ const FORBIDDEN = new Map([
 const FORBIDDEN_ESCAPES =
   /\\u(?:2014|2013|00[bB]7|2022|2026)|\\u\{(?:2014|2013|[bB]7|2022|2026)\}|&(?:mdash|ndash|middot|bull|hellip|centerdot);|&#(?:8212|8211|183|8226|8230|x2014|x2013|xb7|xB7|x2022|x2026);/g;
 
+// a, the one exemption. A quote's attribution is set as an em dash and the speaker's name
+// ("— Ludwig van Beethoven"), at the operator's request. The dash is allowed only as the entire
+// text of a span with class quote-dash, written exactly as below, in a .tsx file under
+// src/components/. Every other em dash, including one in content, a string or a comment, still fails.
+const ATTRIBUTION_DASH = /<span className="quote-dash" aria-hidden="true">\u2014<\/span>/g;
+const attributionDashes = (rel, text) => {
+  const at = new Set();
+  if (!/^src\/components\/.*\.tsx$/.test(rel)) return at;
+  for (const m of text.matchAll(ATTRIBUTION_DASH)) at.add(m.index + m[0].indexOf("\u2014"));
+  return at;
+};
+
 // b. letter case and small capitals (src/ only)
 const CASE_PATTERNS = [
   [/text-transform\s*:\s*(?:uppercase|capitalize)\b/gi, "text-transform"],
@@ -213,9 +225,10 @@ for (const file of files) {
   const isScript = /\.(ts|tsx)$/.test(rel);
 
   // a
+  const allowedDashes = attributionDashes(rel, text);
   for (let k = 0; k < text.length; k++) {
     const name = FORBIDDEN.get(text[k]);
-    if (name) report(k, "forbidden-character", name);
+    if (name && !allowedDashes.has(k)) report(k, "forbidden-character", name);
   }
   for (const m of text.matchAll(FORBIDDEN_ESCAPES)) {
     report(m.index, "forbidden-character", `escaped ${m[0]}`);

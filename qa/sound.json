@@ -1,0 +1,179 @@
+{
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "[no-preference] nothing is created or played before the toggle",
+      "ok": true,
+      "detail": {
+        "contexts": 0,
+        "notes": 0
+      }
+    },
+    {
+      "name": "[no-preference] toggle turns sound on",
+      "ok": true,
+      "detail": {
+        "pressed": "true",
+        "label": "Sound on"
+      }
+    },
+    {
+      "name": "[no-preference] sweep through bar 1 plays G2 D3 B3 A3 B3 D3 B3 D3",
+      "ok": true,
+      "detail": {
+        "played": [
+          98,
+          146.83,
+          246.94,
+          220,
+          246.94,
+          146.83,
+          246.94,
+          146.83
+        ],
+        "expected": [
+          98,
+          146.83,
+          246.94,
+          220,
+          246.94,
+          146.83,
+          246.94,
+          146.83
+        ]
+      }
+    },
+    {
+      "name": "[no-preference] G2 is 98.00 Hz",
+      "ok": true,
+      "detail": 98
+    },
+    {
+      "name": "[no-preference] a note does not repeat while the pointer stays on it",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "[no-preference] toggle off: nothing plays",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "[reduce] nothing is created or played before the toggle",
+      "ok": true,
+      "detail": {
+        "contexts": 0,
+        "notes": 0
+      }
+    },
+    {
+      "name": "[reduce] toggle turns sound on",
+      "ok": true,
+      "detail": {
+        "pressed": "true",
+        "label": "Sound on"
+      }
+    },
+    {
+      "name": "[reduce] sweep through bar 1 plays G2 D3 B3 A3 B3 D3 B3 D3",
+      "ok": true,
+      "detail": {
+        "played": [
+          98,
+          146.83,
+          246.94,
+          220,
+          246.94,
+          146.83,
+          246.94,
+          146.83
+        ],
+        "expected": [
+          98,
+          146.83,
+          246.94,
+          220,
+          246.94,
+          146.83,
+          246.94,
+          146.83
+        ]
+      }
+    },
+    {
+      "name": "[reduce] G2 is 98.00 Hz",
+      "ok": true,
+      "detail": 98
+    },
+    {
+      "name": "[reduce] a note does not repeat while the pointer stays on it",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "[reduce] toggle off: nothing plays",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "390 touch: a tap on the first notehead plays G2",
+      "ok": true,
+      "detail": [
+        98
+      ]
+    },
+    {
+      "name": "toggle is reachable by Tab",
+      "ok": true
+    },
+    {
+      "name": "Space turns it on",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "Shift and Enter plays bar 1 (16 notes) without toggling",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "44px target",
+      "ok": true,
+      "detail": {
+        "w": 122.15625,
+        "h": 44
+      }
+    },
+    {
+      "name": "contrast, Sound off label",
+      "ok": true,
+      "detail": "16.16"
+    },
+    {
+      "name": "375x667: the program line stays above the fold",
+      "ok": true,
+      "detail": {
+        "color": [
+          22,
+          19,
+          16
+        ],
+        "bg": [
+          244,
+          239,
+          230,
+          0.7
+        ],
+        "note": 645.0625,
+        "toggle": 120,
+        "vh": 667
+      }
+    },
+    {
+      "name": "contrast, Sound on label",
+      "ok": true,
+      "detail": "16.16"
+    }
+  ]
+}

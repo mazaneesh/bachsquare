@@ -1,6 +1,6 @@
 {
   "pass": true,
-  "total": 53,
+  "total": 68,
   "failed": 0,
   "results": [
     {
@@ -146,7 +146,7 @@
     {
       "name": "apply 390: invalid submit focuses first invalid field",
       "pass": true,
-      "detail": "{\"tag\":\"INPUT\",\"type\":\"text\",\"name\":\"companyName\",\"id\":\"_r_0_-companyName-input\",\"text\":\"\",\"multi\":false}"
+      "detail": "{\"tag\":\"INPUT\",\"type\":\"text\",\"name\":\"companyName\",\"id\":\"_R_k_-companyName-input\",\"text\":\"\",\"multi\":false}"
     },
     {
       "name": "menu 390: Enter opens the menu",
@@ -176,7 +176,7 @@
     {
       "name": "menu 390: choosing Programs moves focus to #programs",
       "pass": true,
-      "detail": "{\"id\":\"programs\",\"y\":7505}"
+      "detail": "{\"id\":\"programs\",\"y\":7714}"
     },
     {
       "name": "menu 390: aria-current location only on matching item",
@@ -191,7 +191,7 @@
     {
       "name": "home 1280: nav items and Apply reachable by Tab",
       "pass": true,
-      "detail": "Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, , Apply to φβζ"
+      "detail": "Bach2Bach Square Ventures home, Thesis, Programs, Team, Writing, Portfolio, Apply, "
     },
     {
       "name": "home 390: portrait button reached by Tab",
@@ -201,7 +201,7 @@
     {
       "name": "home 390: Enter opens the speech bubble",
       "pass": true,
-      "detail": "I was made to work; if you are equally i"
+      "detail": "“I have reviewed the terms. One sandwich"
     },
     {
       "name": "home 390: focus stays on the portrait button",
@@ -219,11 +219,6 @@
       "detail": ""
     },
     {
-      "name": "home 390: catalogue rows reachable by Tab and show their note on focus",
-      "pass": true,
-      "detail": "{\"isWork\":true,\"opacity\":1,\"shown\":1}"
-    },
-    {
       "name": "home 390: a question opens with Enter and closes with Space",
       "pass": true,
       "detail": ""
@@ -236,7 +231,7 @@
     {
       "name": "home 1280: Enter opens the speech bubble",
       "pass": true,
-      "detail": "I was made to work; if you are equally i"
+      "detail": "“I have reviewed the terms. One sandwich"
     },
     {
       "name": "home 1280: focus stays on the portrait button",
@@ -254,11 +249,6 @@
       "detail": ""
     },
     {
-      "name": "home 1280: catalogue rows reachable by Tab and show their note on focus",
-      "pass": true,
-      "detail": "{\"isWork\":true,\"opacity\":0,\"shown\":1}"
-    },
-    {
       "name": "home 1280: a question opens with Enter and closes with Space",
       "pass": true,
       "detail": ""
@@ -266,7 +256,92 @@
     {
       "name": "portfolio 1280: CTA reachable by Tab",
       "pass": true,
-      "detail": "Skip to content, Bach2Bach Square Ventures home, Thesis, Programs, Team, Portfolio, Apply, Apply to φβζ, Bach2Bach Square Ventures home, Thesis"
+      "detail": "Skip to content, Bach2Bach Square Ventures home, Thesis, Programs, Team, Writing, Portfolio, Apply, Apply to φβζ, Bach2Bach Square Ventures home"
+    },
+    {
+      "name": "home 390: \"Read the thesis in full\" reached by Tab with a visible focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 390: Enter opens the essay",
+      "pass": true,
+      "detail": "http://localhost:4173/bachsquare/writing/underwriting-to-the-revival"
+    },
+    {
+      "name": "home 1280: \"Read the thesis in full\" reached by Tab with a visible focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home 1280: Enter opens the essay",
+      "pass": true,
+      "detail": "http://localhost:4173/bachsquare/writing/underwriting-to-the-revival"
+    },
+    {
+      "name": "writing 390: every card reached by Tab, in order",
+      "pass": true,
+      "detail": "Underwriting to the revival, A post at twilight, Six weeks early in Chicago, The soloist, Life is long enough"
+    },
+    {
+      "name": "writing 390: the focused card shows a focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "writing 390: Enter on a card opens its post",
+      "pass": true,
+      "detail": "Life is long enough -> Life is long enough"
+    },
+    {
+      "name": "writing 1280: every card reached by Tab, in order",
+      "pass": true,
+      "detail": "Underwriting to the revival, A post at twilight, Six weeks early in Chicago, The soloist, Life is long enough"
+    },
+    {
+      "name": "writing 1280: the focused card shows a focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "writing 1280: Enter on a card opens its post",
+      "pass": true,
+      "detail": "Life is long enough -> Life is long enough"
+    },
+    {
+      "name": "essay 390: More writing cards reached by Tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "essay 390: All writing reached by Tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "essay 390: Enter on All writing returns to the index",
+      "pass": true,
+      "detail": "http://localhost:4173/bachsquare/writing"
+    },
+    {
+      "name": "essay 1280: More writing cards reached by Tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "essay 1280: All writing reached by Tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "essay 1280: Enter on All writing returns to the index",
+      "pass": true,
+      "detail": "http://localhost:4173/bachsquare/writing"
+    },
+    {
+      "name": "unknown post 390: not-found state with All writing reached by Tab",
+      "pass": true,
+      "detail": ""
     }
   ]
 }

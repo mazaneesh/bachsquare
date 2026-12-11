@@ -2,6 +2,8 @@ import { Fragment } from "react";
 import { thesis } from "../content/thesis.ts";
 import { pillarImages } from "../content/pillar-images.ts";
 import { roman } from "../lib/roman.ts";
+import { writingUi } from "../content/writing-ui.ts";
+import TextCta from "./TextCta.tsx";
 
 const base = import.meta.env.BASE_URL;
 
@@ -151,6 +153,9 @@ export default function Thesis() {
           </div>
           <Timeline />
         </div>
+        <div className="page-container thesis-more">
+          <TextCta action={writingUi.thesisMore} className="text-cta-dark" />
+        </div>
       </div>
 
       <div className="page-container pillars-wrap">
@@ -158,12 +163,13 @@ export default function Thesis() {
         <ol role="list" className="pillars" style={{ "--n": n } as React.CSSProperties}>
           {thesis.pillars.map((p, i) => (
             <li key={p.title} className="pillar" style={{ "--i": i } as React.CSSProperties}>
-              <article className="surface-card pillar-card" data-glow="" aria-labelledby={`pillar-${i}`}>
+              <article className="surface-card pillar-card" aria-labelledby={`pillar-${i}`}>
                 <PillarFigure k={p.key} />
                 <div className="pillar-text">
                   <span className="pillar-numeral" aria-hidden="true">
                     {roman(i + 1)}
                   </span>
+                  <p className="-mb-2 text-small text-ink-soft">{p.eyebrow}</p>
                   <h3 id={`pillar-${i}`} className="pillar-title">
                     {p.title}
                   </h3>

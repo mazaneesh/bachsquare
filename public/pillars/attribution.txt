@@ -2,7 +2,7 @@ Pillar images
 
 All four source files come from Wikimedia Commons. Licence status was checked on each file page and through the Commons API (imageinfo extmetadata and categories) on 2026-12-10. Each is public domain. None is CC BY-SA.
 
-Derived works in this folder ({key}-{width}.avif, .webp, .jpg) are cropped to 4:3, toned to the warm grade of the Bach portrait (public/bach), with lifted blacks and a light film grain. Nothing was drawn or written on them. The rediscovered image also has a soft fade toward paper at its edges, as the hero portrait does.
+Derived works in this folder ({key}-{width}.avif, .webp, .jpg) are cropped to 4:3 and carry the "ink plate" treatment of DESIGN.md v4 (2026-12-10), made by the same script as the philosopher images in public/art: monochrome, tone mapped from ink #161310 through a slight brass #D9C7A3 midtone to paper #F4EFE6, lifted blacks, no pure black or white, and the same film grain. The manuscripts and the engraving keep their paper ground in that duotone. The Mendelssohn portrait loses its colour and sits on an ink ground: the painted background is darkened toward ink outside a soft oval around the head. Nothing was drawn or written on them. File names, crops, widths and pixel dimensions are unchanged from v3.
 
 
 I. rediscovered (Rediscovered in 1829)

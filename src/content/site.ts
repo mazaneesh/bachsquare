@@ -9,6 +9,7 @@ export const nav: NavContent = {
     { label: "Thesis", to: "/#thesis" },
     { label: "Programs", to: "/#programs" },
     { label: "Team", to: "/#team" },
+    { label: "Writing", to: "/writing" },
     { label: "Portfolio", to: "/portfolio" },
   ],
   apply: { label: "Apply", to: "/apply" },
@@ -33,7 +34,7 @@ export const hero: HeroContent = {
 
 export const about: AboutContent = {
   heading: "Bach, squared",
-  body: "The name describes an operation. One Bach left a catalogue that reached BWV 1128 by 2008, and the Well-Tempered Clavier. Bach Square is two general partners and a sandwich budget.",
+  body: "The name works two ways. Bach squared is the Bach story run a second time, on purpose. His music waited 79 years for its audience, and we back founders early and wait with them. A square is also where a town gathers to listen. We built the firm to be that square for founders the market has not learned to hear.",
 };
 
 export const footer: FooterContent = {

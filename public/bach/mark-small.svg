@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" color="#161310"><path fill="currentColor" fill-rule="evenodd" d="M4,12c-1.66,0 -3,-1.34 -3,-3v-2c0,-0.98 0.47,-1.85 1.2,-2.4c0.61,-2.08 2.53,-3.6 4.8,-3.6h2c2.28,0 4.2,1.52 4.8,3.6c0.73,0.55 1.2,1.42 1.2,2.4v2c0,1.66 -1.34,3 -3,3l1,0c1.66,0 3,1.34 3,3v1h-7v-3h-2v3h-7v-1c0,-1.66 1.34,-3 3,-3zM5,9.5c0,1.38 1.12,2.5 2.5,2.5h1c1.38,0 2.5,-1.12 2.5,-2.5v-0.5h-6zM11,8v-1h-2v1zM11,6v-0.5c0,-1.38 -1.12,-2.5 -2.5,-2.5h-1c-1.38,0 -2.5,1.12 -2.5,2.5v0.5zM5,7v1h2v-1z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" color="#161310" role="img" aria-labelledby="bsv-mark-small-title">
+<title id="bsv-mark-small-title">Bach Square Ventures</title>
+<!-- The small cut, drawn on the 16 px grid, for 16 to 24 px. Two curls per side (notch at y 8), 3 by 2 px lenses with a 2 px bridge. -->
+<path fill="currentColor" fill-rule="evenodd" d="M4,12C2.34,12 1,10.66 1,9L2,9L2,8L1,8L1,7C1,6.02 1.47,5.15 2.2,4.6C2.81,2.52 4.73,1 7,1L9,1C11.28,1 13.2,2.52 13.8,4.6C14.53,5.15 15,6.02 15,7L15,8L14,8L14,9L15,9C15,10.66 13.66,12 12,12L13,12C14.66,12 16,13.34 16,15L16,16L9,16L9,13L7,13L7,16L0,16L0,15C0,13.34 1.34,12 3,12ZM5,9.5C5,10.88 6.12,12 7.5,12L8.5,12C9.88,12 11,10.88 11,9.5L11,9L5,9ZM11,5C11,3.9 10.1,3 9,3L7,3C5.9,3 5,3.9 5,5ZM4,6L4,8L7,8L7,6ZM9,6L9,8L12,8L12,6Z"/>
+</svg>

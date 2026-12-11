@@ -8,7 +8,7 @@ export type BenefitRow = { benefit: string; terms: string };
 /** v3. Ties each pillar to its image in src/content/pillar-images.ts. */
 export type PillarKey = "rediscovered" | "counterpoint" | "unfashionable" | "lubeck";
 
-export type Pillar = { key: PillarKey; title: string; body: string };
+export type Pillar = { key: PillarKey; eyebrow: string; title: string; body: string };
 
 /** v3. One row of the thesis timeline. stage is the short investor label shown under the event. */
 export type TimelineEvent = { year: string; event: string; stage: string };
@@ -149,10 +149,21 @@ export type PortfolioContent = { heading: string; body: string; cta: Action };
 export type Figure = { value: string; label: string };
 export type FiguresContent = { heading: string; figures: Figure[] };
 
-export type Work = { title: string; bwv: string; year: string; note: string };
-export type CatalogueContent = { heading: string; intro: string; works: Work[]; more: Action };
-
 export type VoicesContent = { heading: string };
 
 export type Question = { question: string; answer: string };
 export type QuestionsContent = { heading: string; intro: string; items: Question[] };
+
+/* v4 Writing */
+
+export type WritingUiContent = {
+  kinds: { essay: string; note: string }; // the label above a post title
+  authorsJoin: string; // joins two author names
+  minutes: string; // template, {n} is the reading time in minutes
+  months: string[]; // January to December, for dates like 14 September 2026
+  notesHeading: string; // the heading over the notes grid on /writing
+  moreHeading: string; // the heading over the cards at the end of a post
+  all: Action; // back to /writing, from a post and from the home teaser
+  thesisMore: Action; // from the thesis act on the home page to the essay
+  notFound: { heading: string; body: string }; // an unknown /writing/{slug}
+};

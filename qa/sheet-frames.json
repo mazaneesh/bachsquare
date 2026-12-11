@@ -1,0 +1,126 @@
+{
+  "tolerance": 2,
+  "failed": 0,
+  "results": [
+    {
+      "label": "home menu, cold",
+      "ok": true,
+      "frames": 72,
+      "travel": 507,
+      "minY": 0,
+      "maxY": 507,
+      "restY": 0,
+      "firstFrames": [
+        507,
+        507,
+        507,
+        502,
+        472,
+        422,
+        366,
+        313
+      ],
+      "outOfRange": []
+    },
+    {
+      "label": "home menu, preloaded",
+      "ok": true,
+      "frames": 71,
+      "travel": 507,
+      "minY": 0,
+      "maxY": 507,
+      "restY": 0,
+      "firstFrames": [
+        507,
+        507,
+        507,
+        505,
+        477,
+        428,
+        372,
+        320
+      ],
+      "outOfRange": []
+    },
+    {
+      "label": "/apply confirmation, cold",
+      "ok": true,
+      "frames": 74,
+      "travel": 414,
+      "minY": 0,
+      "maxY": 414,
+      "restY": 0,
+      "firstFrames": [
+        414,
+        407,
+        393,
+        352,
+        309,
+        264,
+        220,
+        184
+      ],
+      "outOfRange": []
+    },
+    {
+      "label": "/apply confirmation, preloaded",
+      "ok": true,
+      "frames": 74,
+      "travel": 414,
+      "minY": 0,
+      "maxY": 414,
+      "restY": 0,
+      "firstFrames": [
+        414,
+        407,
+        404,
+        369,
+        331,
+        282,
+        238,
+        199
+      ],
+      "outOfRange": []
+    },
+    {
+      "label": "/scouts confirmation, cold",
+      "ok": true,
+      "frames": 73,
+      "travel": 386,
+      "minY": 0,
+      "maxY": 386,
+      "restY": 0,
+      "firstFrames": [
+        386,
+        379,
+        355,
+        316,
+        273,
+        234,
+        195,
+        160
+      ],
+      "outOfRange": []
+    },
+    {
+      "label": "/scouts confirmation, preloaded",
+      "ok": true,
+      "frames": 68,
+      "travel": 386,
+      "minY": 0,
+      "maxY": 386,
+      "restY": 0,
+      "firstFrames": [
+        386,
+        381,
+        378,
+        351,
+        309,
+        268,
+        229,
+        190
+      ],
+      "outOfRange": []
+    }
+  ]
+}

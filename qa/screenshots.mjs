@@ -1,7 +1,7 @@
-// Full page screenshots: six widths times four routes, plus the menu and both confirmation sheets.
+// Full page screenshots: six widths times every route, plus the menu and both confirmation sheets.
 import { writeFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ensureDir, ensureServer, gotoRoute, here, launch, newPage, openMenu, openSheet, routeName, routes, widths } from "./lib.mjs";
+import { ensureDir, ensureServer, gotoRoute, here, launch, newPage, openMenu, openSheet, routeName, routes, settle, widths } from "./lib.mjs";
 
 const out = join(here, "screenshots");
 ensureDir(out);
@@ -32,6 +32,15 @@ for (const width of widths) {
   for (const route of routes) {
     const page = await newPage(browser, width, { reducedMotion: "reduce" });
     await gotoRoute(page, route);
+    // Writing covers below the fold render as they come near, so pass over the page before the capture.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 30));
+      }
+      window.scrollTo(0, 0);
+    });
+    await settle(page, 300);
     await save(page, `${routeName(route)}-${width}`);
     await page.context().close();
   }

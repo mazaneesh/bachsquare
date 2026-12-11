@@ -9,7 +9,7 @@ export default function Process() {
         </h2>
         <ol role="list" className="mt-10 grid gap-5 md:mt-16 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {processContent.steps.map((step, i) => (
-            <li key={step.title} className="reveal surface-card step-card" data-glow="">
+            <li key={step.title} className="reveal surface-card step-card">
               <span aria-hidden="true" className="step-number tabular">
                 {i + 1}
               </span>

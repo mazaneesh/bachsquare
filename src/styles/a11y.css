@@ -1,0 +1,158 @@
+/* Accessibility states for the glass chrome: Reduce Transparency, Increase Contrast and forced colours.
+   Unlayered on purpose, so these rules beat the layered component rules in site.css, index.css and
+   forms.css whatever their specificity. Tokens come from index.css.
+
+   Surfaces covered: the nav capsule (.nav-capsule) and its scroll-edge band (.nav-shell::before), the
+   sheet and dialog (.sheet-surface), the phone submit bar (.submit-bar) and the hero bubble with its
+   tail (.bach-bubble, ::before).
+
+   The capsule's colours over the dark act come from the nav-over-dark scroll-driven animation in
+   site.css, and an animation beats any normal declaration. So the states below add a second animation,
+   a11y-nav-solid, after it on the same timeline. The later animation wins the properties it sets (fill,
+   colour, shadow) and the first keeps everything else it animates (the focus ring and wordmark
+   variables), so the capsule is opaque paper over the page and opaque ink over the act. */
+
+:root {
+  /* Light only, declared (the brief has no dark appearance). Stops UA auto-darkening. */
+  color-scheme: light;
+  --a11y-nav-edge: rgba(22, 19, 16, 0.07);
+  --a11y-nav-edge-dark: rgba(244, 239, 230, 0.1);
+}
+
+@keyframes a11y-nav-solid {
+  0%,
+  100% {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow:
+      0 0 0 1px var(--a11y-nav-edge),
+      0 8px 24px rgba(22, 19, 16, 0.08);
+  }
+  1%,
+  99% {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow:
+      0 0 0 1px var(--a11y-nav-edge-dark),
+      0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* ---------------------------------------------------------------- Reduce Transparency */
+@media (prefers-reduced-transparency: reduce) {
+  /* The scroll edge turns solid: paper, or ink while the capsule is over the dark act. */
+  .nav-shell::before {
+    background: var(--nav-edge-solid, var(--color-paper));
+  }
+  .nav-capsule {
+    background-color: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sheet-surface {
+    background: var(--color-paper-deep);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .bach-bubble,
+  .bach-bubble::before {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) and (max-width: 767px) {
+  .submit-bar {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Increase Contrast */
+@media (prefers-contrast: more) {
+  .nav-shell::before {
+    background: var(--nav-edge-solid, var(--color-paper));
+  }
+  :root {
+    --color-rule: #8C8478; /* 3.22:1 on paper (hairlines, grabber) */
+    --color-ink-soft: #4A443C; /* 8.40:1 on paper, 7.54:1 on paper-deep */
+    --a11y-nav-edge: var(--color-ink);
+    --a11y-nav-edge-dark: var(--color-paper);
+  }
+  .nav-capsule {
+    background-color: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow:
+      0 0 0 1px var(--color-ink),
+      0 8px 24px rgba(22, 19, 16, 0.08);
+  }
+  /* Opaque paper, so the rule token holds its 3.22:1 against it. */
+  .sheet-surface {
+    background: var(--color-paper);
+    border-top-color: var(--color-ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sheet-surface-dialog {
+    border-color: var(--color-ink);
+  }
+  .bach-bubble,
+  .bach-bubble::before {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .bach-bubble {
+    box-shadow:
+      0 0 0 1px var(--color-ink),
+      0 12px 32px rgba(22, 19, 16, 0.12);
+  }
+}
+
+@media (prefers-contrast: more) and (max-width: 767px) {
+  .submit-bar {
+    background: var(--color-paper);
+    border-top-color: var(--color-ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The capsule over the dark act, in both states above. Same guard as the animation in site.css. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .nav-capsule {
+      animation-name: nav-over-dark, a11y-nav-solid;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- Forced colours */
+@media (forced-colors: active) {
+  /* Box-shadow rings are dropped in forced colours, so the glass needs a real border. */
+  .nav-capsule,
+  .sheet-surface,
+  .bach-bubble {
+    border: 1px solid CanvasText;
+  }
+  /* The scroll-edge band is decoration, and a gradient would ignore the forced palette. */
+  .nav-shell::before {
+    display: none;
+  }
+  .sheet-grabber {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  /* The capsule's fill is forced to Canvas over the dark act too, so the positive mark stays and the
+     reversed one (mark-reversed.svg) stays hidden. */
+  .nav-capsule .wordmark-mark > img {
+    animation-name: none;
+  }
+  /* Menu is a filled pill with no border, so it would read as plain text. */
+  .nav-menu {
+    border: 1px solid ButtonText;
+  }
+}
