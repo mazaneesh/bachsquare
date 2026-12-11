@@ -36,7 +36,7 @@ function useStrings(
     const start = () => {
       void import("../lib/strings.ts").then((m) => {
         if (cancelled) return;
-        const strings = m.startStrings(canvas, host, { still, onNote: sound.note, onLine: sound.line, clock: sound.now, notesOn: sound.isOn });
+        const strings = m.startStrings(canvas, host, { still, onNote: sound.note, onChord: sound.chord, onLine: sound.line, clock: sound.now, notesOn: sound.isOn });
         stop = strings.stop;
         sound.staves = strings;
       });
@@ -67,10 +67,13 @@ function useStrings(
 
 type SoundModule = typeof import("../lib/sound.ts");
 type Line = import("../lib/sound.ts").Line;
+type Step = import("../lib/sound.ts").Step;
 type SoundControl = {
   note: (hz: number, delay: number) => void;
+  /** Plays the final chord, rolled, when a pointer crosses it. */
+  chord: (hzs: number[], delay: number) => void;
   /** Plays a staff's notes, or a run from its clef, as music, for the strings engine, which draws the playhead. */
-  line: (hzs: number[], from: { staff: number; clef: boolean }) => Line | null;
+  line: (steps: Step[], from: { staff: number; clef: boolean }) => Line | null;
   now: () => number;
   isOn: () => boolean;
   /** Set by useStrings once the staves are running: plays or stops a run from a clef, and says
@@ -190,10 +193,15 @@ function useSound() {
       engine.current.note(hz, delay);
       played.hz = hz;
     },
-    line: (hzs, from) => {
+    chord: (hzs, delay) => {
+      if (!onRef.current || !engine.current) return;
+      engine.current.chord(hzs, delay);
+      played.hz = hzs[0] ?? 0;
+    },
+    line: (steps, from) => {
       if (!onRef.current || !engine.current) return null;
       engine.current.stopLines();
-      const line = engine.current.line(hzs);
+      const line = engine.current.line(steps);
       played.staff = from.staff;
       played.clef = from.clef;
       played.line = line;
@@ -609,7 +617,6 @@ export default function Hero({ children }: { children?: ReactNode }) {
             <p className="rise hero-note" style={{ "--i": 3 } as React.CSSProperties}>
               <ProgramLine text={hero.note} />
             </p>
-            {/* The staff credit (hero.staffCredit) is in the footer's credits line, not under the hero. */}
             <div className="rise hero-footnote text-small" style={{ "--i": 4 } as React.CSSProperties}>
               <p>{hero.footnote}</p>
             </div>

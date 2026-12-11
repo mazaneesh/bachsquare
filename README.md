@@ -23,7 +23,7 @@ Push to `main`. The workflow in `.github/workflows/pages.yml` lints, builds and 
 
 ## Change the contact email
 
-Set `contactEmail` in `site.config.ts`. While it is empty, the footer shows the no-inbox line.
+Set `contactEmail` in `site.config.ts`. While it is empty, the footer shows no correspondence line.
 
 ## Add a team member
 

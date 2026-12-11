@@ -36,7 +36,7 @@
       "route": "home",
       "width": 390,
       "pass": true,
-      "detail": "28px 24px 28px 24px"
+      "detail": "0px 0px 0px 0px"
     },
     {
       "name": "cards .post-grid-3 article padding equal",
@@ -568,14 +568,14 @@
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "32px 32px 32px 32px"
+      "detail": "0px 0px 0px 0px"
     },
     {
       "name": "cards #process li height equal",
       "route": "home",
       "width": 1280,
       "pass": true,
-      "detail": "349.7, 349.7, 349.7, 349.7"
+      "detail": "397.7, 397.7, 397.7, 397.7"
     },
     {
       "name": "cards .post-grid-3 article padding equal",

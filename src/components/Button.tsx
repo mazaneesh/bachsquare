@@ -14,7 +14,7 @@ type Props = {
  * wrapping span, because .btn is a flex container: bare text runs would become separate flex items
  * and lose the space before the Greek. The accessible name does not change.
  */
-function ButtonLabel({ text }: { text: string }) {
+export function ButtonLabel({ text }: { text: string }) {
   return (
     <span>
       {text.split(/([Ͱ-Ͽ]+)/u).map((part, i) =>

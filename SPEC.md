@@ -107,7 +107,7 @@ export type FormContent = {
 ```
 
 Files and exports
-- site.ts: nav (ariaLabel, homeLabel, items, apply, menu, close), hero (headline, circled, footnoteMarker, footnote, subhead, primary, secondary, note, markAlt), about (heading, body), footer (noInbox, withEmail template "Correspondence to {email}.", legal, copyright, profilesHeading if needed), ui (skipToContent, required, selectPlaceholder, counter template "{n} of {max}", quizIncorrect "Incorrect. Noted.", errors: required, email, url, number, tooLong template, teamNames "Phi Beta Jeta admits teams of two or more.").
+- site.ts: nav (ariaLabel, homeLabel, items, apply, menu, close), hero (headline, circled, footnoteMarker, footnote, subhead, primary, secondary, note, markAlt), about (heading, body), footer (withEmail template "Correspondence to {email}.", shown only when contactEmail is set, copyright, profilesHeading if needed; the no-inbox and legal lines were removed by the operator, DECISIONS.md 73), ui (skipToContent, required, selectPlaceholder, counter template "{n} of {max}", quizIncorrect "Incorrect. Noted.", errors: required, email, url, number, tooLong template, teamNames "Phi Beta Jeta admits teams of two or more.").
 - thesis.ts: eyebrow, statement, pillarsIntro, pillars (exactly 4). The Longevity coda was removed in v2.
 - programs.ts: heading, programs (2).
 - process.ts: heading, steps (4).

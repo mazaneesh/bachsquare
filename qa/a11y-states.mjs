@@ -174,7 +174,7 @@ for (const state of ["default", "reduced-transparency", "more-contrast", "forced
   computed[state] = detail;
 }
 
-// Text at 200 percent: no sideways scroll, and the footer profile links stay inside the viewport.
+// Text at 200 percent: no sideways scroll, and every footer link stays inside the viewport.
 for (const route of ["/", "/apply", "/scouts", "/portfolio"]) {
   const page = await freshPage("text-200", 390, route);
   await page.waitForTimeout(400);
@@ -188,7 +188,7 @@ for (const route of ["/", "/apply", "/scouts", "/portfolio"]) {
         if (!parentOver) offenders.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")} right ${Math.round(b.right)}`);
       }
     }
-    const footerLinks = [...document.querySelectorAll("footer ul[aria-label] a[href^='http']")].map((a) => Math.round(a.getBoundingClientRect().right));
+    const footerLinks = [...document.querySelectorAll("footer a")].map((a) => Math.round(a.getBoundingClientRect().right));
     return { vw, scrollWidth: document.documentElement.scrollWidth, offenders: offenders.slice(0, 8), footerLinks };
   });
   const name = route === "/" ? "home" : route.slice(1);
@@ -197,7 +197,7 @@ for (const route of ["/", "/apply", "/scouts", "/portfolio"]) {
     await page.locator("footer").screenshot({ path: join(shots, `a11y-text-200-${name}-footer.png`) });
   }
   if (route === "/apply") await page.screenshot({ path: join(shots, "a11y-text-200-form.png") });
-  check("text-200", `${route} footer profile links inside the viewport (H5 footer)`, r.footerLinks.every((x) => x <= r.vw), r.footerLinks);
+  check("text-200", `${route} footer links inside the viewport (H5 footer)`, r.footerLinks.length >= 8 && r.footerLinks.every((x) => x <= r.vw), r.footerLinks);
   check("text-200", `${route} no sideways scroll`, r.scrollWidth <= r.vw, { scrollWidth: r.scrollWidth, vw: r.vw, offenders: r.offenders });
   await page.context().close();
 }

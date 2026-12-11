@@ -1,8 +1,13 @@
 /*
  * The score behind the hero and the figures band: four staves of five plucked strings on one canvas.
- * Loaded as its own chunk and started when the browser is idle (see Hero.tsx). Staves 1 to 3 sit at
- * fixed fractions of the hero's height; staff 4 runs behind the figures (FiguresBand.tsx), on the
- * row of figures from 768px and between the two rows on phones.
+ * Loaded as its own chunk and started when the browser is idle (see Hero.tsx). The staves keep one
+ * rhythm: their middle lines are one pitch apart (--staff-pitch), staff 3 a lift (--staff-lift) above
+ * the hero's bottom edge, so staves 1 to 3 run behind the hero and staff 4 one pitch lower, inside the
+ * figures band (FiguresBand.tsx), which lays itself out around it in CSS from first paint: from
+ * 1024px the row of tiles is centred on staff 4, its clef and key signature in a lane before the tiles
+ * and its coda in a lane after them; below 1024px staff 4 runs on clear paper and the two rows of
+ * tiles follow under it. The pitch, the lift and the line gap (--score-gap) are read from the
+ * stylesheet (site.css), so the drawing and the band agree.
  *
  * Each string is a damped 1D wave on POINTS samples with fixed ends, stepped at a fixed 120 Hz.
  * A pointer or touch that crosses a string plucks it there. The pluck raises a narrow bump over a
@@ -13,6 +18,10 @@
  * clef: clef, key signature, noteheads, stems, beams in groups, ledger lines, accidentals and bar
  * lines. Every glyph rides the displacement of the line it sits on, so a pluck moves the notes too.
  * Two bars to a staff when they fit (bars 1 to 8 from 768px), else one (bars 1 to 4 on phones).
+ * The last staff ends with Bach's own close: a thin double bar for the cut, then the final chord as
+ * whole notes on one column with its ledger lines and a fermata, then the final bar line (thin and
+ * thick). The coda's dominant bar is never drawn: a third bar of sixteenths does not fit a staff at
+ * the spacing the others keep, so it sounds behind the cut, as bars 5 to 8 do on phones.
  * Glyphs behind the hero copy and the figures are drawn fainter, so the text keeps its contrast.
  *
  * Notes that sound, once the visitor turns sound on (Hero.tsx). One at a time: a mouse or pen within
@@ -20,20 +29,25 @@
  * TOUCH_RADIUS px of it, calls onNote with the note's true pitch. A note sounds again only after the
  * pointer has left it, and never twice within RETRIGGER_MS. Moves are tested as segments, so a fast
  * sweep across a bar still plays its notes in order. A sounding note flashes accent and plucks its
- * line a little.
+ * line a little. While a line or a run plays (below), hover and drag play and light no notes: only the
+ * playhead does, and single notes come back when it stops or ends.
  *
  * And as music: a click, or a tap (a touch of under TAP_MS and TAP_MOVE px), on a staff's band (top
  * line to bottom line, padded BAND_PAD px, riding the displacement, across the full width) calls
  * onLine with that staff's pitches in score order. sound.ts schedules them a sixteenth apart on the
- * AudioContext clock; here a playhead, driven by requestAnimationFrame from the same clock (clock),
- * flashes and plucks each note as it sounds.
+ * AudioContext clock; here a playhead, driven by requestAnimationFrame from the same clock (clock)
+ * and the onsets the synth returns, flashes and plucks each note as it sounds.
+ *
+ * The final chord is one hover target (its column, padded by the radius): crossing it calls onChord
+ * once, and the synth rolls it. The last staff's band plays its drawn bars and the whole coda.
  *
  * And from a clef: a click or tap on a staff's bass clef (the glyph's bounds riding its line, padded
  * to CLEF_TARGET px each way) calls onLine with every bar from that staff's first drawn bar to the end
- * of the excerpt, in one run on the same clock. Clef 1 plays all eight bars. The playhead moves from
- * staff to staff; bars not drawn at this width (phones) still sound, and the playhead shows nothing
- * while they do, since lighting other noteheads would show the wrong pitches. A clef wins over its
- * staff's band. With a mouse and sound on, a clef under the pointer turns the cursor to a pointer and
+ * of the coda, in one run on the same clock. Clef 1 plays all eight bars and the coda. The playhead
+ * moves from staff to staff; bars not drawn at this width still sound, and no notehead lights while
+ * they do, since lighting other noteheads would show the wrong pitches; the cut glows instead. The
+ * final chord lights whole and stays lit through its fermata (until the line's end), then fades. A
+ * clef wins over its staff's band. With a mouse and sound on, a clef under the pointer turns the cursor to a pointer and
  * tints toward accent; the clef that started a run stays accent while it plays.
  *
  * One rule for both: while something plays, a click on the clef or band that started it stops it,
@@ -45,7 +59,7 @@
  *
  * Under reduced motion nothing flashes or plucks; only the sound remains.
  */
-import { score } from "../content/score.ts";
+import { isChord, score } from "../content/score.ts";
 
 const POINTS = 64;
 const STEP = 1 / 120; // seconds per simulation step
@@ -89,17 +103,22 @@ type Wave = {
 
 type Pluck = { wave: Wave; at: number; amp: number; left: number; delay: number };
 
-/** A staff's line as the synth schedules it: first onset and step on the audio clock, in seconds. */
-export type LineHandle = { t0: number; step: number; count: number; stop: () => void; done: () => boolean };
+/** A staff's line as the synth schedules it: each step's onset on the audio clock, in seconds, and
+    when it is over (a sixteenth after its last note, or the end of its final chord's fermata). */
+export type LineHandle = { t0: number; onsets: number[]; end: number; count: number; stop: () => void; done: () => boolean };
+/** A step of a line: a note's pitch in Hz, or a chord's pitches from the lowest. */
+export type Step = number | number[];
 
 export type StringsOptions = {
   /** Draw one static frame, no plucks or flashes (reduced motion, save data). Notes still sound. */
   still: boolean;
   /** Called with a note's pitch in Hz and a delay in seconds when a notehead is played. */
   onNote?: (hz: number, delay: number) => void;
-  /** Called with the pitches to play in order: a staff's (clef false) or, from its clef, every bar
-      from that staff's first drawn bar to the end (clef true). Returns the line, or null. */
-  onLine?: (hzs: number[], from: { staff: number; clef: boolean }) => LineHandle | null;
+  /** Called with the final chord's pitches, lowest first, and a delay in seconds when it is played. */
+  onChord?: (hzs: number[], delay: number) => void;
+  /** Called with the steps to play in order: a staff's (clef false) or, from its clef, every bar
+      from that staff's first drawn bar to the end of the coda (clef true). Returns the line, or null. */
+  onLine?: (steps: Step[], from: { staff: number; clef: boolean }) => LineHandle | null;
   /** The audio clock the line is scheduled on, in seconds, as heard. */
   clock?: () => number;
   /** Whether notes play now (the sound toggle). Nothing is tested, flashed or plucked while false. */
@@ -124,11 +143,28 @@ const SHARP = 1;
 const NATURAL = 2;
 const FLAT = 3;
 type Note = { s: number; acc: number; hz: number };
+/** A bar of the excerpt or the coda: sixteenths, or one written chord (its notes from the lowest). */
+type Bar = { notes: Note[]; chord: boolean; fermata: boolean };
 /** last: when it last sounded from a pointer, in ms. */
 type Placed = Note & { x: number; flash: number; last: number };
 type Group = { notes: Placed[]; up: boolean; xs: number[]; y0: number; slope: number };
-/** bar0: the score bar of its first bar; starts: each bar's first note in notes. */
-type System = { staff: number; left: number; bar0: number; starts: number[]; notes: Placed[]; groups: Group[]; bars: number[] };
+/** The final chord as drawn: its score bar, its heads from the lowest on one stemless column at x. */
+type ChordGlyph = { bar: number; x: number; heads: Placed[]; fermata: boolean };
+/** bar0: the score bar of its first bar; starts: each bar's first note in notes; bars: the x of each
+    single bar line. On the last staff, cut: the double bar after the excerpt (it glows while bars
+    not drawn play), chord: the final chord after it, and end: the right edge of the final bar line. */
+type System = {
+  staff: number;
+  left: number;
+  bar0: number;
+  starts: number[];
+  notes: Placed[];
+  groups: Group[];
+  bars: number[];
+  cut: { x: number; flash: number } | null;
+  chord: ChordGlyph | null;
+  end: number;
+};
 
 const LETTERS = "CDEFGAB";
 const SHARP_ORDER = "FCGDAEB";
@@ -145,7 +181,10 @@ function pitch(name: string): Pitch | null {
   const midi = 12 * (Number(m[3]) + 1) + (SEMITONE[letter] ?? 0) + alter;
   return { letter, alter, s, hz: 440 * 2 ** ((midi - 69) / 12) };
 }
-const pitches = score.bars.map((bar) => bar.map(pitch).filter((p): p is Pitch => p !== null));
+// The excerpt (bars 1 to 8), then the coda: Bach's closing bars, after a cut (src/content/score.ts).
+const source = [...score.bars, ...score.coda.bars];
+const EXCERPT = score.bars.length;
+const pitches = source.map((bar) => (isChord(bar) ? bar.chord : bar).map(pitch).filter((p): p is Pitch => p !== null));
 
 // Key signature: the longest run of the sharp order whose letters are sharp every time they occur.
 const all = pitches.flat();
@@ -160,16 +199,40 @@ const SHARP_POS: Record<string, number> = { F: 6, C: 3, G: 7, D: 4, A: 1, E: 5, 
 const keySig = keyLetters.map((l) => ({ s: SHARP_POS[l] ?? 6, acc: SHARP }));
 
 // Accidentals against the key, remembered to the end of the bar for the same line or space.
-const parsed: Note[][] = pitches.map((bar) => {
+const parsed: Bar[] = pitches.map((bar, b) => {
   const held = new Map<number, number>();
-  return bar.map((p) => {
+  const at = source[b];
+  const notes = bar.map((p) => {
     const keyAlter = keyLetters.includes(p.letter) ? 1 : 0;
     const now = held.get(p.s) ?? keyAlter;
     held.set(p.s, p.alter);
     const acc = p.alter === now ? NONE : p.alter === 1 ? SHARP : p.alter === -1 ? FLAT : NATURAL;
     return { s: p.s, acc, hz: p.hz };
   });
+  return at && isChord(at) ? { notes, chord: true, fermata: at.fermata } : { notes, chord: false, fermata: false };
 });
+/** The final chord's bar, or -1. */
+const CHORD_BAR = parsed.findIndex((b) => b.chord);
+/** Bars [from, to) of the score as steps for the synth, each with the bar and note it lights. */
+function stepsOf(bars: number[]) {
+  const steps: Step[] = [];
+  const order: { bar: number; j: number }[] = [];
+  for (const bar of bars) {
+    const b = parsed[bar];
+    if (!b) continue;
+    if (b.chord) {
+      steps.push(b.notes.map((n) => n.hz));
+      order.push({ bar, j: -1 });
+    } else
+      b.notes.forEach((n, j) => {
+        steps.push(n.hz);
+        order.push({ bar, j });
+      });
+  }
+  return { steps, order };
+}
+const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
+const flat = (steps: Step[]) => steps.flatMap((s) => s);
 
 /* Glyphs, drawn as paths in staff spaces (1 = the gap between lines), origin on their own line. */
 const isBrowser = typeof Path2D !== "undefined";
@@ -198,7 +261,42 @@ const COMMON = path(
     "M1.36 -0.5 A0.2 0.2 0 1 1 0.96 -0.5 A0.2 0.2 0 1 1 1.36 -0.5 Z",
 );
 
-export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still, onNote, onLine, clock, notesOn }: StringsOptions): Strings {
+// A whole notehead, centred on its line or space: a wide oval with a tilted counter.
+function wholeHead(): Path2D {
+  if (!isBrowser) return null as unknown as Path2D;
+  const p = new Path2D();
+  p.ellipse(0, 0, 0.74, 0.47, 0, 0, Math.PI * 2);
+  const hole = new Path2D();
+  hole.ellipse(0, 0, 0.4, 0.25, WHOLE_TILT, 0, Math.PI * 2, true);
+  p.addPath(hole);
+  return p;
+}
+const WHOLE_TILT = 0.87; // radians, the counter leans back (as in engraved whole notes) so the oval is thick at lower left and upper right
+const WHOLE = wholeHead();
+// Fermata, origin at the middle of its open side: an arc thickest at its crown, and the dot inside.
+const FERMATA = path(
+  "M-1.15 0 A1.15 1.08 0 0 1 1.15 0 L1.02 0 A1.02 0.86 0 0 0 -1.02 0 Z" +
+    "M0.21 -0.3 A0.21 0.21 0 1 1 -0.21 -0.3 A0.21 0.21 0 1 1 0.21 -0.3 Z",
+);
+// The fermata's crown above its origin, and a whole head's half height, in staff spaces.
+const FERMATA_RISE = 1.08;
+const WHOLE_HALF = 0.47;
+// The last staff ends with the coda, in staff spaces from the cut's first thin line: the cut's second
+// thin line, the chord's column, the final bar line's thin line and its thick line (CODA_W wide).
+// The cut stands CODA_LEAD after the end of the excerpt's last drawn bar, so the coda's lane is
+// CODA_LANE wide. From 1024px the row of tiles ends where the excerpt does and leaves the lane on
+// clear paper: site.css pads .figures by the same 6.6 staff spaces on the right (and by the head's
+// 7.6 on the left, for the clef and key signature). qa/sound.mjs checks the two agree.
+const CUT_GAP = 0.5;
+const CHORD_AT = 2.7;
+const FINAL_THIN = 4.75;
+const FINAL_THICK = 0.5;
+const CODA_W = 5.6;
+const CODA_LEAD = 1;
+const CODA_LANE = CODA_LEAD + CODA_W;
+const HEAD_W = 7.6; // clef, key signature and time signature
+
+export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { still, onNote, onChord, onLine, clock, notesOn }: StringsOptions): Strings {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return { stop: () => {}, playStaff: () => {}, playClef: () => {}, clefAt: () => false };
 
@@ -229,6 +327,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   /** What is playing: from a staff's band or its clef, the score bar and note of each pitch in order,
       and the index of the last note the playhead lit. */
   type Playhead = { staff: number; clef: boolean; order: { bar: number; j: number }[]; line: LineHandle; idx: number };
+  /** Every head on a staff: its sixteenths, then its chord's, if any. */
+  const headsOf = (sys: System) => (sys.chord ? [...sys.notes, ...sys.chord.heads] : sys.notes);
   let playing: Playhead | null = null;
   let endTimer = 0; // still only: redraws the clef tint when a run ends
   let hoverClef = -1;
@@ -241,24 +341,54 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   };
   const topIn = (el: HTMLElement) => pageTop(el) - pageTop(host);
 
-  /** Staff 4's middle line: the centre of the figures' values on one row, or of the gap between two rows. */
-  function figuresCentre(): number | null {
-    const items = Array.from(host.querySelectorAll<HTMLElement>(".figures > li"));
-    const first = items[0];
-    if (!first) return null;
-    const row = items.filter((li) => Math.abs(li.offsetTop - first.offsetTop) < 2);
-    if (row.length === items.length) {
-      const v = first.querySelector<HTMLElement>(".figure-value");
-      return v ? topIn(v) + v.offsetHeight / 2 : topIn(first) + first.offsetHeight / 2;
+  /** An element's layout box inside the host, in css px (layout offsets, as topIn). */
+  const pageLeft = (el: HTMLElement) => {
+    let x = 0;
+    for (let e: Element | null = el; e instanceof HTMLElement; e = e.offsetParent) x += e.offsetLeft;
+    return x;
+  };
+  const boxIn = (el: HTMLElement) => {
+    const l = pageLeft(el) - pageLeft(host);
+    const t = topIn(el);
+    return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight };
+  };
+  const tiles = () => Array.from(host.querySelectorAll<HTMLElement>(".figures > li"));
+
+  /** A length custom property of the host as the stylesheet resolves it (site.css registers them), or NaN. */
+  const cssPx = (name: string) => parseFloat(getComputedStyle(host).getPropertyValue(name));
+
+  /** The line gap: --score-gap (site.css), so the drawing and the tiles' lanes use one number; the same
+      formula where it does not resolve. */
+  function gapNow(): number {
+    const css = cssPx("--score-gap");
+    return css >= 6 && css <= 24 ? css : Math.round(clamp(width * 0.011, 9, 15));
+  }
+  /** The staff pitch (middle line to middle line) and staff 3's lift above the hero's bottom edge:
+      --staff-pitch and --staff-lift (site.css), which the figures band also lays itself out by; the
+      same values where they do not resolve. */
+  function rhythmNow(): { pitch: number; lift: number } {
+    const pitch = cssPx("--staff-pitch");
+    const lift = cssPx("--staff-lift");
+    if (pitch > 0 && lift > 0) return { pitch, lift };
+    const vh = window.innerHeight;
+    if (width >= 768) {
+      const h = Math.max(640, vh);
+      return { pitch: Math.round(0.32 * h), lift: Math.round(0.16 * h) };
     }
-    const below = items[row.length];
-    if (!below) return null;
-    const bottom = Math.max(...row.map((li) => topIn(li) + li.offsetHeight));
-    return (bottom + topIn(below)) / 2;
+    return vh <= 800 ? { pitch: 286, lift: 120 } : { pitch: 310, lift: 128 };
   }
 
-  /* Layout: staves 1 to 3 at fixed fractions of the hero's height, staff 4 on the figures, line gap
-     from the viewport width. */
+  /** Sets each staff's five lines about its middle line. */
+  function placeLines(centres: number[]) {
+    waves.forEach((w, i) => {
+      const staff = Math.floor(i / 5);
+      const line = i % 5;
+      w.y = Math.round((centres[staff] ?? height / 2) + (line - 2) * gap) + 0.5;
+    });
+  }
+
+  /* Layout: four staves one pitch apart from staff 3, which sits a lift above the hero's bottom edge;
+     line gap from the viewport width. All three from the stylesheet. */
   function layout() {
     const rect = host.getBoundingClientRect();
     width = rect.width;
@@ -266,26 +396,34 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    gap = Math.round(clamp(width * 0.011, 9, 15));
+    gap = gapNow();
     sigma = clamp(PLUCK_WIDTH / (width / (POINTS - 1)), 1.3, 4.5);
-    const wide = width >= 768;
+    // The staves keep one rhythm: four middle lines one pitch apart, staff 3 lifted above the hero's
+    // bottom edge, so staff 4 falls one pitch lower, inside the figures band, at a place the band's CSS
+    // knows from first paint (pitch less lift below its top edge).
     const hero = host.querySelector<HTMLElement>(".hero");
-    const top = hero ? topIn(hero) : 0;
-    const tall = hero ? hero.offsetHeight : height;
-    const centres = (wide ? [0.2, 0.52, 0.84] : [0.16, 0.5, 0.86]).map((f) => top + tall * f);
-    centres.push(figuresCentre() ?? Math.min(height - 4 * gap, top + tall + 6 * gap));
-    waves.forEach((w, i) => {
-      const staff = Math.floor(i / 5);
-      const line = i % 5;
-      w.y = Math.round((centres[staff] ?? height / 2) + (line - 2) * gap) + 0.5;
-    });
+    const bottom = hero ? topIn(hero) + hero.offsetHeight : height - 4 * gap;
+    const { pitch, lift } = rhythmNow();
+    const third = bottom - lift;
+    const centres = [third - 2 * pitch, third - pitch, third, third + pitch];
+    placeLines(centres);
+    // Glyphs behind the hero copy and the tiles are drawn quiet. For the figures, the box of the tiles
+    // themselves, not the list's padding box, so the clef and the coda in the lanes beside the row of
+    // tiles stand on clear paper at full ink.
     quiets = [];
-    for (const sel of [".hero-copy", ".figures"]) {
-      const el = host.querySelector(sel);
-      if (!el) continue;
-      const c = el.getBoundingClientRect();
+    const copy = host.querySelector(".hero-copy");
+    if (copy) {
+      const c = copy.getBoundingClientRect();
       quiets.push({ l: c.left - rect.left - 12, t: c.top - rect.top - 12, r: c.right - rect.left + 12, b: c.bottom - rect.top + 12 });
     }
+    const boxes = tiles().map(boxIn);
+    if (boxes.length)
+      quiets.push({
+        l: Math.min(...boxes.map((b) => b.l)),
+        t: Math.min(...boxes.map((b) => b.t)),
+        r: Math.max(...boxes.map((b) => b.r)),
+        b: Math.max(...boxes.map((b) => b.b)),
+      });
     engrave();
   }
 
@@ -300,38 +438,52 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     const gutter = clamp(width * 0.05, 20, 48);
     const left = Math.max(0, (width - 1200) / 2) + gutter;
     const right = width - left;
-    const head = 7.6 * gap; // clef, key signature and time signature
+    const head = HEAD_W * gap;
     const avail = right - left - head;
     const perSystem = clamp(Math.floor(avail / (17.2 * 1.55 * gap)), 1, BARS_PER_STAFF);
-    const units = parsed.map((b) => 16.6 + 0.6 * b.filter((n) => n.acc !== NONE).length);
+    const units = parsed.map((b) => 16.6 + 0.6 * b.notes.filter((n) => n.acc !== NONE).length);
     systems = [];
     barAt = [];
     let bar = 0;
     let unit = 0;
-    for (let staff = 0; staff < STAVES && bar < parsed.length; staff++) {
-      const take = parsed.slice(bar, bar + perSystem);
-      const sum = units.slice(bar, bar + perSystem).reduce((a, b) => a + b, 0);
+    for (let staff = 0; staff < STAVES && bar < EXCERPT; staff++) {
+      const take = parsed.slice(bar, Math.min(EXCERPT, bar + perSystem));
+      const sum = units.slice(bar, bar + take.length).reduce((a, b) => a + b, 0);
+      // The last staff ends with the cut and the final chord. Bars that do not fit, here the rest of
+      // the excerpt and the coda's dominant bar, still sound when a clef plays (and the cut glows).
+      const coda = (staff === STAVES - 1 || bar + take.length >= EXCERPT) && CHORD_BAR >= 0;
+      const room = avail - (coda ? CODA_LANE * gap : 0);
       // Justify full systems. A short last system keeps the spacing of the one above it.
-      const u = take.length < perSystem && unit ? unit : avail / (sum * (perSystem / take.length));
+      const full = room / (sum * (perSystem / take.length));
+      const u = take.length < perSystem && unit ? Math.min(unit, room / sum) : full;
       unit = u;
-      const sys: System = { staff, left, bar0: bar, starts: [], notes: [], groups: [], bars: [] };
+      const sys: System = { staff, left, bar0: bar, starts: [], notes: [], groups: [], bars: [], cut: null, chord: null, end: right };
       let x = left + head;
-      take.forEach((notes, b) => {
+      take.forEach((b, i) => {
         let k = x + 0.8 * u;
         const start = sys.notes.length;
         sys.starts.push(start);
-        barAt[bar + b] = { staff, start };
-        notes.forEach((n) => {
+        barAt[bar + i] = { staff, start };
+        b.notes.forEach((n) => {
           if (n.acc !== NONE) k += 0.6 * u;
           sys.notes.push({ ...n, x: k, flash: 0, last: -Infinity });
           k += u;
         });
-        x += (16.6 + 0.6 * notes.filter((n) => n.acc !== NONE).length) * u;
-        sys.bars.push(x);
+        x += (units[bar + i] ?? 16.6) * u;
+        if (coda && i === take.length - 1) sys.cut = { x: x + CODA_LEAD * gap, flash: 0 };
+        else sys.bars.push(x);
         for (let g = start; g < sys.notes.length; g += score.beatsPerGroup) {
           sys.groups.push(beam(staff, sys.notes.slice(g, g + score.beatsPerGroup)));
         }
       });
+      const chord = parsed[CHORD_BAR];
+      if (coda && chord) {
+        const cut = x + CODA_LEAD * gap;
+        const cx = cut + CHORD_AT * gap;
+        sys.chord = { bar: CHORD_BAR, x: cx, fermata: chord.fermata, heads: chord.notes.map((n) => ({ ...n, x: cx, flash: 0, last: -Infinity })) };
+        sys.end = cut + CODA_W * gap;
+        barAt[CHORD_BAR] = { staff, start: -1 };
+      }
       systems.push(sys);
       bar += take.length;
     }
@@ -358,6 +510,57 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       edge = up ? Math.min(edge, at) : Math.max(edge, at);
     });
     return { notes, up, xs, y0: edge, slope };
+  }
+
+  /** Where the fermata sits: over the highest head or the top line, whichever is higher, with a space of air. */
+  const fermataS = (ch: ChordGlyph) => Math.max(8, ...ch.heads.map((p) => p.s)) + 2.3;
+  const ACC_BOX: Record<number, [number, number]> = { [SHARP]: [-1.35, 1.3], [NATURAL]: [-1.3, 1.3], [FLAT]: [-1.75, 0.55] };
+  /** The final chord as drawn at rest, in canvas px: its heads, accidentals, ledger lines and fermata. */
+  function chordBox(sys: System) {
+    const ch = sys.chord;
+    if (!ch) return null;
+    const st = sys.staff;
+    const ss = ch.heads.map((p) => p.s);
+    const ledgers = Math.max(...ss) >= 10 || Math.min(...ss) <= -2;
+    let half = Math.max(0.74, ledgers ? 1.18 : 0, ch.fermata ? 1.15 : 0) * gap;
+    let t = Infinity;
+    let b = -Infinity;
+    for (const p of ch.heads) {
+      const y = restY(st, p.s);
+      const acc = ACC_BOX[p.acc];
+      t = Math.min(t, y - (acc ? Math.max(WHOLE_HALF, -acc[0]) : WHOLE_HALF) * gap);
+      b = Math.max(b, y + (acc ? Math.max(WHOLE_HALF, acc[1]) : WHOLE_HALF) * gap);
+      if (acc) half = Math.max(half, 2 * gap);
+    }
+    if (ch.fermata) t = Math.min(t, restY(st, fermataS(ch)) - FERMATA_RISE * gap);
+    return { l: ch.x - half, t, r: ch.x + half, b };
+  }
+  /** A staff's whole drawing at rest, in canvas px: lines, clef, key signature, heads and their
+      accidentals, stems and beams, and the coda. */
+  function systemBox(sys: System) {
+    const st = sys.staff;
+    let t = Math.min(restY(st, 8), restY(st, 6) + CLEF_BOX.t * gap);
+    let b = Math.max(restY(st, 0), restY(st, 6) + CLEF_BOX.b * gap);
+    const ext = (s: number, acc: number, half: number) => {
+      const y = restY(st, s);
+      const a = ACC_BOX[acc];
+      t = Math.min(t, y - Math.max(half, a ? -a[0] : 0) * gap);
+      b = Math.max(b, y + Math.max(half, a ? a[1] : 0) * gap);
+    };
+    for (const k of keySig) ext(k.s, k.acc, 0);
+    for (const p of sys.notes) ext(p.s, p.acc, 0.5);
+    for (const g of sys.groups) {
+      const x0 = g.xs[0] ?? 0;
+      const ends = [g.y0, g.y0 + g.slope * ((g.xs[g.xs.length - 1] ?? x0) - x0)];
+      t = Math.min(t, ...ends);
+      b = Math.max(b, ...ends);
+    }
+    const cb = chordBox(sys);
+    if (cb) {
+      t = Math.min(t, cb.t);
+      b = Math.max(b, cb.b);
+    }
+    return { l: sys.left, t, r: sys.end, b };
   }
 
   /* Simulation */
@@ -403,14 +606,22 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         heat[i] = e > h ? e : h;
       }
     }
+    const decay = (n: { flash: number }) => {
+      if (n.flash > 0) n.flash = n.flash < 0.02 ? 0 : n.flash * FLASH_DECAY;
+    };
     for (const sys of systems) {
-      for (const n of sys.notes) if (n.flash > 0) n.flash = n.flash < 0.02 ? 0 : n.flash * FLASH_DECAY;
+      sys.notes.forEach(decay);
+      sys.chord?.heads.forEach(decay);
+      if (sys.cut) decay(sys.cut);
     }
   }
 
   function energetic(): boolean {
     if (queue.length || playing) return true;
-    for (const sys of systems) for (const n of sys.notes) if (n.flash > 0) return true;
+    for (const sys of systems) {
+      for (const n of headsOf(sys)) if (n.flash > 0) return true;
+      if (sys.cut && sys.cut.flash > 0) return true;
+    }
     for (const w of waves) {
       for (let i = 1; i < POINTS - 1; i++) {
         if (Math.abs(w.u[i] ?? 0) > SLEEP_EPSILON || Math.abs((w.u[i] ?? 0) - (w.p[i] ?? 0)) > SLEEP_EPSILON * 0.5) return true;
@@ -426,7 +637,10 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       w.p.fill(0);
       w.heat.fill(0);
     }
-    for (const sys of systems) for (const n of sys.notes) n.flash = 0;
+    for (const sys of systems) {
+      for (const n of headsOf(sys)) n.flash = 0;
+      if (sys.cut) sys.cut.flash = 0;
+    }
   }
 
   /* Sampling the live strings for the score. Lines of a staff from the top are 0 to 4, and staff
@@ -542,12 +756,25 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         glyph(COMMON, tx, restY(st, 4) + shift(st, 4, tx), ink(heatAt(st, 4, tx), inQuiet(tx, fy)));
       }
 
-      // Bar lines
-      for (const bx of sys.bars) {
-        const top = restY(st, 8) + shift(st, 8, bx);
-        const bottom = restY(st, 0) + shift(st, 0, bx);
-        c.fillStyle = ink(Math.max(heatAt(st, 8, bx), heatAt(st, 0, bx)), inQuiet(bx, fy));
-        c.fillRect(bx - 0.6, top, 1.2, bottom - top);
+      // Bar lines, each from the top line to the bottom line as both ride. x is the line's left edge.
+      const barLine = (x: number, w: number, glow = 0) => {
+        const mx = x + w / 2;
+        const top = restY(st, 8) + shift(st, 8, mx);
+        const bottom = restY(st, 0) + shift(st, 0, mx);
+        c.fillStyle = ink(Math.max(heatAt(st, 8, mx), heatAt(st, 0, mx), glow), inQuiet(mx, fy));
+        c.fillRect(x, top, w, bottom - top);
+      };
+      for (const bx of sys.bars) barLine(bx - 0.6, 1.2);
+      // The cut after the excerpt: a thin double bar, lit while bars not drawn here play.
+      if (sys.cut) {
+        barLine(sys.cut.x - 0.6, 1.2, sys.cut.flash);
+        barLine(sys.cut.x + CUT_GAP * gap - 0.6, 1.2, sys.cut.flash);
+      }
+      if (sys.chord) {
+        const from = sys.chord.x - CHORD_AT * gap;
+        barLine(from + FINAL_THIN * gap - 0.6, 1.2);
+        barLine(sys.end - FINAL_THICK * gap, FINAL_THICK * gap);
+        drawChord(st, sys.chord, fy);
       }
 
       for (const g of sys.groups) {
@@ -612,6 +839,43 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
           c.fill();
         }
       }
+    }
+  }
+
+  /** The final chord: whole heads on one column, one set of ledger lines above, the fermata over it. */
+  function drawChord(st: number, ch: ChordGlyph, fy: number) {
+    const c = ctx!;
+    const q = ch.heads.some((p) => inQuiet(p.x, restY(st, p.s))) || inQuiet(ch.x, fy);
+    let hot = 0;
+    for (const p of ch.heads) hot = Math.max(hot, heatAt(st, p.s, p.x));
+    const fill = ink(hot, q);
+    c.fillStyle = fill;
+    const top = ch.heads.reduce((m, p) => Math.max(m, p.s), 8);
+    const low = ch.heads.reduce((m, p) => Math.min(m, p.s), 0);
+    const lw = 1.18 * gap; // half the ledger line's width, a little wider than a black head's
+    for (let l = 10; l <= top; l += 2) {
+      const y = restY(st, l) + shift(st, l, ch.x);
+      c.fillRect(ch.x - lw, y - 0.6, lw * 2, 1.2);
+    }
+    for (let l = -2; l >= low; l -= 2) {
+      const y = restY(st, l) + shift(st, l, ch.x);
+      c.fillRect(ch.x - lw, y - 0.6, lw * 2, 1.2);
+    }
+    for (const p of ch.heads) {
+      const y = restY(st, p.s) + shift(st, p.s, p.x);
+      glyph(WHOLE, p.x, y, fill);
+      if (p.acc !== NONE) glyph(p.acc === SHARP ? SHARP_PATH : p.acc === FLAT ? FLAT_PATH : NATURAL_PATH, p.x - 1.5 * gap, y, fill);
+    }
+    if (ch.fermata) {
+      const fs = fermataS(ch);
+      glyph(FERMATA, ch.x, restY(st, fs) + shift(st, fs, ch.x), fill);
+    }
+    // Heads that sound turn accent (still open heads); the whole chord stays lit through its fermata.
+    for (const p of ch.heads) {
+      if (p.flash <= 0) continue;
+      const y = restY(st, p.s) + shift(st, p.s, p.x);
+      const a = (inQuiet(p.x, y) ? 0.4 : 0.8) * p.flash;
+      glyph(WHOLE, p.x, y, `rgba(${ACCENT[0]},${ACCENT[1]},${ACCENT[2]},${a.toFixed(3)})`);
     }
   }
 
@@ -695,9 +959,40 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
 
   /* Notes that sound one at a time. Each move is a segment; every head within the radius of it
      that the same pointer or finger was not already over plays, in the order the segment reaches
-     them. Sources: "m" for a mouse or pen, then one per finger. */
+     them. The final chord is one target, the column from its lowest head to its highest: crossing
+     it anywhere plays the chord once, rolled. Sources: "m" for a mouse or pen, then one per finger. */
   const headY = (st: number, p: Placed) => restY(st, p.s) + (still ? 0 : shift(st, p.s, p.x));
   const overBy = new Map<string, Set<Placed>>();
+  /** The nearest point of segment a-b to (px, py): its place t along the segment and the squared distance. */
+  const nearest2 = (ax: number, ay: number, bx: number, by: number, px: number, py: number) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0;
+    return { t, d2: (ax + dx * t - px) ** 2 + (ay + dy * t - py) ** 2 };
+  };
+  /** How close the move (x0, y0) to (x1, y1) comes to the chord's column, and where along the move. */
+  function nearChord(st: number, ch: ChordGlyph, x0: number, y0: number, x1: number, y1: number) {
+    const ys = ch.heads.map((p) => headY(st, p));
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
+    // Two segments that cross are at distance 0; otherwise the nearest pair has an end point in it.
+    if ((x0 - ch.x) * (x1 - ch.x) <= 0 && x0 !== x1) {
+      const t = (ch.x - x0) / (x1 - x0);
+      const y = y0 + (y1 - y0) * t;
+      if (y >= top && y <= bottom) return { t, d2: 0 };
+    }
+    const a = nearest2(ch.x, top, ch.x, bottom, x0, y0);
+    const b = nearest2(ch.x, top, ch.x, bottom, x1, y1);
+    const c = nearest2(x0, y0, x1, y1, ch.x, top);
+    const d = nearest2(x0, y0, x1, y1, ch.x, bottom);
+    return [
+      { t: 0, d2: a.d2 },
+      { t: 1, d2: b.d2 },
+      c,
+      d,
+    ].reduce((m, v) => (v.d2 < m.d2 ? v : m));
+  }
   function playNotes(key: string, x0: number, y0: number, x1: number, y1: number, ms: number, radius: number, now: number) {
     if (!onNote || !notesOn?.() || !onscreen) {
       overBy.delete(key);
@@ -707,10 +1002,18 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     const dx = x1 - x0;
     const dy = y1 - y0;
     const len2 = dx * dx + dy * dy;
-    const hits: { t: number; p: Placed; st: number }[] = [];
+    const hits: { t: number; p: Placed; st: number; chord?: ChordGlyph }[] = [];
     const next = new Set<Placed>();
     const r2 = radius * radius;
     for (const sys of systems) {
+      const ch = sys.chord;
+      // The chord is remembered by its lowest head.
+      const key0 = ch?.heads[0];
+      if (ch && key0) {
+        const near = nearChord(sys.staff, ch, x0, y0, x1, y1);
+        if (near.d2 <= r2 && !was?.has(key0)) hits.push({ t: near.t, p: key0, st: sys.staff, chord: ch });
+        if (nearChord(sys.staff, ch, x1, y1, x1, y1).d2 <= r2) next.add(key0);
+      }
       for (const p of sys.notes) {
         const hy = headY(sys.staff, p);
         const t = len2 ? clamp(((p.x - x0) * dx + (hy - y0) * dy) / len2, 0, 1) : 1;
@@ -721,18 +1024,25 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       }
     }
     overBy.set(key, next);
+    // While a line or a run plays, only its playhead sounds and lights notes. The heads under the
+    // pointer are still remembered, so when it ends a head already under the pointer waits to be left.
+    if (playing && !finished(playing)) return;
     hits.sort((a, b) => a.t - b.t);
     // Notes reached later along one move follow at their place along it, so a fast sweep keeps its order.
     const spread = Math.min(Math.max(0, ms), 120);
-    for (const { t, p, st } of hits) {
+    for (const { t, p, st, chord } of hits) {
       if (now - p.last < RETRIGGER_MS) continue;
       p.last = now;
       const delay = (t * spread) / 1000;
-      onNote(p.hz, delay);
+      const sounding = chord ? chord.heads : [p];
+      if (chord) onChord?.(chord.heads.map((h) => h.hz), delay);
+      else onNote(p.hz, delay);
       if (!still) {
-        p.flash = 1;
-        const w = lineOf(st, p.s);
-        if (w) pluck(w, p.x, maxAmp() * 0.3, Math.round(delay / STEP));
+        for (const h of sounding) {
+          h.flash = 1;
+          const w = lineOf(st, h.s);
+          if (w) pluck(w, h.x, maxAmp() * 0.3, Math.round(delay / STEP));
+        }
       }
     }
   }
@@ -740,8 +1050,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   /* Lines: a staff, or a run from a clef, played as music. The synth holds the schedule; the playhead
      here only follows the same clock each frame and lights the note that is sounding. */
   const now = () => clock?.() ?? performance.now() / 1000;
-  /** Whether the line has played its last note (its tail may still ring). */
-  const finished = (pl: Playhead) => pl.line.done() || now() >= pl.line.t0 + pl.line.count * pl.line.step;
+  /** Whether the line has played its last note, or held its final chord through the fermata (its tail may still ring). */
+  const finished = (pl: Playhead) => pl.line.done() || now() >= pl.line.end;
   /** The staff whose band holds the canvas point, or -1. The band rides the outer lines' displacement. */
   function bandAt(x: number, y: number): number {
     for (const sys of systems) {
@@ -790,8 +1100,9 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     playing = null;
     if (was?.clef) refresh();
   }
-  /** Plays bars [from, to) of the score, for a staff's band (clef false) or from its clef. The same
-      source again stops it; another takes over. */
+  /** Plays a staff's bars for its band (clef false): the bars drawn on it, and on the last staff the
+      whole coda (its dominant bar sounds behind the cut). Or from its clef: every bar from its first to
+      the end of the coda. The same source again stops it; another takes over. */
   function play(st: number, clef: boolean) {
     if (!onLine || !notesOn?.() || !onscreen) return;
     const was = playing && !finished(playing) ? playing : null;
@@ -799,29 +1110,27 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     if (was && was.staff === st && was.clef === clef) return;
     const sys = systems[st];
     if (!sys?.notes.length) return;
-    const from = sys.bar0;
-    const to = clef ? parsed.length : sys.bar0 + sys.starts.length;
-    const order: { bar: number; j: number }[] = [];
-    const hzs: number[] = [];
-    for (let bar = from; bar < to; bar++) {
-      parsed[bar]?.forEach((n, j) => {
-        order.push({ bar, j });
-        hzs.push(n.hz);
-      });
-    }
-    const line = onLine(hzs, { staff: st, clef });
+    const { steps, order } = stepsOf(barsOf(sys, clef));
+    const line = onLine(steps, { staff: st, clef });
     if (!line) return;
     playing = { staff: st, clef, order, line, idx: -1 };
     if (clef) {
       refresh();
       // Under reduced motion no frame loop runs, so one redraw takes the tint off at the end.
-      if (still) endTimer = window.setTimeout(refresh, Math.max(0, line.t0 + line.count * line.step - now()) * 1000 + 50);
+      if (still) endTimer = window.setTimeout(refresh, Math.max(0, line.end - now()) * 1000 + 50);
     }
     wake();
   }
+  /** The score bars a staff's band or its clef plays, in order. */
+  function barsOf(sys: System, clef: boolean): number[] {
+    if (clef) return range(sys.bar0, parsed.length);
+    return [...range(sys.bar0, sys.bar0 + sys.starts.length), ...(sys.chord ? range(EXCERPT, parsed.length) : [])];
+  }
   const playStaff = (st: number) => play(st, false);
   const playClef = (st: number) => play(st, true);
-  /** Called each frame: flashes and plucks the note of the line that is sounding now, if it is drawn. */
+  /** Called each frame: flashes and plucks the note of the line that is sounding now, if it is drawn.
+      A chord lights every head and holds them lit through its fermata. While a bar that is not drawn
+      plays, the cut before the final chord stays lit instead. */
   function advance() {
     if (!playing) return;
     if (!notesOn?.()) {
@@ -829,21 +1138,30 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
       return;
     }
     const { line, order } = playing;
-    const i = Math.floor((now() - line.t0) / line.step + 1e-6);
-    if (i >= line.count + 1 || line.done()) {
+    const t = now();
+    if (line.done() || t >= line.end) {
       playing = null;
       return;
     }
-    if (i < 0 || i <= playing.idx) return;
+    let i = playing.idx;
+    while (i + 1 < line.onsets.length && (line.onsets[i + 1] ?? Infinity) <= t + 1e-6) i++;
+    if (i < 0) return;
+    const fresh = i > playing.idx;
     playing.idx = i;
     const o = order[i];
     const where = o ? barAt[o.bar] : undefined;
-    if (!o || !where) return;
-    const p = systems[where.staff]?.notes[where.start + o.j];
-    if (!p) return;
-    p.flash = 1;
-    const w = lineOf(where.staff, p.s);
-    if (w) pluck(w, p.x, maxAmp() * 0.22);
+    const sys = where ? systems[where.staff] : undefined;
+    if (!o || !where || !sys) {
+      for (const s of systems) if (s.cut) s.cut.flash = 1;
+      return;
+    }
+    const lit = o.j < 0 ? (sys.chord?.heads ?? []) : [sys.notes[where.start + o.j]];
+    for (const p of lit) {
+      if (!p) continue;
+      p.flash = 1;
+      const w = lineOf(where.staff, p.s);
+      if (w && fresh) pluck(w, p.x, maxAmp() * 0.22);
+    }
   }
 
   /* What a click or tap may land on to play: something in the hero or the figures that is not a
@@ -895,7 +1213,9 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
     configurable: true,
     value: () => {
       const r = canvas.getBoundingClientRect();
-      return systems.flatMap((sys) => sys.notes.map((p) => ({ staff: sys.staff, x: r.left + p.x, y: r.top + headY(sys.staff, p), hz: p.hz })));
+      return systems.flatMap((sys) =>
+        headsOf(sys).map((p) => ({ staff: sys.staff, x: r.left + p.x, y: r.top + headY(sys.staff, p), hz: p.hz, chord: !!sys.chord?.heads.includes(p) })),
+      );
     },
   });
   Object.defineProperty(canvas, "staffBands", {
@@ -907,7 +1227,8 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
         t: r.top + (waves[sys.staff * 5]?.y ?? 0) - BAND_PAD,
         b: r.top + (waves[sys.staff * 5 + 4]?.y ?? 0) + BAND_PAD,
         bars: [sys.bar0, sys.bar0 + sys.starts.length],
-        hz: sys.notes.map((p) => p.hz),
+        coda: !!sys.chord,
+        hz: flat(stepsOf(barsOf(sys, false)).steps),
       }));
     },
   });
@@ -924,7 +1245,7 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
           r: r.left + c.r,
           b: r.top + c.b,
           bar0: sys.bar0,
-          hz: parsed.slice(sys.bar0).flatMap((bar) => bar.map((n) => n.hz)),
+          hz: flat(stepsOf(barsOf(sys, true)).steps),
         };
       });
     },
@@ -936,6 +1257,45 @@ export function startStrings(canvas: HTMLCanvasElement, host: HTMLElement, { sti
   Object.defineProperty(canvas, "playingClef", {
     configurable: true,
     value: () => (playing && playing.clef && !finished(playing) ? playing.staff : -1),
+  });
+  // The coda as drawn, in viewport coordinates: the cut, the chord's heads, the fermata's centre and
+  // the final bar line; the chord's box at rest (heads, ledger lines and fermata) and the lane from the
+  // cut to the final bar line, top line to bottom line; how lit the chord's heads and the cut are now (0 to 1).
+  Object.defineProperty(canvas, "coda", {
+    configurable: true,
+    value: () => {
+      const r = canvas.getBoundingClientRect();
+      const sys = systems.find((s) => s.chord);
+      const ch = sys?.chord;
+      if (!sys || !ch) return null;
+      const st = sys.staff;
+      const box = chordBox(sys);
+      const cut = sys.cut?.x ?? ch.x;
+      return {
+        staff: st,
+        cut: sys.cut ? [r.left + sys.cut.x, r.left + sys.cut.x + CUT_GAP * gap] : null,
+        heads: ch.heads.map((p) => ({ x: r.left + p.x, y: r.top + headY(st, p), hz: p.hz, s: p.s })),
+        fermata: ch.fermata ? { x: r.left + ch.x, y: r.top + restY(st, fermataS(ch)) - 0.5 * gap } : null,
+        end: r.left + sys.end,
+        topLine: r.top + restY(st, 8),
+        box: box && { l: r.left + box.l, t: r.top + box.t, r: r.left + box.r, b: r.top + box.b },
+        lane: { l: r.left + cut - 0.6, t: r.top + restY(st, 8), r: r.left + sys.end, b: r.top + restY(st, 0) },
+        gap,
+        lit: Math.min(...ch.heads.map((p) => p.flash)),
+        cutLit: sys.cut?.flash ?? 0,
+      };
+    },
+  });
+  // Each staff's whole drawing at rest, in viewport coordinates (systemBox).
+  Object.defineProperty(canvas, "staffBoxes", {
+    configurable: true,
+    value: () => {
+      const r = canvas.getBoundingClientRect();
+      return systems.map((sys) => {
+        const b = systemBox(sys);
+        return { staff: sys.staff, l: r.left + b.l, t: r.top + b.t, r: r.left + b.r, b: r.top + b.b };
+      });
+    },
   });
   Object.defineProperty(canvas, "clefTint", {
     configurable: true,

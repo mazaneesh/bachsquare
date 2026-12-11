@@ -156,3 +156,34 @@
     border: 1px solid ButtonText;
   }
 }
+
+/* ---------------------------------------------------------------- Figure tiles (FiguresBand.tsx)
+   The tiles are a standard material over staff 4 (site.css). Each state turns them opaque, so the
+   staff no longer shows through them; it still runs, and plays, behind them, and its clef and
+   coda stand in clear lanes beside them (under them below 1024px). */
+@media (prefers-reduced-transparency: reduce) {
+  .figure {
+    background: var(--color-paper-deep);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow:
+      0 0 0 1px rgba(22, 19, 16, 0.06),
+      0 1px 2px rgba(22, 19, 16, 0.04);
+  }
+}
+@media (prefers-contrast: more) {
+  .figure {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
+}
+@media (forced-colors: active) {
+  .figure {
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+  }
+}

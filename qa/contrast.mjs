@@ -27,6 +27,28 @@ c["glass-over-ink"] = mix(c.paper, c.ink, 0.88);
 // the same 7.5% as behind the hero copy. A clef behind text, tinted while it is hovered or plays, is
 // accent at 20% at most.
 c["clef-quiet-accent"] = mix(c.accent, c.paper, 0.2);
+// Figure tiles (site.css .figure): a standard material over staff 4, a fill of #FBF9F5 at 62% over the
+// backdrop after blur(10px) saturate(140%). Worst case, the blur ignored (it only spreads ink and lightens
+// the darkest spot): a quiet notehead sitting on a staff line, or a clef tinted accent at 20% (kept as a
+// bound: clef 4 now stands in a lane beside the tiles, or under them below 1024px).
+// The saturate is the CSS filter matrix on the sRGB channels.
+const saturate = (h, s) => {
+  const n = parseInt(h.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255];
+  const m = [
+    [0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s],
+    [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s],
+    [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s],
+  ];
+  const ch = (row) => Math.min(255, Math.max(0, Math.round(row[0] * r + row[1] * g + row[2] * b)));
+  return `#${m.map((row) => ch(row).toString(16).padStart(2, "0")).join("")}`;
+};
+const TILE_FILL = "#FBF9F5";
+const TILE_ALPHA = 0.62;
+const tile = (backdrop) => mix(TILE_FILL, saturate(backdrop, 1.4), TILE_ALPHA);
+c["note-on-string"] = mix(c.ink, c.paper, 1 - (1 - 0.075) * (1 - 0.14));
+c["tile-over-note"] = tile(c["note-on-string"]);
+c["tile-over-clef"] = tile(mix(c.accent, c["string-line"], 0.2));
 const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = (h) => {
   const n = parseInt(h.slice(1), 16);
@@ -60,12 +82,12 @@ const pairs = [
   ["accent-dark", "ink", "timeline rail, the 1829 year and dot"],
   ["accent", "paper", "text call to action"],
   ["ink", "glass-over-ink", "speech bubble remark, worst case over the headline"],
-  ["ink", "string-line", "figure values where they cross a line of staff 4 at rest"],
-  ["ink-soft", "string-line", "figure labels where they cross a line of staff 4 at rest"],
-  ["ink", "note-quiet", "figure values where they cross a notehead or beam of staff 4"],
-  ["ink-soft", "note-quiet", "figure labels where they cross a notehead or beam of staff 4"],
+  ["ink", "tile-over-note", "figure values on their tile, worst case a notehead on a line of staff 4 behind it"],
+  ["ink-soft", "tile-over-note", "figure labels on their tile, worst case a notehead on a line of staff 4 behind it"],
+  ["ink-soft", "tile-over-clef", "figure labels on a tile over a clef tinted for hover or a run (bound)"],
+  ["ink-soft", "paper-deep", "figure labels on the opaque tile, Reduce Transparency"],
   ["ink", "clef-quiet-accent", "hero headline over a clef tinted for hover or a run"],
-  ["ink-soft", "clef-quiet-accent", "hero footnote, figure labels over a clef tinted for hover or a run"],
+  ["ink-soft", "clef-quiet-accent", "hero footnote over a clef tinted for hover or a run"],
   ["ink", "accent", "none, reference"],
 ].filter((p) => p[2] !== "none, reference");
 const results = pairs.map(([fg, bg, use, min = 4.5]) => {
@@ -80,6 +102,12 @@ const info = [
     bg: "note on a string",
     ratio: Number(ratio(c["ink-soft"], mix(c.ink, c.paper, 1 - (1 - 0.075) * (1 - 0.14))).toFixed(2)),
     note: "where a notehead behind the hero copy sits exactly on a string line, a band about 1px tall",
+  },
+  {
+    fg: "ink-soft",
+    bg: "figure tile over a sounding notehead",
+    ratio: Number(ratio(c["ink-soft"], tile(mix(c.accent, c.paper, 0.62))).toFixed(2)),
+    note: "a notehead behind a tile flashes accent at up to 62% for under a second while it sounds",
   },
 ];
 const failed = results.filter((r) => !r.pass);

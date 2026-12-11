@@ -29,7 +29,6 @@ export const hero: HeroContent = {
   note: "φβζ for founding teams. βλτ for scouts.",
   markAlt: "Portrait of Johann Sebastian Bach wearing black glasses",
   portraitButton: "Hear from Bach",
-  staffCredit: "The staves behind this page carry the opening of the Prelude from Cello Suite No. 1, BWV 1007.",
 };
 
 export const about: AboutContent = {
@@ -38,14 +37,10 @@ export const about: AboutContent = {
 };
 
 export const footer: FooterContent = {
-  noInbox:
-    "Bach Square does not maintain a general inbox. Applications are reviewed through the forms on this site.",
   withEmail: "Correspondence to {email}.",
-  legal:
-    "Bach Square Ventures is a satirical project. Nothing on this site is an offer of securities, investment advice, or a sandwich.",
   copyright: "© 2026 Bach Square Ventures",
   navLabel: "Site",
-  profilesLabel: "General partners",
+  programsLabel: "Programs",
 };
 
 export const ui: UiContent = {

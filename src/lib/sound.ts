@@ -7,13 +7,21 @@
  * starts bright and settles dark, as a plucked or briefly bowed string does. Fast attack, then an
  * exponential decay of 0.7 to 1.2 s (low notes ring longer).
  *
- * Two ways to play. note: one note at once, for a pointer or finger crossing a notehead. line: a
- * staff's notes in order, as music, one sixteenth apart on the AudioContext clock (never timers), so
- * the tempo is steady; a line's notes are a touch softer, start a little rounder and ring LEGATO
- * times longer, so they run into each other as a cello's do. A line may be one staff or, from a
- * clef, the whole excerpt (128 notes, about 27 s); every note of it is scheduled at once, up front.
- * A line can be stopped: notes not yet begun are cancelled, so none of a long run sounds after the
- * stop, and the ones sounding fade out over a few tens of milliseconds.
+ * Three ways to play. note: one note at once, for a pointer or finger crossing a notehead. chord:
+ * the final chord at once, for a pointer crossing it. line: a staff's notes in order, as music, one
+ * sixteenth apart on the AudioContext clock (never timers), so the tempo is steady; a line's notes
+ * are a touch softer, start a little rounder and ring LEGATO times longer, so they run into each
+ * other as a cello's do. A line may be one staff or, from a clef, the whole excerpt with its coda
+ * (147 notes, about 34 s); every note of it is scheduled at once, up front. A line can be stopped:
+ * notes not yet begun are cancelled, so none of a long run sounds after the stop, and the ones
+ * sounding fade out over a few tens of milliseconds.
+ *
+ * A chord in a line is played the way a cellist plays a final triple stop. The four sixteenths before
+ * it broaden, each a little more, to RIT longer than a sixteenth; then a breath of one sixteenth;
+ * the notes still ringing are damped as the bow lifts; and the chord is rolled from the lowest note
+ * up, ROLL apart, then held under its fermata. Its notes swell a little and ring about three seconds,
+ * through a low-pass that opens gently before it settles, and their peaks together come to no more
+ * than a line note's, so the chord is broad, not loud.
  *
  * At most eight voices sound at any moment; when a ninth begins, the oldest one sounding then is
  * released early. Only notes sounding at that moment count, never the later notes of a line. A master gain of 0.25 feeds a gentle compressor, so a fast sweep never clips.
@@ -34,6 +42,17 @@ const LINE_ATTACK = 0.014;
 const LEGATO = 1.25; // a line's notes ring this much longer
 const LEAD = 0.06; // seconds from the press to a line's first onset
 const FADE = 0.03; // time constant of the fade when a line is stopped
+const RIT = 0.15; // the last sixteenth before a chord is this much longer, the three before it less
+const RIT_NOTES = 4;
+const ROLL = 0.05; // seconds between the onsets of a chord's notes, lowest first
+const DAMP = 0.06; // time constant of the damping of a line's ringing notes as its chord is struck
+const CHORD_SUM = LINE_PEAK; // a chord's peaks together, relative to a single note's peak
+const CHORD_ATTACK = 0.03;
+const CHORD_KNEE = 0.45;
+const CHORD_SETTLE = 0.62;
+const CHORD_DUR = 3.3; // seconds from a chord note's onset to the end of its fade
+/** How long the playhead holds a chord lit, from its first onset: the fermata. */
+export const FERMATA = 2.6;
 
 /** Crotchet = 72, four sixteenths to the beat: about 208 ms a note. */
 export const SIXTEENTH = 60 / 72 / 4;
@@ -49,10 +68,15 @@ export function hzOf(name: string): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-/** A line being played: its first onset on the audio clock, its step and length, and a stop. */
+/** One step of a line: a note's pitch in Hz, or a written chord's pitches from the lowest. */
+export type Step = number | readonly number[];
+
+/** A line being played: the onset of each step on the audio clock (a chord's is its lowest note's),
+    when it is over (a sixteenth after its last note, or the end of its chord's fermata), and a stop. */
 export type Line = {
   t0: number;
-  step: number;
+  onsets: number[];
+  end: number;
   count: number;
   stop: () => void;
   /** True once the line was stopped or its last note has begun and faded. */
@@ -62,8 +86,10 @@ export type Line = {
 export type Sound = {
   /** Plays one note of the given pitch, after an optional delay in seconds. */
   note: (hz: number, delay?: number) => void;
-  /** Plays the pitches in order, step seconds apart, from a moment after now. Null if nothing to play. */
-  line: (hzs: readonly number[], step?: number) => Line | null;
+  /** Plays a chord's pitches rolled from the lowest and held, after an optional delay in seconds. */
+  chord: (hzs: readonly number[], delay?: number) => void;
+  /** Plays the steps in order, step seconds apart, from a moment after now. Null if nothing to play. */
+  line: (steps: readonly Step[], step?: number) => Line | null;
   /** Stops every line playing. */
   stopLines: () => void;
   /** The audio clock, as heard: the context time of the sample now leaving the speaker. */
@@ -80,8 +106,14 @@ type Voice = {
   end: number;
   peak: number;
   attack: number;
+  knee: number;
+  settle: number;
   dur: number;
 };
+
+/** A note's envelope and filter: gain relative to a single note, attack, the first decay to settle of
+    the peak by knee, the fade to the floor by dur (seconds from onset), and a chord's warm filter. */
+type Shape = { gain: number; attack: number; knee: number; settle: number; dur: number; warm: boolean };
 
 const durOf = (hz: number) => Math.min(1.2, Math.max(0.7, 1.35 - hz / 700));
 
@@ -90,8 +122,8 @@ function level(v: Voice, t: number): number {
   const s = t - v.start;
   if (s <= 0) return 0;
   if (s < v.attack) return (v.peak * s) / v.attack;
-  if (s < KNEE) return v.peak * SETTLE ** ((s - v.attack) / (KNEE - v.attack));
-  if (s < v.dur) return v.peak * SETTLE * (FLOOR / (v.peak * SETTLE)) ** ((s - KNEE) / (v.dur - KNEE));
+  if (s < v.knee) return v.peak * v.settle ** ((s - v.attack) / (v.knee - v.attack));
+  if (s < v.dur) return v.peak * v.settle * (FLOOR / (v.peak * v.settle)) ** ((s - v.knee) / (v.dur - v.knee));
   return 0;
 }
 
@@ -158,7 +190,7 @@ export function createSound(ctx: AudioContext): Sound {
     if (ctx.state !== "running") void ctx.resume().catch(() => {});
   }
 
-  function voice(hz: number, t: number, gain: number, attack: number, stretch: number): Voice {
+  function voice(hz: number, t: number, shape: Shape): Voice {
     for (let i = voices.length - 1; i >= 0; i--) if ((voices[i]?.end ?? 0) <= ctx.currentTime) voices.splice(i, 1);
     // The voices sounding at t, oldest first. Notes scheduled later than t do not count.
     const busy = voices.filter((v) => v.start <= t && v.end > t).sort((a, b) => a.start - b.start);
@@ -167,8 +199,8 @@ export function createSound(ctx: AudioContext): Sound {
       if (old) release(old, t);
     }
 
-    const dur = durOf(hz) * stretch;
-    const peak = PEAK * gain;
+    const { attack, knee, settle, dur } = shape;
+    const peak = PEAK * shape.gain;
 
     const osc = ctx.createOscillator();
     osc.setPeriodicWave(wave);
@@ -176,14 +208,22 @@ export function createSound(ctx: AudioContext): Sound {
 
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.Q.value = 0.6;
-    lp.frequency.setValueAtTime(Math.min(hz * 9, 5200), t);
-    lp.frequency.exponentialRampToValueAtTime(Math.max(hz * 2.4, 320), t + 0.4);
+    if (shape.warm) {
+      // A bowed swell: the filter starts darker than a note's and opens a little, then settles slowly.
+      lp.Q.value = 0.5;
+      lp.frequency.setValueAtTime(Math.min(hz * 5, 2400), t);
+      lp.frequency.exponentialRampToValueAtTime(Math.min(hz * 7, 3400), t + 0.3);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(hz * 2.6, 320), t + dur * 0.8);
+    } else {
+      lp.Q.value = 0.6;
+      lp.frequency.setValueAtTime(Math.min(hz * 9, 5200), t);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(hz * 2.4, 320), t + 0.4);
+    }
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t);
     env.gain.linearRampToValueAtTime(peak, t + attack);
-    env.gain.exponentialRampToValueAtTime(peak * SETTLE, t + KNEE);
+    env.gain.exponentialRampToValueAtTime(peak * settle, t + knee);
     env.gain.exponentialRampToValueAtTime(FLOOR, t + dur);
 
     osc.connect(lp);
@@ -191,28 +231,64 @@ export function createSound(ctx: AudioContext): Sound {
     env.connect(master);
     osc.start(t);
     osc.stop(t + dur + 0.05);
-    const v: Voice = { osc, lp, env, start: t, end: t + dur + 0.05, peak, attack, dur };
+    const v: Voice = { osc, lp, env, start: t, end: t + dur + 0.05, peak, attack, knee, settle, dur };
     voices.push(v);
     osc.onended = () => unplug(v);
     return v;
   }
 
+  const single = (hz: number): Shape => ({ gain: 1, attack: ATTACK, knee: KNEE, settle: SETTLE, dur: durOf(hz), warm: false });
+  const lined = (hz: number): Shape => ({ gain: LINE_PEAK, attack: LINE_ATTACK, knee: KNEE, settle: SETTLE, dur: durOf(hz) * LEGATO, warm: false });
+  const held = (n: number): Shape => ({ gain: CHORD_SUM / n, attack: CHORD_ATTACK, knee: CHORD_KNEE, settle: CHORD_SETTLE, dur: CHORD_DUR, warm: true });
+
+  /** Schedules a chord's notes rolled from the lowest, from time t. */
+  const roll = (hzs: readonly number[], t: number) => hzs.map((hz, k) => voice(hz, t + k * ROLL, held(hzs.length)));
+
   function note(hz: number, delay = 0) {
     if (ctx.state === "closed" || !(hz > 0)) return;
     ensureRunning();
-    voice(hz, ctx.currentTime + Math.max(0, delay), 1, ATTACK, 1);
+    voice(hz, ctx.currentTime + Math.max(0, delay), single(hz));
+  }
+
+  function chord(hzs: readonly number[], delay = 0) {
+    const notes = hzs.filter((hz) => hz > 0);
+    if (ctx.state === "closed" || !notes.length) return;
+    ensureRunning();
+    roll(notes, ctx.currentTime + Math.max(0, delay));
   }
 
   const lines = new Set<{ stop: () => void }>();
 
-  function line(hzs: readonly number[], step = SIXTEENTH): Line | null {
+  function line(steps: readonly Step[], step = SIXTEENTH): Line | null {
     if (ctx.state === "closed") return null;
-    const pitches = hzs.filter((hz) => hz > 0);
-    if (!pitches.length) return null;
+    const seq = steps
+      .map((s) => (typeof s === "number" ? s : s.filter((hz) => hz > 0)))
+      .filter((s) => (typeof s === "number" ? s > 0 : s.length > 0));
+    if (!seq.length) return null;
     ensureRunning();
     const t0 = ctx.currentTime + LEAD;
-    const own = pitches.map((hz, i) => voice(hz, t0 + i * step, LINE_PEAK, LINE_ATTACK, LEGATO));
-    const last = own[own.length - 1];
+    const own: Voice[] = [];
+    const onsets: number[] = [];
+    let t = t0;
+    let end = t0;
+    seq.forEach((s, i) => {
+      if (typeof s === "number") {
+        onsets.push(t);
+        own.push(voice(s, t, lined(s)));
+        // Before a chord the last RIT_NOTES sixteenths broaden, each a little more than the one before.
+        const ahead = seq.findIndex((x, k) => k > i && typeof x !== "number") - i;
+        const broaden = ahead > 0 && ahead <= RIT_NOTES ? 1 + (RIT * (RIT_NOTES + 1 - ahead)) / RIT_NOTES : 1;
+        t += step * broaden;
+        end = t;
+        return;
+      }
+      if (i > 0) t += step; // the breath
+      onsets.push(t);
+      for (const v of own) if (v.end > t) release(v, t, DAMP);
+      own.push(...roll(s, t));
+      end = t + FERMATA;
+      t = end;
+    });
     let stopped = false;
     const handle = {
       stop: () => {
@@ -230,15 +306,17 @@ export function createSound(ctx: AudioContext): Sound {
     lines.add(handle);
     return {
       t0,
-      step,
-      count: pitches.length,
+      onsets,
+      end,
+      count: seq.length,
       stop: handle.stop,
-      done: () => stopped || !last || ctx.currentTime >= last.end,
+      done: () => stopped || own.every((v) => ctx.currentTime >= v.end),
     };
   }
 
   return {
     note,
+    chord,
     line,
     stopLines: () => [...lines].forEach((l) => l.stop()),
     now: () => ctx.currentTime - (ctx.outputLatency || 0),

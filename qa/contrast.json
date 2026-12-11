@@ -180,34 +180,34 @@
     },
     {
       "fg": "ink",
-      "bg": "string-line",
-      "use": "figure values where they cross a line of staff 4 at rest",
+      "bg": "tile-over-note",
+      "use": "figure values on their tile, worst case a notehead on a line of staff 4 behind it",
       "minimum": 4.5,
-      "ratio": 12.06,
+      "ratio": 14.6,
       "pass": true
     },
     {
       "fg": "ink-soft",
-      "bg": "string-line",
-      "use": "figure labels where they cross a line of staff 4 at rest",
+      "bg": "tile-over-note",
+      "use": "figure labels on their tile, worst case a notehead on a line of staff 4 behind it",
       "minimum": 4.5,
-      "ratio": 4.8,
-      "pass": true
-    },
-    {
-      "fg": "ink",
-      "bg": "note-quiet",
-      "use": "figure values where they cross a notehead or beam of staff 4",
-      "minimum": 4.5,
-      "ratio": 13.92,
+      "ratio": 5.82,
       "pass": true
     },
     {
       "fg": "ink-soft",
-      "bg": "note-quiet",
-      "use": "figure labels where they cross a notehead or beam of staff 4",
+      "bg": "tile-over-clef",
+      "use": "figure labels on a tile over a clef tinted for hover or a run (bound)",
       "minimum": 4.5,
-      "ratio": 5.54,
+      "ratio": 5.53,
+      "pass": true
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "paper-deep",
+      "use": "figure labels on the opaque tile, Reduce Transparency",
+      "minimum": 4.5,
+      "ratio": 5.78,
       "pass": true
     },
     {
@@ -221,7 +221,7 @@
     {
       "fg": "ink-soft",
       "bg": "clef-quiet-accent",
-      "use": "hero footnote, figure labels over a clef tinted for hover or a run",
+      "use": "hero footnote over a clef tinted for hover or a run",
       "minimum": 4.5,
       "ratio": 4.59,
       "pass": true
@@ -239,6 +239,12 @@
       "bg": "note on a string",
       "ratio": 4.16,
       "note": "where a notehead behind the hero copy sits exactly on a string line, a band about 1px tall"
+    },
+    {
+      "fg": "ink-soft",
+      "bg": "figure tile over a sounding notehead",
+      "ratio": 4.59,
+      "note": "a notehead behind a tile flashes accent at up to 62% for under a second while it sounds"
     }
   ]
 }

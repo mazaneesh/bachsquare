@@ -1,5 +1,25 @@
 /* Home and chrome styles. Tokens come from index.css. */
 
+/* The score's measures (.score), registered as lengths so they resolve to px: strings.ts takes them
+   for the drawing, and the figures band lays itself out by them. --score-gap is the line gap,
+   --staff-pitch the distance from one staff's middle line to the next, --staff-lift the height of
+   staff 3's middle line above the hero's bottom edge. */
+@property --score-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 12px;
+}
+@property --staff-pitch {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 288px;
+}
+@property --staff-lift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 144px;
+}
+
 @layer base {
   main {
     display: flex;
@@ -388,14 +408,45 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* The score: the hero and the figures band on one strings canvas, staves 1 to 3 behind the hero
-     and staff 4 behind the figures. It runs up under the floating nav so the strings pass beneath
-     the glass. */
+  /* The score: the hero and the figures band on one strings canvas. It runs up under the floating
+     nav so the strings pass beneath the glass. Its four staves keep one rhythm, one pitch apart:
+     staff 3 sits a lift above the hero's bottom edge, staves 1 and 2 above it behind the hero, and
+     staff 4 one pitch below it, a drop (pitch less lift) into the figures band. From 768px the hero
+     is max(640px, 100svh) tall and the staves stand at 0.2, 0.52 and 0.84 of it, then 1.16. On phones
+     the hero is as tall as its content (about 840px on screens up to 800px tall, 910px above), so
+     the pitch and lift are set to those heights. */
   .score {
+    /* 1.1 percent of the width, 9 to 15px, in whole px so the lines sit on the pixel grid. */
+    --score-gap: clamp(9px, 1.1vw, 15px);
+    --staff-pitch: 310px;
+    --staff-lift: 128px;
     position: relative;
     overflow: clip;
     isolation: isolate;
     margin-top: calc(-1 * (var(--nav-height) + env(safe-area-inset-top)));
+  }
+  @media (max-width: 767px) and (max-height: 800px) {
+    .score {
+      --staff-pitch: 286px;
+      --staff-lift: 120px;
+    }
+  }
+  @media (min-width: 768px) {
+    .score {
+      --staff-pitch: calc(0.32 * max(640px, 100svh));
+      --staff-lift: calc(0.16 * max(640px, 100svh));
+    }
+  }
+  @supports (width: round(1px, 1px)) {
+    .score {
+      --score-gap: round(clamp(9px, 1.1vw, 15px), 1px);
+    }
+    @media (min-width: 768px) {
+      .score {
+        --staff-pitch: round(calc(0.32 * max(640px, 100svh)), 1px);
+        --staff-lift: round(calc(0.16 * max(640px, 100svh)), 1px);
+      }
+    }
   }
   .hero {
     position: relative;
@@ -1502,42 +1553,64 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Figures band. It closes the score (.score): staff 4 of the strings runs behind it, between the
-     two rows on phones and through the row of figures from 768px, where the list starts after the
-     staff's clef and key signature. --score-gap is the strings' line gap (strings.ts). */
+  /* Figures band. It closes the score (.score) and carries staff 4 of the strings, whose middle line
+     runs a drop (--staff-pitch less --staff-lift) below the band's top edge, so the band lays itself
+     out around the staff, never the staff around the tiles. From 1024px the one row of tiles is
+     centred on staff 4 (centred in a box twice the drop tall), with a lane on clear paper at each end:
+     before the tiles for the clef and key signature (7.6 staff spaces), after them for the coda (6.6:
+     the cut, the final chord with its ledger lines and fermata, and the final bar line). The row ends
+     where the excerpt's last bar does. Below 1024px two rows of tiles do not fit between staves 3 and
+     4, so staff 4 runs on clear paper and the tiles follow under it: the band's top padding holds the
+     drop, the staff's lowest beam (--staff-below staff spaces under its middle line) and --staff-air.
+     Lengths are in --score-gap, the line gap, so the CSS and the drawing (strings.ts: HEAD_W,
+     CODA_LANE) agree; qa/sound.mjs checks the spacing and that the coda clears every tile.
+
+     Each figure is a tile of a standard material (content layer, so not Liquid Glass): a paper tint
+     over a light blur, so the staff shows through softened; a hairline highlight on the top edge,
+     a faint ring and a very soft shadow. Radius is the surface cards' 24px. The tiles are not links,
+     so no hover, no lift and no glow. They take no pointer handling of their own: the strings listen
+     on window, so a tile never blocks staff 4. Opaque fallbacks are in a11y.css. */
   .figures-band {
-    --score-gap: clamp(9px, 1.1vw, 15px);
-    padding-block: 0 64px;
+    --tile-pad: 20px;
+    --tile-fill: rgba(251, 249, 245, 0.62);
+    --staff-drop: calc(var(--staff-pitch) - var(--staff-lift));
+    --staff-below: 5.4;
+    --staff-air: 32px;
+    padding-block: calc(var(--staff-drop) + var(--staff-below) * var(--score-gap) + var(--staff-air)) 64px;
   }
   .figures {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: calc(4 * var(--score-gap));
-    border-top: 1px solid var(--color-rule);
+    grid-auto-rows: 1fr;
+    gap: var(--grid-gap);
   }
-  @media (max-width: 767px) {
-    .figure:nth-child(-n + 2) {
-      border-bottom: 0;
-    }
-  }
-  /* Each figure is a size container, so the value can never outgrow its cell (text at 200 percent). */
+  /* Each tile is a size container, so the value can never outgrow it (text at 200 percent). */
   .figure {
     container-type: inline-size;
-    padding-block: 24px;
-    border-bottom: 1px solid var(--color-rule);
+    display: flex;
+    flex-direction: column;
+    padding: var(--tile-pad);
+    border-radius: var(--radius-surface);
+    background: var(--tile-fill);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 0 0 1px rgba(22, 19, 16, 0.06),
+      0 1px 2px rgba(22, 19, 16, 0.04),
+      0 8px 24px rgba(22, 19, 16, 0.05);
   }
-  .figure:nth-child(odd) {
-    padding-right: 16px;
-    border-right: 1px solid var(--color-rule);
-  }
-  .figure:nth-child(even) {
-    padding-left: 20px;
+  /* Without backdrop-filter the tint alone would let the staff through sharp, so the fill thickens. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .figure {
+      background: rgba(251, 249, 245, 0.94);
+    }
   }
   .figure-value {
     font-family: var(--font-display);
     font-optical-sizing: auto;
-    /* The widest value ("$1,685") is about 2.5em, so 38cqi keeps it inside the cell. The cap only
-       acts when the cell is too narrow for the clamp (text at 200 percent, or about 768px wide). */
+    /* The widest value ("$1,685") is about 2.5em, so 38cqi keeps it inside the tile. The cap only
+       acts when the tile is too narrow for the clamp (text at 200 percent, or about 1024px wide). */
     font-size: min(clamp(2.5rem, 1.4rem + 4.2vw, 5.25rem), 38cqi);
     line-height: 1;
     letter-spacing: -0.025em;
@@ -1548,31 +1621,29 @@
     margin-top: 12px;
     max-width: 22ch;
     color: var(--color-ink-soft);
+    overflow-wrap: break-word;
+    text-wrap: pretty;
   }
   @media (min-width: 768px) {
     .figures-band {
-      padding-block: 48px 96px;
+      --tile-pad: 24px;
+      --staff-air: 40px;
+      padding-bottom: 96px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .figures-band {
+      padding-top: 0;
+    }
+    .figures-band > .page-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(2 * var(--staff-drop));
     }
     .figures {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      row-gap: 0;
-      padding-left: calc(7.6 * var(--score-gap));
-      border-bottom: 1px solid var(--color-rule);
-    }
-    /* No rules between the figures here: across staff 4 they would read as bar lines. */
-    .figure,
-    .figure:nth-child(odd),
-    .figure:nth-child(even) {
-      padding: 32px 24px 28px;
-      border-bottom: 0;
-      border-right: 0;
-    }
-    .figure:first-child {
-      padding-left: 0;
-    }
-    .figure:last-child {
-      padding-right: 0;
-      border-right: 0;
+      padding-inline: calc(7.6 * var(--score-gap)) calc(6.6 * var(--score-gap));
     }
   }
 

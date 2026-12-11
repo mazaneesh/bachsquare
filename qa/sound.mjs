@@ -1,27 +1,38 @@
 // The sounding staves (Hero.tsx, src/lib/strings.ts, src/lib/sound.ts): four staves, three behind the
-// hero and the fourth behind the figures band, two bars a staff at 1280 and one at 390. Playwright cannot hear, so an
+// hero and the fourth with the figures band (through the row of tiles from 1024px, under the two rows
+// below it), two bars a staff at 1280 and one at 390. Playwright cannot hear, so an
 // AudioContext spy records every AudioContext created (and whether it was made synchronously inside
 // the click that turned sound on, which iOS Safari needs), every oscillator started, with its
 // frequency and scheduled onset on the AudioContext clock, and every oscillator stop.
 // Three interactions. Hover (or a touch drag) plays single notes as each notehead is crossed. A click
 // (or a tap) on a staff's band plays that staff's notes in order as music, a sixteenth apart at
 // crotchet = 72 (208 ms), scheduled on the audio clock. A click on a staff's clef plays from that
-// staff's first drawn bar to the end of the excerpt (clef 1: all 8 bars, 128 notes), in one run on
-// the same clock. The same clef or staff again stops it, another clef or staff takes over, and turning
-// sound off or scrolling the score away stops it.
+// staff's first drawn bar to the end of the excerpt and its coda (clef 1: all 8 bars, 128 notes, then
+// Bach's closing bars 41 and 42: 16 sixteenths over the D pedal and the final chord of three notes, 147
+// in all), in one run on the same clock. The same clef or staff again stops it, another clef or staff
+// takes over, and turning sound off or scrolling the score away stops it.
+// The cadence: the last four sixteenths before the chord broaden (by at most 15 percent), a breath of
+// about one sixteenth follows, and the chord is rolled from its lowest note up, 40 to 60 ms apart, its
+// envelope peaks together no higher than one hovered note's. The final chord is drawn at the end of
+// staff 4 after a cut, with a fermata; hovering it plays it rolled, and the playhead holds it lit.
 // Checks, at 1280 with and without reduced motion: nothing is created or played before the toggle;
 // hovering bar 1's first four noteheads plays G2 D3 B3 A3 one at a time, in order; a note does not
 // repeat while the pointer rests on it; a click on staff 1's band schedules exactly staff 1's notes in
 // score order, onsets 208 +- 5 ms apart; a second click cancels or fades every note; a click on
 // another staff takes over; a click on the headline text or the Apply button plays nothing; turning
 // sound off and scrolling away stop a line; with sound off nothing plays. Clefs, at 1280: four bands of
-// two bars; hovering a clef shows the pointer and tints it; clef 1 schedules all 128 notes in score
-// order, 208 +- 5 ms apart, and its clef stays accent; a second click cancels every future note; clef 2
+// two bars; hovering a clef shows the pointer and tints it; clef 1 schedules all 147 notes in score
+// order, 208 +- 5 ms apart up to the cadence, and its clef stays accent; a second click cancels every
+// future note, the coda's included; while it plays, a sweep across staff 2's noteheads schedules no
+// notes of its own, and once it is stopped hovering plays single notes again; clef 2
 // takes over from clef 1 and plays from staff 2's first drawn bar to the end (through the portrait,
 // whose bubble stays shut), clefs 3 and 4 likewise; a staff band takes over from the whole run; staff
 // 4, behind the figures, plays notes on hover and its line on a click. At 390: a tap on a staff plays
 // its line, a second tap stops it, a drag across notes plays them singly, a tap on clef 1 plays all 8
-// bars (4 drawn), and clef 4 and staff 4 play. Shift and Enter on the toggle plays the whole excerpt
+// bars (4 drawn) and the coda, staff 4 shows the final chord after bar 4, and clef 4 plays through to
+// it; a tap on staff 4 plays bar 4 and the coda, and the chord stays lit through the fermata. At 390,
+// 768, 1024, 1280, 1440 and 1536 the four staves are evenly spaced and the coda stands clear of the
+// figure tiles (see the check near the end). Shift and Enter on the toggle plays the whole excerpt
 // and stops it, and the ?audiodebug=1 overlay names what plays; the toggle works from the keyboard,
 // has a 44px target, passes contrast in both states, and at 375x667 the program line stays above the
 // fold. Results go to qa/sound.json.
@@ -70,6 +81,13 @@ const SPY = () => {
     window.__audio.notes.push({ id: idOf(this), hz: Math.round(this.frequency.value * 100) / 100, when, now: this.context.currentTime, wall: performance.now() });
     return start.call(this, when, ...a);
   };
+  // Envelope peaks: the synth's only linear ramps are its envelopes' attacks.
+  window.__audio.ramps = [];
+  const ramp = AudioParam.prototype.linearRampToValueAtTime;
+  AudioParam.prototype.linearRampToValueAtTime = function (value, when) {
+    window.__audio.ramps.push({ value, when });
+    return ramp.call(this, value, when);
+  };
   const stopFn = OscillatorNode.prototype.stop;
   OscillatorNode.prototype.stop = function (when = 0, ...a) {
     window.__audio.stops.push({ id: idOf(this), when, now: this.context.currentTime, wall: performance.now() });
@@ -86,11 +104,19 @@ const hz = (name) => {
   const midi = 12 * (Number(m[3]) + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
   return Math.round(440 * 2 ** ((midi - 69) / 12) * 100) / 100;
 };
-// The excerpt, bar by bar, from the score itself (src/content/score.ts).
-const scoreBars = [...readFileSync(join(root, "src/content/score.ts"), "utf8").matchAll(/\[((?:\s*"[A-G]#?\d",?)+)\s*\]/g)].map((m) =>
-  [...m[1].matchAll(/"([A-G]#?\d)"/g)].map((x) => hz(x[1])),
-);
-const fromBar = (bar) => scoreBars.slice(bar).flat();
+// The excerpt, bar by bar, then the coda, from the score itself (src/content/score.ts). A chord bar
+// ({ chord: [...] }) is one step of the line and sounds as its notes, lowest first.
+const scoreSrc = readFileSync(join(root, "src/content/score.ts"), "utf8");
+const [excerptSrc, codaSrc] = scoreSrc.split(/\bcoda\s*:/);
+const barsIn = (src) =>
+  [...src.matchAll(/(chord:\s*)?\[((?:\s*"[A-G]#?\d",?)+)\s*\]/g)].map((m) => ({ chord: !!m[1], hz: [...m[2].matchAll(/"([A-G]#?\d)"/g)].map((x) => hz(x[1])) }));
+const scoreBars = barsIn(excerptSrc).map((b) => b.hz);
+const codaBars = barsIn(codaSrc);
+const chordHz = codaBars.find((b) => b.chord).hz;
+const codaHz = codaBars.flatMap((b) => b.hz);
+const fromBar = (bar) => [...scoreBars.slice(bar).flat(), ...codaHz];
+const CODA_NOTES = codaHz.length; // 16 + 3
+const ALL = 128 + CODA_NOTES;
 const firstNames = ["G2", "D3", "B3", "A3"];
 const firstFour = firstNames.map(hz); // 98, 146.83, 246.94, 220
 const STEP_MS = (60 / 72 / 4) * 1000; // 208.3
@@ -98,6 +124,26 @@ const r2 = (f) => Math.round(f * 100) / 100;
 const same = (a, b) => a.length === b.length && a.every((f, i) => Math.abs(f - b[i]) < 0.02);
 const gapsMs = (ns) => ns.slice(1).map((n, i) => Math.round((n.when - ns[i].when) * 10000) / 10);
 const steady = (ns) => ns.length > 1 && gapsMs(ns).every((g) => Math.abs(g - STEP_MS) <= 5);
+/** A line ending in the final chord: steady sixteenths, then the broadening, the breath and the roll. */
+function cadence(ns) {
+  const n = chordHz.length;
+  const chord = ns.slice(-n);
+  const body = ns.slice(0, -n);
+  const rit = gapsMs(body.slice(-5)); // the last four sixteenths' own lengths, but the last
+  const breathGap = Math.round((chord[0].when - body.at(-1).when) * 10000) / 10;
+  const roll = gapsMs(chord);
+  const ok =
+    steady(body.slice(0, -4)) &&
+    rit.every((g, i) => g >= STEP_MS - 1 && g <= STEP_MS * 1.15 + 1 && (i === 0 || g >= rit[i - 1] - 0.5)) &&
+    breathGap >= STEP_MS * 1.95 &&
+    breathGap <= STEP_MS * 2.25 &&
+    same(chord.map((x) => x.hz), chordHz) &&
+    chord.every((x, i) => i === 0 || x.hz > chord[i - 1].hz) &&
+    roll.every((g) => g >= 40 && g <= 60);
+  return { ok, detail: { ritMs: rit, lastToChordMs: breathGap, breathMs: Math.round(breathGap - rit.at(-1)), rollMs: roll, chord: chord.map((x) => x.hz) } };
+}
+/** The run is the score's from a bar to the end, and its timing is the cadence's. */
+const wholeRun = (ns, bar) => same(ns.map((n) => n.hz), fromBar(bar)) && cadence(ns).ok;
 
 async function ready(page) {
   await page.waitForFunction(() => typeof document.querySelector(".strings")?.staffBands === "function", null, { timeout: 15000 });
@@ -321,9 +367,9 @@ for (const motion of ["no-preference", "reduce"]) {
   // Clefs. Four staves of two bars each, staff 4 behind the figures.
   const bs4 = await bands(page);
   check(
-    `${tag} four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8`,
-    bs4.length === 4 && bs4.every((b, i) => b.bars[0] === 2 * i && b.bars[1] === 2 * i + 2 && b.hz.length === 32),
-    bs4.map((b) => b.bars),
+    `${tag} four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8, and the final chord after the cut on staff 4 only`,
+    bs4.length === 4 && bs4.every((b, i) => b.bars[0] === 2 * i && b.bars[1] === 2 * i + 2 && b.coda === (i === 3) && b.hz.length === 32 + (i === 3 ? CODA_NOTES : 0)),
+    bs4.map((b) => [...b.bars, b.coda]),
   );
   let cs = await clefs(page);
   check(`${tag} every clef's hit box is at least 44 x 44`, cs.length === 4 && cs.every((c) => c.r - c.l >= 44 && c.b - c.t >= 44), cs.map((c) => [Math.round(c.r - c.l), Math.round(c.b - c.t)]));
@@ -337,16 +383,44 @@ for (const motion of ["no-preference", "reduce"]) {
   const all = (await audio(page)).notes;
   const allGaps = gapsMs(all);
   check(
-    `${tag} a click on clef 1 schedules all 128 notes of the excerpt in score order`,
-    all.length === 128 && same(all.map((n) => n.hz), fromBar(0)),
-    { played: all.length, first: all.slice(0, 4).map((n) => n.hz), last: all.slice(-2).map((n) => n.hz) },
+    `${tag} a click on clef 1 schedules all ${ALL} notes, the excerpt then the coda, in score order`,
+    all.length === ALL && same(all.map((n) => n.hz), fromBar(0)),
+    { played: all.length, first: all.slice(0, 4).map((n) => n.hz), last: all.slice(-4).map((n) => n.hz) },
   );
-  check(`${tag} the whole run's onsets are ${STEP_MS.toFixed(1)} +- 5 ms apart on the AudioContext clock`, steady(all), { min: Math.min(...allGaps), max: Math.max(...allGaps), spanS: Math.round((all.at(-1).when - all[0].when) * 100) / 100 });
-  if (motion === "no-preference") timing.runGapsMs = { min: Math.min(...allGaps), max: Math.max(...allGaps), notes: all.length };
+  const bodyGaps = gapsMs(all.slice(0, -(chordHz.length + 4)));
+  check(`${tag} the whole run's onsets are ${STEP_MS.toFixed(1)} +- 5 ms apart on the AudioContext clock up to the cadence`, steady(all.slice(0, -(chordHz.length + 4))), { min: Math.min(...bodyGaps), max: Math.max(...bodyGaps), spanS: Math.round((all.at(-1).when - all[0].when) * 100) / 100 });
+  const cad = cadence(all);
+  check(
+    `${tag} the run ends with the dominant bar, a gentle broadening, a breath of about a sixteenth, then the final chord (${chordHz.join(" ")}) rolled low to high, 40 to 60 ms apart`,
+    cad.ok && same(all.slice(-CODA_NOTES).map((n) => n.hz), codaHz),
+    cad.detail,
+  );
+  const chordStarts = all.slice(-chordHz.length).map((n) => n.when);
+  const peaksOf = (whens) =>
+    whens.map((w) => Math.max(0, ...window_ramps.filter((r) => r.when > w && r.when < w + 0.1).map((r) => r.value)));
+  const window_ramps = await page.evaluate(() => window.__audio.ramps);
+  const chordPeaks = peaksOf(chordStarts);
+  const notePeak = Math.max(...peaksOf(hovered.map((n) => n.when)));
+  const chordSum = chordPeaks.reduce((a, b) => a + b, 0);
+  check(`${tag} the final chord's envelope peaks together are no higher than one hovered note's`, chordPeaks.every((p) => p > 0) && chordSum <= notePeak + 1e-6, { chordPeaks: chordPeaks.map((p) => Math.round(p * 1000) / 1000), sum: Math.round(chordSum * 1000) / 1000, notePeak });
+  if (motion === "no-preference") {
+    timing.runGapsMs = { min: Math.min(...bodyGaps), max: Math.max(...bodyGaps), notes: all.length };
+    timing.cadence = cad.detail;
+    timing.chordPeaks = { each: chordPeaks, sum: chordSum, notePeak };
+  }
   const runState = { clef: await playingClef(page), staff: await playingStaff(page), tint: await clefTint(page, 0) };
   check(`${tag} clef 1 is playing and stays accent`, runState.clef === 0 && runState.staff === -1 && runState.tint === 1, runState);
 
-  await page.waitForTimeout(500);
+  // While the run plays, a sweep across staff 2's noteheads plays nothing of its own: only the
+  // playhead sounds. Then back to clef 1, still, for the click that stops the run.
+  const heads2 = (await heads(page)).filter((h) => h.staff === 1).slice(0, 8);
+  await page.mouse.move(heads2[0].x - 24, heads2[0].y, { steps: 6 });
+  for (const h of heads2) await page.mouse.move(h.x, h.y, { steps: 3 });
+  await page.waitForTimeout(250);
+  const swept = (await audio(page)).notes.length;
+  check(`${tag} during clef 1's run, a sweep across 8 of staff 2's noteheads schedules no notes beyond the run's own`, swept === all.length && (await playingClef(page)) === 0, { notes: swept, run: all.length });
+  await page.mouse.move(centre(cs[0]).x, centre(cs[0]).y, { steps: 6 });
+  await page.waitForTimeout(300);
   const pressAt = await page.evaluate(() => performance.now());
   await page.mouse.down();
   await page.mouse.up();
@@ -355,14 +429,20 @@ for (const motion of ["no-preference", "reduce"]) {
   const allStopAt = Math.max(...allAfter.stops.map((s) => s.now));
   const future = all.filter((n) => n.when > allStopAt);
   const cancelledFuture = future.filter((n) => allAfter.stops.some((s) => s.id === n.id && s.when <= n.when)).length;
+  const codaRun = all.slice(-CODA_NOTES);
+  const codaCancelled = codaRun.filter((n) => allAfter.stops.some((s) => s.id === n.id && s.when <= n.when)).length;
   // From just before the press to the last note cancelled, in wall time.
   const stopSpreadMs = Math.round(Math.max(...allAfter.stops.filter((s) => s.wall >= pressAt).map((s) => s.wall)) - pressAt);
   check(
     `${tag} a second click on clef 1 stops the run: no new notes, every future note cancelled at once`,
-    allAfter.notes.length === all.length && future.length > 100 && cancelledFuture === future.length && stopSpreadMs < 100 && silenced(all, allAfter.stops, allStopAt) && (await playingClef(page)) === -1 && (await clefTint(page, 0)) < 1,
-    { newNotes: allAfter.notes.length - all.length, future: future.length, cancelled: cancelledFuture, stopSpreadMs },
+    allAfter.notes.length === all.length && future.length > 100 && cancelledFuture === future.length && codaCancelled === CODA_NOTES && stopSpreadMs < 100 && silenced(all, allAfter.stops, allStopAt) && (await playingClef(page)) === -1 && (await clefTint(page, 0)) < 1,
+    { newNotes: allAfter.notes.length - all.length, future: future.length, cancelled: cancelledFuture, codaCancelled, stopSpreadMs },
   );
   if (motion === "no-preference") timing.runStopSpreadMs = stopSpreadMs;
+  // Stopped, hover plays single notes again.
+  await hoverFour(page, 1);
+  const rehovered = (await audio(page)).notes;
+  check(`${tag} once the run is stopped, hovering staff 2's first four noteheads plays them again`, same(rehovered.map((n) => n.hz), scoreBars[2].slice(0, 4)), rehovered.map((n) => n.hz));
 
   // Clef 2 takes over from clef 1 and plays from staff 2's first drawn bar to the end. At 1280 it
   // shows through the portrait, which must not open its bubble.
@@ -377,8 +457,7 @@ for (const motion of ["no-preference", "reduce"]) {
   check(
     `${tag} a click on clef 2 stops clef 1's run and plays bar ${bs4[1].bars[0] + 1} to the end (${fromBar(bs4[1].bars[0]).length} notes)`,
     silenced(run1, run2.stops, Math.max(...run2.stops.map((s) => s.now))) &&
-      same(run2.notes.map((n) => n.hz), fromBar(bs4[1].bars[0])) &&
-      steady(run2.notes) &&
+      wholeRun(run2.notes, bs4[1].bars[0]) &&
       (await playingClef(page)) === 1 &&
       (await clefTint(page, 0)) === 0 &&
       (await clefTint(page, 1)) === 1,
@@ -405,7 +484,7 @@ for (const motion of ["no-preference", "reduce"]) {
     const want = fromBar(bs4[st].bars[0]);
     check(
       `${tag} a click on clef ${st + 1} plays bar ${bs4[st].bars[0] + 1} to the end (${want.length} notes)`,
-      same(run.map((n) => n.hz), want) && steady(run) && (await playingClef(page)) === st,
+      same(run.map((n) => n.hz), want) && cadence(run).ok && (await playingClef(page)) === st,
       { played: run.length, expected: want.length, at: centre(cs[st]) },
     );
     await page.waitForTimeout(200);
@@ -426,13 +505,37 @@ for (const motion of ["no-preference", "reduce"]) {
   await page.waitForTimeout(400);
   const line4 = (await audio(page)).notes;
   check(
-    `${tag} a click on staff 4's band plays its ${bs4[3].hz.length} notes`,
-    same(line4.map((n) => n.hz), bs4[3].hz.map(r2)) && steady(line4) && (await playingStaff(page)) === 3,
-    { played: line4.length, at: s3 },
+    `${tag} a click on staff 4's band plays bars 7 and 8, then the coda (${bs4[3].hz.length} notes), ending in the rolled chord`,
+    same(line4.map((n) => n.hz), [...scoreBars[6], ...scoreBars[7], ...codaHz]) && same(bs4[3].hz.map(r2), [...scoreBars[6], ...scoreBars[7], ...codaHz]) && cadence(line4).ok && (await playingStaff(page)) === 3,
+    { played: line4.length, at: s3, cadence: cadence(line4).detail },
   );
   await page.mouse.down();
   await page.mouse.up();
   await page.waitForTimeout(250);
+
+  // The final chord, drawn at the end of staff 4 with a fermata and a final bar line: hovering it
+  // plays it once, rolled from the lowest note, as one written chord.
+  const coda = await page.evaluate(() => document.querySelector(".strings").coda());
+  const ch = coda.heads;
+  await page.mouse.move(ch[0].x - 30, ch[1].y, { steps: 3 });
+  await page.waitForTimeout(300);
+  await clear(page);
+  await page.mouse.move(ch[0].x, ch[1].y, { steps: 4 });
+  await page.waitForTimeout(250);
+  await page.mouse.move(ch[0].x + 2, ch[2].y, { steps: 6 });
+  await page.waitForTimeout(250);
+  const rolled = (await audio(page)).notes;
+  check(
+    `${tag} hovering the final chord plays it once, ${chordHz.join(" ")}, rolled low to high 40 to 60 ms apart`,
+    coda.staff === 3 && same(ch.map((h) => r2(h.hz)), chordHz) && same(rolled.map((n) => n.hz), chordHz) && gapsMs(rolled).every((g) => g >= 40 && g <= 60),
+    { hz: rolled.map((n) => n.hz), gaps: gapsMs(rolled) },
+  );
+  check(
+    `${tag} staff 4 ends with a cut, the chord's heads on one column, the fermata above it and the final bar line`,
+    coda.cut && coda.cut[0] < ch[0].x && ch.every((h) => Math.abs(h.x - ch[0].x) < 0.5) && coda.fermata.y < Math.min(...ch.map((h) => h.y)) && coda.end > ch[0].x,
+    { cut: coda.cut, x: ch[0].x, fermata: coda.fermata, end: coda.end },
+  );
+  await page.mouse.move(ch[0].x + 60, ch[2].y - 60);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(400);
 
@@ -446,7 +549,7 @@ for (const motion of ["no-preference", "reduce"]) {
   const band = await audio(page);
   check(
     `${tag} a click on staff 2's band while the whole run plays takes over`,
-    whole.length === 128 &&
+    whole.length === ALL &&
       silenced(whole, band.stops, Math.max(...band.stops.map((s) => s.now))) &&
       same(band.notes.map((n) => n.hz), b1.hz.map(r2)) &&
       (await playingStaff(page)) === 1 &&
@@ -562,6 +665,20 @@ for (const motion of ["no-preference", "reduce"]) {
   // Clefs at 390: four staves of one bar, so bars 1 to 4 are drawn and 5 to 8 sound unseen.
   const bs390 = await bands(page);
   check("390: four staves, one bar each: bars 1 to 4", bs390.length === 4 && bs390.every((b, i) => b.bars[0] === i && b.bars[1] === i + 1), bs390.map((b) => b.bars));
+  const coda390 = await page.evaluate(() => document.querySelector(".strings").coda());
+  const hd390 = (await heads(page)).filter((h) => h.staff === 3);
+  check(
+    `390: staff 4 shows the final chord (${chordHz.join(" ")}) after bar 4 and a cut, with its fermata, on staff 4 only`,
+    coda390?.staff === 3 &&
+      bs390.every((b, i) => b.coda === (i === 3)) &&
+      same(coda390.heads.map((h) => r2(h.hz)), chordHz) &&
+      same(hd390.filter((h) => h.chord).map((h) => r2(h.hz)), chordHz) &&
+      Math.max(...hd390.filter((h) => !h.chord).map((h) => h.x)) < coda390.cut[0] &&
+      coda390.cut[1] < coda390.heads[0].x &&
+      !!coda390.fermata &&
+      coda390.end <= 390,
+    { cut: coda390?.cut, chordX: coda390?.heads[0].x, end: coda390?.end },
+  );
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(400);
   let c390 = await clefs(page);
@@ -572,8 +689,8 @@ for (const motion of ["no-preference", "reduce"]) {
   await page.waitForTimeout(400);
   const all390 = (await audio(page)).notes;
   check(
-    "390 touch: a tap on clef 1 plays all 8 bars (128 notes) in score order, a sixteenth apart",
-    all390.length === 128 && same(all390.map((n) => n.hz), fromBar(0)) && steady(all390) && (await playingClef(page)) === 0,
+    `390 touch: a tap on clef 1 plays all 8 bars and the coda (${ALL} notes) in score order, a sixteenth apart up to the cadence`,
+    all390.length === ALL && wholeRun(all390, 0) && (await playingClef(page)) === 0,
     { played: all390.length, gaps: all390.length > 1 ? [Math.min(...gapsMs(all390)), Math.max(...gapsMs(all390))] : null, at: clef1 },
   );
   check("390 touch: the tap on clef 1 does not open the portrait's bubble", !(await bubbleOpen(page)), { underPortrait: underPortrait390 });
@@ -592,7 +709,7 @@ for (const motion of ["no-preference", "reduce"]) {
   await page.touchscreen.tap(centre(c390[3]).x, centre(c390[3]).y);
   await page.waitForTimeout(400);
   const run4 = (await audio(page)).notes;
-  check("390 touch: a tap on clef 4, behind the figures, plays bar 4 to the end (80 notes)", same(run4.map((n) => n.hz), fromBar(3)) && steady(run4) && (await playingClef(page)) === 3, { played: run4.length });
+  check(`390 touch: a tap on clef 4, under the figures, plays bar 4 to the end and through the coda to the final chord (${fromBar(3).length} notes)`, wholeRun(run4, 3) && (await playingClef(page)) === 3, { played: run4.length, cadence: cadence(run4).detail });
   await page.touchscreen.tap(centre(c390[3]).x, centre(c390[3]).y);
   await page.waitForTimeout(300);
   const s4 = await spot(page, 3);
@@ -602,12 +719,32 @@ for (const motion of ["no-preference", "reduce"]) {
   await page.waitForTimeout(400);
   const line4t = (await audio(page)).notes;
   check(
-    "390 touch: a tap on staff 4's band takes over from nothing and plays bar 4",
-    same(line4t.map((n) => n.hz), bs390[3].hz.map(r2)) && (await playingStaff(page)) === 3 && (await playingClef(page)) === -1,
+    "390 touch: a tap on staff 4's band takes over from nothing and plays bar 4, then the coda behind the cut and the final chord",
+    same(line4t.map((n) => n.hz), [...scoreBars[3], ...codaHz]) && same(bs390[3].hz.map(r2), [...scoreBars[3], ...codaHz]) && cadence(line4t).ok && (await playingStaff(page)) === 3 && (await playingClef(page)) === -1,
     { played: line4t.length, at: s4 },
   );
-  await page.touchscreen.tap(s4.x, s4.y);
-  await page.waitForTimeout(300);
+  // The playhead: the cut glows while the dominant bar plays unseen, then the whole chord lights and
+  // stays lit through the fermata, then fades.
+  const t4 = line4t.map((n) => n.when);
+  const chordAt = t4[t4.length - chordHz.length];
+  const clockNow = () => page.evaluate(() => window.__audio.ctx.currentTime - (window.__audio.ctx.outputLatency || 0));
+  const waitClock = async (t) => {
+    for (let k = 0; k < 400 && (await clockNow()) < t; k++) await page.waitForTimeout(25);
+  };
+  const lit = () => page.evaluate(() => document.querySelector(".strings").coda());
+  await waitClock(t4[16] + 1.0);
+  const duringCut = await lit();
+  await waitClock(chordAt + 0.4);
+  const early = await lit();
+  await waitClock(chordAt + 2.2);
+  const late = await lit();
+  await waitClock(chordAt + 3.4);
+  const after = await lit();
+  check(
+    "390: the cut glows while the dominant bar plays unseen, the whole chord lights, stays lit through the fermata, then fades",
+    duringCut.cutLit > 0.8 && early.lit > 0.8 && late.lit > 0.8 && after.lit < 0.3,
+    { cut: duringCut.cutLit, at04s: early.lit, at22s: late.lit, at34s: after.lit, playing: await playingStaff(page) },
+  );
   await page.context().close();
 }
 
@@ -636,8 +773,8 @@ for (const motion of ["no-preference", "reduce"]) {
   const preview = (await audio(page)).notes;
   const stillOn = await page.evaluate(() => document.activeElement.getAttribute("aria-pressed"));
   check(
-    "Shift and Enter plays the whole excerpt (128 notes, as clef 1 does), a sixteenth apart, without toggling",
-    preview.length === 128 && same(preview.map((n) => n.hz), fromBar(0)) && steady(preview) && stillOn === "true" && (await playingClef(page)) === 0,
+    `Shift and Enter plays the whole excerpt and the coda (${ALL} notes, as clef 1 does), ending in the rolled chord, without toggling`,
+    preview.length === ALL && wholeRun(preview, 0) && stillOn === "true" && (await playingClef(page)) === 0,
     { notes: preview.length, pressed: stillOn },
   );
   const dbgAll = await overlay();
@@ -665,6 +802,94 @@ for (const motion of ["no-preference", "reduce"]) {
     return { w: r.width, h: r.height };
   });
   check("44px target", box.w >= 44 && box.h >= 44, box);
+  await page.context().close();
+}
+
+// The staves keep one rhythm, and the coda stands on clear paper. At each size, with the band scrolled
+// fully into view (so the tiles' scroll-driven reveal is done): the four staves' middle lines are evenly
+// spaced (the three distances within 1px), at the stylesheet's --staff-pitch, and staff 4 lies a drop
+// (--staff-pitch less --staff-lift) below the band's top edge, as the band's CSS expects; the strings
+// draw with the stylesheet's line gap; the final chord's box at rest (heads, ledger lines, fermata)
+// meets no tile. From 1024px, one row of tiles centred on staff 4 (within 1px): the whole coda lane,
+// the cut to the final bar line, clears every tile by 8px or more, and the row ends where the drawing's
+// excerpt does (tile 4's right edge within 1px of 6.6 staff spaces before the music's right edge,
+// site.css and strings.ts CODA_LANE). Below 1024px, two rows: staff 4's whole drawing, its fermata to
+// its lowest beam, lies inside the band above the tiles, clear of every tile by 24px or more.
+for (const [width, height] of [
+  [375, 667],
+  [390, 844],
+  [768, 900],
+  [1024, 900],
+  [1280, 800],
+  [1280, 900],
+  [1440, 900],
+  [1536, 900],
+]) {
+  const size = `${width}x${height}`;
+  const page = await newPage(browser, width, { height });
+  await gotoRoute(page, "/");
+  await ready(page);
+  await page.evaluate(() => {
+    const b = document.querySelector(".figures-band").getBoundingClientRect();
+    window.scrollBy(0, b.bottom - innerHeight + 4);
+  });
+  await page.waitForTimeout(700);
+  const g = await page.evaluate(() => {
+    const s = document.querySelector(".strings");
+    const rect = (el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    };
+    const score = getComputedStyle(document.querySelector(".score"));
+    const px = (name) => parseFloat(score.getPropertyValue(name));
+    return {
+      coda: s.coda(),
+      mids: s.staffBands().map((b) => (b.t + b.b) / 2),
+      staff: s.staffBoxes().find((b) => b.staff === 3),
+      tiles: [...document.querySelectorAll(".figures > li")].map(rect),
+      band: rect(document.querySelector(".figures-band")),
+      cssGap: px("--score-gap"),
+      pitch: px("--staff-pitch"),
+      lift: px("--staff-lift"),
+      musicRight: s.staffBoxes()[0].r,
+    };
+  });
+  const meets = (a, b, pad = 0) => a.l < b.r + pad && a.r > b.l - pad && a.t < b.b + pad && a.b > b.t - pad;
+  const clearance = (a) => Math.min(...g.tiles.map((t) => Math.max(t.l - a.r, a.l - t.r, t.t - a.b, a.t - t.b)));
+  const box = g.coda?.box;
+  const oneRow = g.tiles.every((t) => Math.abs(t.t - g.tiles[0].t) < 2);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const pitches = g.mids.slice(1).map((m, i) => m - g.mids[i]);
+  const drop = g.mids[3] - g.band.t;
+  check(
+    `${size}: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge`,
+    pitches.length === 3 && Math.max(...pitches) - Math.min(...pitches) <= 1 && pitches.every((p) => Math.abs(p - g.pitch) <= 1) && Math.abs(drop - (g.pitch - g.lift)) <= 1,
+    { pitches: pitches.map(r1), css: g.pitch, drop: r1(drop), cssDrop: g.pitch - g.lift },
+  );
+  check(`${size}: the strings draw with the stylesheet's line gap (--score-gap)`, g.coda?.gap === g.cssGap && Number.isInteger(g.cssGap), { drawn: g.coda?.gap, css: g.cssGap });
+  check(
+    `${size}: the final chord (heads, ledger lines, fermata) meets no figure tile`,
+    !!box && g.tiles.length === 4 && g.tiles.every((t) => !meets(box, t)),
+    { chord: box && Object.fromEntries(Object.entries(box).map(([k, v]) => [k, r1(v)])), clearance: box && r1(clearance(box)) },
+  );
+  if (width >= 1024) {
+    const last = g.tiles[3];
+    const lane = g.coda.lane;
+    const centre = (g.tiles[0].t + g.tiles[0].b) / 2;
+    check(
+      `${size}: one row of tiles centred on staff 4, ending where the excerpt does; the coda's lane (cut to final bar line) clears every tile by 8px or more`,
+      oneRow && Math.abs(centre - g.mids[3]) <= 1 && g.tiles.every((t) => !meets(lane, t, 8)) && Math.abs(g.musicRight - 6.6 * g.coda.gap - last.r) <= 1,
+      { tileCentre: r1(centre), staff4: r1(g.mids[3]), laneLeft: r1(lane.l), tile4Right: r1(last.r), clearance: r1(clearance(lane)), lane: r1(g.musicRight - last.r) },
+    );
+  } else {
+    const st = g.staff;
+    const gridTop = Math.min(...g.tiles.map((t) => t.t));
+    check(
+      `${size}: two rows of tiles under staff 4; the staff, its fermata to its lowest beam, lies whole in the band above them, clear by 24px or more`,
+      !oneRow && st.t > g.band.t && g.tiles.every((t) => !meets(st, t, 24)) && st.b < gridTop,
+      { staff: [r1(st.t), r1(st.b)], bandTop: r1(g.band.t), gridTop: r1(gridTop), air: r1(gridTop - st.b) },
+    );
+  }
   await page.context().close();
 }
 

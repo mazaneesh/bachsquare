@@ -5,7 +5,7 @@
     {
       "label": "home menu, cold",
       "ok": true,
-      "frames": 71,
+      "frames": 70,
       "travel": 507,
       "minY": 0,
       "maxY": 507,
@@ -13,19 +13,19 @@
       "firstFrames": [
         507,
         507,
-        506,
-        505,
-        477,
-        428,
-        372,
-        320
+        504,
+        501,
+        466,
+        415,
+        362,
+        307
       ],
       "outOfRange": []
     },
     {
       "label": "home menu, preloaded",
       "ok": true,
-      "frames": 71,
+      "frames": 70,
       "travel": 507,
       "minY": 0,
       "maxY": 507,
@@ -34,31 +34,31 @@
         507,
         507,
         507,
-        493,
-        452,
-        399,
-        342,
-        291
+        503,
+        472,
+        422,
+        369,
+        313
       ],
       "outOfRange": []
     },
     {
       "label": "/apply confirmation, cold",
       "ok": true,
-      "frames": 73,
+      "frames": 74,
       "travel": 414,
       "minY": 0,
       "maxY": 414,
       "restY": 0,
       "firstFrames": [
         414,
-        408,
-        395,
-        360,
-        318,
-        272,
-        228,
-        191
+        412,
+        403,
+        369,
+        328,
+        280,
+        238,
+        197
       ],
       "outOfRange": []
     },
@@ -73,39 +73,19 @@
       "firstFrames": [
         414,
         407,
-        389,
-        365,
-        320,
+        393,
+        362,
+        318,
         274,
-        233,
-        193
+        230,
+        191
       ],
       "outOfRange": []
     },
     {
       "label": "/scouts confirmation, cold",
       "ok": true,
-      "frames": 73,
-      "travel": 386,
-      "minY": 0,
-      "maxY": 386,
-      "restY": 0,
-      "firstFrames": [
-        386,
-        382,
-        370,
-        344,
-        304,
-        263,
-        224,
-        184
-      ],
-      "outOfRange": []
-    },
-    {
-      "label": "/scouts confirmation, preloaded",
-      "ok": true,
-      "frames": 73,
+      "frames": 74,
       "travel": 386,
       "minY": 0,
       "maxY": 386,
@@ -113,12 +93,32 @@
       "firstFrames": [
         386,
         380,
-        363,
-        340,
-        299,
-        256,
-        217,
-        180
+        368,
+        344,
+        304,
+        263,
+        222,
+        186
+      ],
+      "outOfRange": []
+    },
+    {
+      "label": "/scouts confirmation, preloaded",
+      "ok": true,
+      "frames": 74,
+      "travel": 386,
+      "minY": 0,
+      "maxY": 386,
+      "restY": 0,
+      "firstFrames": [
+        386,
+        380,
+        366,
+        347,
+        306,
+        263,
+        224,
+        186
       ],
       "outOfRange": []
     }

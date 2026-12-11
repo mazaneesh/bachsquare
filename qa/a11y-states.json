@@ -204,11 +204,17 @@
     },
     {
       "state": "text-200",
-      "name": "/ footer profile links inside the viewport (H5 footer)",
+      "name": "/ footer links inside the viewport (H5 footer)",
       "ok": true,
       "detail": [
+        196,
+        120,
+        166,
+        108,
+        127,
+        146,
         370,
-        370
+        333
       ]
     },
     {
@@ -225,11 +231,17 @@
     },
     {
       "state": "text-200",
-      "name": "/apply footer profile links inside the viewport (H5 footer)",
+      "name": "/apply footer links inside the viewport (H5 footer)",
       "ok": true,
       "detail": [
+        196,
+        120,
+        166,
+        108,
+        127,
+        146,
         370,
-        370
+        333
       ]
     },
     {
@@ -244,11 +256,17 @@
     },
     {
       "state": "text-200",
-      "name": "/scouts footer profile links inside the viewport (H5 footer)",
+      "name": "/scouts footer links inside the viewport (H5 footer)",
       "ok": true,
       "detail": [
+        196,
+        120,
+        166,
+        108,
+        127,
+        146,
         370,
-        370
+        333
       ]
     },
     {
@@ -263,11 +281,17 @@
     },
     {
       "state": "text-200",
-      "name": "/portfolio footer profile links inside the viewport (H5 footer)",
+      "name": "/portfolio footer links inside the viewport (H5 footer)",
       "ok": true,
       "detail": [
+        196,
+        120,
+        166,
+        108,
+        127,
+        146,
         370,
-        370
+        333
       ]
     },
     {

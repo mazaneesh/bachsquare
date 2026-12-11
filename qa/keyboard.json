@@ -176,7 +176,7 @@
     {
       "name": "menu 390: choosing Programs moves focus to #programs",
       "pass": true,
-      "detail": "{\"id\":\"programs\",\"y\":7709}"
+      "detail": "{\"id\":\"programs\",\"y\":7964}"
     },
     {
       "name": "menu 390: aria-current location only on matching item",

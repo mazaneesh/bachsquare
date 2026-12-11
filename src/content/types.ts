@@ -26,7 +26,9 @@ export type Program = {
   cta: Action;
 };
 
-export type Step = { title: string; body: string };
+/** The drawing on a step's plate (Process.tsx), one per step. */
+export type StepArt = "form" | "walk" | "sandwich" | "catalogue";
+export type Step = { title: string; body: string; art: StepArt };
 
 export type Member = {
   slug: string;
@@ -89,19 +91,16 @@ export type HeroContent = {
   secondary: Action;
   note: string;
   markAlt: string;
-  staffCredit: string; // added v3, names the piece on the background staves
   portraitButton: string; // added v3, accessible name of the portrait button that opens the speech bubble
 };
 
 export type AboutContent = { heading: string; body: string };
 
 export type FooterContent = {
-  noInbox: string;
   withEmail: string;
-  legal: string;
   copyright: string;
-  navLabel: string; // added, aria-label for the footer nav
-  profilesLabel: string; // added, aria-label for the list of partner profile URLs
+  navLabel: string; // added, the footer nav's name and the label over its page links
+  programsLabel: string; // added, the label over the footer's two program links
 };
 
 export type UiContent = {
@@ -131,7 +130,12 @@ export type ThesisContent = {
 
 export type ProgramsContent = { heading: string; programs: Program[] };
 
-export type ProcessContent = { heading: string; steps: Step[] };
+export type ProcessContent = {
+  heading: string;
+  steps: [Step, Step, Step, Step];
+  /** Drawn on the catalogue card of step 4 (aria-hidden): the typed number and the stamp. */
+  catalogue: { number: string; stamp: string };
+};
 
 export type TeamContent = {
   heading: string;

@@ -1,11 +1,11 @@
 {
-  "passed": 86,
-  "total": 86,
+  "passed": 132,
+  "total": 132,
   "timing": {
     "hoverGapsMs": [
-      207.6,
-      187.5,
-      180.5
+      230.9,
+      195.5,
+      203.6
     ],
     "lineGapsMs": {
       "min": 208.3,
@@ -16,7 +16,35 @@
     "runGapsMs": {
       "min": 208.3,
       "max": 208.3,
-      "notes": 128
+      "notes": 147
+    },
+    "cadence": {
+      "ritMs": [
+        208.3,
+        216.1,
+        224,
+        231.8
+      ],
+      "lastToChordMs": 447.9,
+      "breathMs": 216,
+      "rollMs": [
+        50,
+        50
+      ],
+      "chord": [
+        98,
+        246.94,
+        392
+      ]
+    },
+    "chordPeaks": {
+      "each": [
+        0.15583333333333335,
+        0.15583333333333335,
+        0.15583333333333335
+      ],
+      "sum": 0.4675,
+      "notePeak": 0.55
     },
     "runStopSpreadMs": 2
   },
@@ -65,15 +93,15 @@
           220
         ],
         "onsetGapsMs": [
-          207.6,
-          187.5,
-          180.5
+          230.9,
+          195.5,
+          203.6
         ],
         "clock": [
-          811,
-          1008,
-          1195,
-          1376
+          821,
+          1035,
+          1232,
+          1435
         ]
       }
     },
@@ -154,24 +182,28 @@
       }
     },
     {
-      "name": "[no-preference] four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8",
+      "name": "[no-preference] four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8, and the final chord after the cut on staff 4 only",
       "ok": true,
       "detail": [
         [
           0,
-          2
+          2,
+          false
         ],
         [
           2,
-          4
+          4,
+          false
         ],
         [
           4,
-          6
+          6,
+          false
         ],
         [
           6,
-          8
+          8,
+          true
         ]
       ]
     },
@@ -206,10 +238,10 @@
       }
     },
     {
-      "name": "[no-preference] a click on clef 1 schedules all 128 notes of the excerpt in score order",
+      "name": "[no-preference] a click on clef 1 schedules all 147 notes, the excerpt then the coda, in score order",
       "ok": true,
       "detail": {
-        "played": 128,
+        "played": 147,
         "first": [
           98,
           146.83,
@@ -217,18 +249,56 @@
           220
         ],
         "last": [
-          196,
-          123.47
+          261.63,
+          98,
+          246.94,
+          392
         ]
       }
     },
     {
-      "name": "[no-preference] the whole run's onsets are 208.3 +- 5 ms apart on the AudioContext clock",
+      "name": "[no-preference] the whole run's onsets are 208.3 +- 5 ms apart on the AudioContext clock up to the cadence",
       "ok": true,
       "detail": {
         "min": 208.3,
         "max": 208.3,
-        "spanS": 26.46
+        "spanS": 30.39
+      }
+    },
+    {
+      "name": "[no-preference] the run ends with the dominant bar, a gentle broadening, a breath of about a sixteenth, then the final chord (98 246.94 392) rolled low to high, 40 to 60 ms apart",
+      "ok": true,
+      "detail": {
+        "ritMs": [
+          208.3,
+          216.1,
+          224,
+          231.8
+        ],
+        "lastToChordMs": 447.9,
+        "breathMs": 216,
+        "rollMs": [
+          50,
+          50
+        ],
+        "chord": [
+          98,
+          246.94,
+          392
+        ]
+      }
+    },
+    {
+      "name": "[no-preference] the final chord's envelope peaks together are no higher than one hovered note's",
+      "ok": true,
+      "detail": {
+        "chordPeaks": [
+          0.156,
+          0.156,
+          0.156
+        ],
+        "sum": 0.468,
+        "notePeak": 0.55
       }
     },
     {
@@ -241,21 +311,40 @@
       }
     },
     {
+      "name": "[no-preference] during clef 1's run, a sweep across 8 of staff 2's noteheads schedules no notes beyond the run's own",
+      "ok": true,
+      "detail": {
+        "notes": 147,
+        "run": 147
+      }
+    },
+    {
       "name": "[no-preference] a second click on clef 1 stops the run: no new notes, every future note cancelled at once",
       "ok": true,
       "detail": {
         "newNotes": 0,
-        "future": 123,
-        "cancelled": 123,
+        "future": 139,
+        "cancelled": 139,
+        "codaCancelled": 19,
         "stopSpreadMs": 2
       }
     },
     {
-      "name": "[no-preference] a click on clef 2 stops clef 1's run and plays bar 3 to the end (96 notes)",
+      "name": "[no-preference] once the run is stopped, hovering staff 2's first four noteheads plays them again",
+      "ok": true,
+      "detail": [
+        98,
+        185,
+        261.63,
+        246.94
+      ]
+    },
+    {
+      "name": "[no-preference] a click on clef 2 stops clef 1's run and plays bar 3 to the end (115 notes)",
       "ok": true,
       "detail": {
-        "played": 96,
-        "expected": 96,
+        "played": 115,
+        "expected": 115,
         "first": [
           98,
           185
@@ -277,14 +366,14 @@
       }
     },
     {
-      "name": "[no-preference] a click on clef 3 plays bar 5 to the end (64 notes)",
+      "name": "[no-preference] a click on clef 3 plays bar 5 to the end (83 notes)",
       "ok": true,
       "detail": {
-        "played": 64,
-        "expected": 64,
+        "played": 83,
+        "expected": 83,
         "at": {
           "x": 110.47,
-          "y": 400.1205071058049
+          "y": 400.1199974423878
         }
       }
     },
@@ -293,11 +382,11 @@
       "ok": true
     },
     {
-      "name": "[no-preference] a click on clef 4 plays bar 7 to the end (32 notes)",
+      "name": "[no-preference] a click on clef 4 plays bar 7 to the end (51 notes)",
       "ok": true,
       "detail": {
-        "played": 32,
-        "expected": 32,
+        "played": 51,
+        "expected": 51,
         "at": {
           "x": 110.47,
           "y": 400.12
@@ -319,22 +408,72 @@
       ]
     },
     {
-      "name": "[no-preference] a click on staff 4's band plays its 32 notes",
+      "name": "[no-preference] a click on staff 4's band plays bars 7 and 8, then the coda (51 notes), ending in the rolled chord",
       "ok": true,
       "detail": {
-        "played": 32,
+        "played": 51,
         "at": {
           "x": 6,
           "y": 402.5,
           "on": "figures-band"
+        },
+        "cadence": {
+          "ritMs": [
+            208.3,
+            216.1,
+            224,
+            231.8
+          ],
+          "lastToChordMs": 447.9,
+          "breathMs": 216,
+          "rollMs": [
+            50,
+            50
+          ],
+          "chord": [
+            98,
+            246.94,
+            392
+          ]
         }
+      }
+    },
+    {
+      "name": "[no-preference] hovering the final chord plays it once, 98 246.94 392, rolled low to high 40 to 60 ms apart",
+      "ok": true,
+      "detail": {
+        "hz": [
+          98,
+          246.94,
+          392
+        ],
+        "gaps": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "[no-preference] staff 4 ends with a cut, the chord's heads on one column, the fermata above it and the final bar line",
+      "ok": true,
+      "detail": {
+        "cut": [
+          1113.6000000000001,
+          1120.6000000000001
+        ],
+        "x": 1151.4,
+        "fermata": {
+          "x": 1151.4,
+          "y": 309.4
+        },
+        "end": 1192.0000000000002
       }
     },
     {
       "name": "[no-preference] a click on staff 2's band while the whole run plays takes over",
       "ok": true,
       "detail": {
-        "run": 128,
+        "run": 147,
         "band": 32,
         "expected": 32
       }
@@ -402,13 +541,13 @@
           220
         ],
         "onsetGapsMs": [
-          214,
-          180.6,
+          205,
+          189.1,
           180.6
         ],
         "clock": [
           816,
-          1019,
+          1013,
           1200,
           1381
         ]
@@ -491,24 +630,28 @@
       }
     },
     {
-      "name": "[reduce] four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8",
+      "name": "[reduce] four staves, two bars each: bars 1-2, 3-4, 5-6, 7-8, and the final chord after the cut on staff 4 only",
       "ok": true,
       "detail": [
         [
           0,
-          2
+          2,
+          false
         ],
         [
           2,
-          4
+          4,
+          false
         ],
         [
           4,
-          6
+          6,
+          false
         ],
         [
           6,
-          8
+          8,
+          true
         ]
       ]
     },
@@ -543,10 +686,10 @@
       }
     },
     {
-      "name": "[reduce] a click on clef 1 schedules all 128 notes of the excerpt in score order",
+      "name": "[reduce] a click on clef 1 schedules all 147 notes, the excerpt then the coda, in score order",
       "ok": true,
       "detail": {
-        "played": 128,
+        "played": 147,
         "first": [
           98,
           146.83,
@@ -554,18 +697,56 @@
           220
         ],
         "last": [
-          196,
-          123.47
+          261.63,
+          98,
+          246.94,
+          392
         ]
       }
     },
     {
-      "name": "[reduce] the whole run's onsets are 208.3 +- 5 ms apart on the AudioContext clock",
+      "name": "[reduce] the whole run's onsets are 208.3 +- 5 ms apart on the AudioContext clock up to the cadence",
       "ok": true,
       "detail": {
         "min": 208.3,
         "max": 208.3,
-        "spanS": 26.46
+        "spanS": 30.39
+      }
+    },
+    {
+      "name": "[reduce] the run ends with the dominant bar, a gentle broadening, a breath of about a sixteenth, then the final chord (98 246.94 392) rolled low to high, 40 to 60 ms apart",
+      "ok": true,
+      "detail": {
+        "ritMs": [
+          208.3,
+          216.1,
+          224,
+          231.8
+        ],
+        "lastToChordMs": 447.9,
+        "breathMs": 216,
+        "rollMs": [
+          50,
+          50
+        ],
+        "chord": [
+          98,
+          246.94,
+          392
+        ]
+      }
+    },
+    {
+      "name": "[reduce] the final chord's envelope peaks together are no higher than one hovered note's",
+      "ok": true,
+      "detail": {
+        "chordPeaks": [
+          0.156,
+          0.156,
+          0.156
+        ],
+        "sum": 0.468,
+        "notePeak": 0.55
       }
     },
     {
@@ -578,21 +759,40 @@
       }
     },
     {
+      "name": "[reduce] during clef 1's run, a sweep across 8 of staff 2's noteheads schedules no notes beyond the run's own",
+      "ok": true,
+      "detail": {
+        "notes": 147,
+        "run": 147
+      }
+    },
+    {
       "name": "[reduce] a second click on clef 1 stops the run: no new notes, every future note cancelled at once",
       "ok": true,
       "detail": {
         "newNotes": 0,
-        "future": 123,
-        "cancelled": 123,
+        "future": 139,
+        "cancelled": 139,
+        "codaCancelled": 19,
         "stopSpreadMs": 5
       }
     },
     {
-      "name": "[reduce] a click on clef 2 stops clef 1's run and plays bar 3 to the end (96 notes)",
+      "name": "[reduce] once the run is stopped, hovering staff 2's first four noteheads plays them again",
+      "ok": true,
+      "detail": [
+        98,
+        185,
+        261.63,
+        246.94
+      ]
+    },
+    {
+      "name": "[reduce] a click on clef 2 stops clef 1's run and plays bar 3 to the end (115 notes)",
       "ok": true,
       "detail": {
-        "played": 96,
-        "expected": 96,
+        "played": 115,
+        "expected": 115,
         "first": [
           98,
           185
@@ -614,11 +814,11 @@
       }
     },
     {
-      "name": "[reduce] a click on clef 3 plays bar 5 to the end (64 notes)",
+      "name": "[reduce] a click on clef 3 plays bar 5 to the end (83 notes)",
       "ok": true,
       "detail": {
-        "played": 64,
-        "expected": 64,
+        "played": 83,
+        "expected": 83,
         "at": {
           "x": 110.47,
           "y": 400.12
@@ -630,11 +830,11 @@
       "ok": true
     },
     {
-      "name": "[reduce] a click on clef 4 plays bar 7 to the end (32 notes)",
+      "name": "[reduce] a click on clef 4 plays bar 7 to the end (51 notes)",
       "ok": true,
       "detail": {
-        "played": 32,
-        "expected": 32,
+        "played": 51,
+        "expected": 51,
         "at": {
           "x": 110.47,
           "y": 400.12
@@ -656,22 +856,72 @@
       ]
     },
     {
-      "name": "[reduce] a click on staff 4's band plays its 32 notes",
+      "name": "[reduce] a click on staff 4's band plays bars 7 and 8, then the coda (51 notes), ending in the rolled chord",
       "ok": true,
       "detail": {
-        "played": 32,
+        "played": 51,
         "at": {
           "x": 6,
           "y": 402.5,
           "on": "figures-band"
+        },
+        "cadence": {
+          "ritMs": [
+            208.3,
+            216.1,
+            224,
+            231.8
+          ],
+          "lastToChordMs": 447.9,
+          "breathMs": 216,
+          "rollMs": [
+            50,
+            50
+          ],
+          "chord": [
+            98,
+            246.94,
+            392
+          ]
         }
+      }
+    },
+    {
+      "name": "[reduce] hovering the final chord plays it once, 98 246.94 392, rolled low to high 40 to 60 ms apart",
+      "ok": true,
+      "detail": {
+        "hz": [
+          98,
+          246.94,
+          392
+        ],
+        "gaps": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "[reduce] staff 4 ends with a cut, the chord's heads on one column, the fermata above it and the final bar line",
+      "ok": true,
+      "detail": {
+        "cut": [
+          1113.6000000000001,
+          1120.6000000000001
+        ],
+        "x": 1151.4,
+        "fermata": {
+          "x": 1151.4,
+          "y": 309.4
+        },
+        "end": 1192.0000000000002
       }
     },
     {
       "name": "[reduce] a click on staff 2's band while the whole run plays takes over",
       "ok": true,
       "detail": {
-        "run": 128,
+        "run": 147,
         "band": 32,
         "expected": 32
       }
@@ -714,7 +964,7 @@
         ],
         "at": {
           "x": 6,
-          "y": 146.5,
+          "y": 164.5,
           "on": "page-container hero-grid"
         }
       }
@@ -737,9 +987,9 @@
           220
         ],
         "gaps": [
-          149.1,
-          235.7,
-          179.5
+          95.3,
+          219.1,
+          198.9
         ]
       }
     },
@@ -766,17 +1016,29 @@
       ]
     },
     {
-      "name": "390 touch: a tap on clef 1 plays all 8 bars (128 notes) in score order, a sixteenth apart",
+      "name": "390: staff 4 shows the final chord (98 246.94 392) after bar 4 and a cut, with its fermata, on staff 4 only",
       "ok": true,
       "detail": {
-        "played": 128,
+        "cut": [
+          319.6,
+          324.1
+        ],
+        "chordX": 343.90000000000003,
+        "end": 370
+      }
+    },
+    {
+      "name": "390 touch: a tap on clef 1 plays all 8 bars and the coda (147 notes) in score order, a sixteenth apart up to the cadence",
+      "ok": true,
+      "detail": {
+        "played": 147,
         "gaps": [
-          208.3,
-          208.3
+          50,
+          447.9
         ],
         "at": {
           "x": 34.445,
-          "y": 144.78276311963796
+          "y": 162.5004518583417
         }
       }
     },
@@ -795,22 +1057,52 @@
       }
     },
     {
-      "name": "390 touch: a tap on clef 4, behind the figures, plays bar 4 to the end (80 notes)",
+      "name": "390 touch: a tap on clef 4, under the figures, plays bar 4 to the end and through the coda to the final chord (99 notes)",
       "ok": true,
       "detail": {
-        "played": 80
+        "played": 99,
+        "cadence": {
+          "ritMs": [
+            208.3,
+            216.1,
+            224,
+            231.8
+          ],
+          "lastToChordMs": 447.9,
+          "breathMs": 216,
+          "rollMs": [
+            50,
+            50
+          ],
+          "chord": [
+            98,
+            246.94,
+            392
+          ]
+        }
       }
     },
     {
-      "name": "390 touch: a tap on staff 4's band takes over from nothing and plays bar 4",
+      "name": "390 touch: a tap on staff 4's band takes over from nothing and plays bar 4, then the coda behind the cut and the final chord",
       "ok": true,
       "detail": {
-        "played": 16,
+        "played": 35,
         "at": {
           "x": 6,
           "y": 423.5,
-          "on": "page-container"
+          "on": "figures-band"
         }
+      }
+    },
+    {
+      "name": "390: the cut glows while the dominant bar plays unseen, the whole chord lights, stays lit through the fermata, then fades",
+      "ok": true,
+      "detail": {
+        "cut": 0.8649000000000001,
+        "at04s": 0.8649000000000001,
+        "at22s": 0.8649000000000001,
+        "at34s": 0,
+        "playing": -1
       }
     },
     {
@@ -823,10 +1115,10 @@
       "detail": "true"
     },
     {
-      "name": "Shift and Enter plays the whole excerpt (128 notes, as clef 1 does), a sixteenth apart, without toggling",
+      "name": "Shift and Enter plays the whole excerpt and the coda (147 notes, as clef 1 does), ending in the rolled chord, without toggling",
       "ok": true,
       "detail": {
-        "notes": 128,
+        "notes": 147,
         "pressed": "true"
       }
     },
@@ -859,6 +1151,385 @@
       }
     },
     {
+      "name": "375x667: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          286,
+          286,
+          286
+        ],
+        "css": 286,
+        "drop": 166.4,
+        "cssDrop": 166
+      }
+    },
+    {
+      "name": "375x667: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 9,
+        "css": 9
+      }
+    },
+    {
+      "name": "375x667: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 318.3,
+          "t": 110.4,
+          "r": 339.5,
+          "b": 197.7
+        },
+        "clearance": 57.9
+      }
+    },
+    {
+      "name": "375x667: two rows of tiles under staff 4; the staff, its fermata to its lowest beam, lies whole in the band above them, clear by 24px or more",
+      "ok": true,
+      "detail": {
+        "staff": [
+          110.4,
+          223.2
+        ],
+        "bandTop": 9.1,
+        "gridTop": 255.7,
+        "air": 32.5
+      }
+    },
+    {
+      "name": "390x844: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          310,
+          310,
+          310
+        ],
+        "css": 310,
+        "drop": 183,
+        "cssDrop": 182
+      }
+    },
+    {
+      "name": "390x844: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 9,
+        "css": 9
+      }
+    },
+    {
+      "name": "390x844: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 333.3,
+          "t": 288.4,
+          "r": 354.5,
+          "b": 375.7
+        },
+        "clearance": 57.4
+      }
+    },
+    {
+      "name": "390x844: two rows of tiles under staff 4; the staff, its fermata to its lowest beam, lies whole in the band above them, clear by 24px or more",
+      "ok": true,
+      "detail": {
+        "staff": [
+          288.4,
+          401.2
+        ],
+        "bandTop": 170.5,
+        "gridTop": 433.1,
+        "air": 31.9
+      }
+    },
+    {
+      "name": "768x900: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          288,
+          288,
+          288
+        ],
+        "css": 288,
+        "drop": 144.5,
+        "cssDrop": 144
+      }
+    },
+    {
+      "name": "768x900: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 9,
+        "css": 9
+      }
+    },
+    {
+      "name": "768x900: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 692.9,
+          "t": 303.4,
+          "r": 714.1,
+          "b": 390.7
+        },
+        "clearance": 65.9
+      }
+    },
+    {
+      "name": "768x900: two rows of tiles under staff 4; the staff, its fermata to its lowest beam, lies whole in the band above them, clear by 24px or more",
+      "ok": true,
+      "detail": {
+        "staff": [
+          303.4,
+          413.2
+        ],
+        "bandTop": 224,
+        "gridTop": 456.6,
+        "air": 43.4
+      }
+    },
+    {
+      "name": "1024x900: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          288,
+          288,
+          288
+        ],
+        "css": 288,
+        "drop": 144.5,
+        "cssDrop": 144
+      }
+    },
+    {
+      "name": "1024x900: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 11,
+        "css": 11
+      }
+    },
+    {
+      "name": "1024x900: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 931.1,
+          "t": 577,
+          "r": 957.1,
+          "b": 683.7
+        },
+        "clearance": 27.7
+      }
+    },
+    {
+      "name": "1024x900: one row of tiles centred on staff 4, ending where the excerpt does; the coda's lane (cut to final bar line) clears every tile by 8px or more",
+      "ok": true,
+      "detail": {
+        "tileCentre": 656,
+        "staff4": 656.5,
+        "laneLeft": 913.8,
+        "tile4Right": 903.4,
+        "clearance": 10.4,
+        "lane": 72.6
+      }
+    },
+    {
+      "name": "1280x800: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          256,
+          256,
+          256
+        ],
+        "css": 256,
+        "drop": 128.5,
+        "cssDrop": 128
+      }
+    },
+    {
+      "name": "1280x800: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 14,
+        "css": 14
+      }
+    },
+    {
+      "name": "1280x800: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 1134.9,
+          "t": 471.3,
+          "r": 1167.9,
+          "b": 607.1
+        },
+        "clearance": 35.3
+      }
+    },
+    {
+      "name": "1280x800: one row of tiles centred on staff 4, ending where the excerpt does; the coda's lane (cut to final bar line) clears every tile by 8px or more",
+      "ok": true,
+      "detail": {
+        "tileCentre": 572,
+        "staff4": 572.5,
+        "laneLeft": 1113,
+        "tile4Right": 1099.6,
+        "clearance": 13.4,
+        "lane": 92.4
+      }
+    },
+    {
+      "name": "1280x900: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          288,
+          288,
+          288
+        ],
+        "css": 288,
+        "drop": 144.5,
+        "cssDrop": 144
+      }
+    },
+    {
+      "name": "1280x900: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 14,
+        "css": 14
+      }
+    },
+    {
+      "name": "1280x900: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 1134.9,
+          "t": 555.3,
+          "r": 1167.9,
+          "b": 691.1
+        },
+        "clearance": 35.3
+      }
+    },
+    {
+      "name": "1280x900: one row of tiles centred on staff 4, ending where the excerpt does; the coda's lane (cut to final bar line) clears every tile by 8px or more",
+      "ok": true,
+      "detail": {
+        "tileCentre": 656,
+        "staff4": 656.5,
+        "laneLeft": 1113,
+        "tile4Right": 1099.6,
+        "clearance": 13.4,
+        "lane": 92.4
+      }
+    },
+    {
+      "name": "1440x900: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          288,
+          288,
+          288
+        ],
+        "css": 288,
+        "drop": 144.5,
+        "cssDrop": 144
+      }
+    },
+    {
+      "name": "1440x900: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 15,
+        "css": 15
+      }
+    },
+    {
+      "name": "1440x900: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 1210.8,
+          "t": 548.1,
+          "r": 1246.2,
+          "b": 693.6
+        },
+        "clearance": 37.8
+      }
+    },
+    {
+      "name": "1440x900: one row of tiles centred on staff 4, ending where the excerpt does; the coda's lane (cut to final bar line) clears every tile by 8px or more",
+      "ok": true,
+      "detail": {
+        "tileCentre": 656,
+        "staff4": 656.5,
+        "laneLeft": 1187.4,
+        "tile4Right": 1173,
+        "clearance": 14.4,
+        "lane": 99
+      }
+    },
+    {
+      "name": "1536x900: the four staves are evenly spaced (within 1px), one --staff-pitch apart, staff 4 a drop below the band's top edge",
+      "ok": true,
+      "detail": {
+        "pitches": [
+          288,
+          288,
+          288
+        ],
+        "css": 288,
+        "drop": 144.5,
+        "cssDrop": 144
+      }
+    },
+    {
+      "name": "1536x900: the strings draw with the stylesheet's line gap (--score-gap)",
+      "ok": true,
+      "detail": {
+        "drawn": 15,
+        "css": 15
+      }
+    },
+    {
+      "name": "1536x900: the final chord (heads, ledger lines, fermata) meets no figure tile",
+      "ok": true,
+      "detail": {
+        "chord": {
+          "l": 1258.8,
+          "t": 548.1,
+          "r": 1294.2,
+          "b": 693.6
+        },
+        "clearance": 37.8
+      }
+    },
+    {
+      "name": "1536x900: one row of tiles centred on staff 4, ending where the excerpt does; the coda's lane (cut to final bar line) clears every tile by 8px or more",
+      "ok": true,
+      "detail": {
+        "tileCentre": 656,
+        "staff4": 656.5,
+        "laneLeft": 1235.4,
+        "tile4Right": 1221,
+        "clearance": 14.4,
+        "lane": 99
+      }
+    },
+    {
       "name": "contrast, Sound off label",
       "ok": true,
       "detail": "16.16"
@@ -886,7 +1557,7 @@
     {
       "name": "contrast, Sound on label",
       "ok": true,
-      "detail": "16.16"
+      "detail": "16.13"
     }
   ]
 }

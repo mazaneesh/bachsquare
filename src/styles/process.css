@@ -1,0 +1,177 @@
+/* How admission works (Process.tsx): four cards, each opening on a plate that is one bar of a
+   staff. Replaces the .step-card and .step-number rules in site.css, which nothing uses now. */
+
+@layer components {
+  .process-card {
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+
+  /* The plate: flush to the card's top edge like a Writing cover, on paper-deep, so the staff runs
+     edge to edge and carries on across the 24px gap to the next card in a row of four. */
+  .process-plate {
+    flex: none;
+    aspect-ratio: 3 / 2;
+    background: var(--color-paper-deep);
+    box-shadow: inset 0 -1px 0 var(--color-rule);
+  }
+  .process-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .process-text {
+    padding: 24px 24px 28px;
+  }
+  @media (min-width: 768px) {
+    .process-text {
+      padding: 28px 32px 32px;
+    }
+  }
+
+  /* The staff, as on the hero but darker, since it carries the notes here. */
+  .process-staff {
+    fill: none;
+    stroke: rgba(22, 19, 16, 0.3);
+    stroke-width: 1;
+  }
+  .process-ink,
+  .process-note {
+    fill: var(--color-ink);
+  }
+  .process-note {
+    fill-rule: evenodd;
+  }
+  .process-bar {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-size: 14px;
+    fill: var(--color-ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The slur, the one thing that moves. Drawn in full unless the timeline below runs. */
+  .process-slur {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* Drawings: ink line, round ends, paper-deep fills where one shape sits over another. */
+  .pa-line {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pa-fill {
+    fill: var(--color-paper-deep);
+  }
+  .pa-soft {
+    stroke: var(--color-ink-soft);
+    stroke-width: 1.2;
+  }
+  .pa-bold {
+    stroke-width: 2.4;
+  }
+  .pa-ink {
+    fill: var(--color-ink);
+    stroke: none;
+  }
+  .pa-print {
+    fill: var(--color-ink);
+    stroke: none;
+  }
+  .pa-jam {
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-linecap: butt;
+  }
+  .pa-type {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--color-ink);
+    stroke: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .pa-stamp {
+    stroke: var(--color-accent);
+    stroke-width: 1.4;
+    fill: none;
+  }
+  .pa-stamp-type {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-size: 13px;
+    fill: var(--color-accent);
+    stroke: none;
+  }
+
+  /* Forced colours leave SVG paint alone, so the ink would vanish on a dark Canvas. Every line
+     and glyph takes CanvasText and every fill under a line takes Canvas. */
+  @media (forced-colors: active) {
+    .process-staff,
+    .process-slur,
+    .pa-line,
+    .pa-soft,
+    .pa-jam,
+    .pa-stamp {
+      stroke: CanvasText;
+    }
+    .process-ink,
+    .process-note,
+    .process-bar,
+    .pa-ink,
+    .pa-print,
+    .pa-type,
+    .pa-stamp-type {
+      fill: CanvasText;
+    }
+    .pa-fill {
+      fill: Canvas;
+    }
+  }
+
+  /* The draw. Each piece of a slur draws from nothing to whole over its window, set inline
+     (Process.tsx). Below 1024px the window is on its own plate's timeline, as the plate comes into
+     view. In the row of four, one timeline on the list carries the line left to right across all
+     four plates. */
+  @keyframes process-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .process-plate {
+        view-timeline: --process-plate block;
+      }
+      .process-slur {
+        animation: process-draw linear both;
+        animation-timeline: --process-plate;
+        animation-range: cover calc(var(--plate-start) * 1%) cover calc(var(--plate-end) * 1%);
+      }
+      @media (min-width: 1024px) {
+        .process-steps {
+          view-timeline: --process-row block;
+        }
+        .process-slur {
+          animation-timeline: --process-row;
+          animation-range: cover calc(var(--row-start) * 1%) cover calc(var(--row-end) * 1%);
+        }
+      }
+    }
+  }
+}
